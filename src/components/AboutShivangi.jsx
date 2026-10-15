@@ -3,8 +3,6 @@ import {
   GraduationCap, 
   Award, 
   BookOpen, 
-  MessageCircle, 
-  CheckCircle2, 
   ArrowUpRight, 
   MapPin, 
   Heart
@@ -14,29 +12,29 @@ import { nutritionistProfile } from '../data/nutritionData';
 
 export default function AboutShivangi({ onOpenBooking }) {
   return (
-    <section id="about" className="section" style={{ background: '#fcfbf7' }}>
+    <section id="about" className="section section-alt">
       <div className="container">
         <div 
           style={{
             display: 'grid',
             gridTemplateColumns: '0.9fr 1.1fr',
-            gap: '56px',
+            gap: '64px',
             alignItems: 'center',
           }}
           className="about-grid"
         >
           {/* Left Column: Visual frame of Shivangi in her kitchen */}
           <div style={{ position: 'relative' }}>
-            {/* Background decorative organic shape */}
+            {/* Background decorative soft stone frame */}
             <div 
               style={{
                 position: 'absolute',
-                top: '-20px',
-                left: '-20px',
+                top: '-16px',
+                left: '-16px',
                 width: '100%',
                 height: '100%',
                 borderRadius: '30px',
-                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(245, 158, 11, 0.15) 100%)',
+                background: 'var(--color-forest-light)',
                 zIndex: 1,
               }}
             />
@@ -48,8 +46,8 @@ export default function AboutShivangi({ onOpenBooking }) {
                 zIndex: 2,
                 borderRadius: '26px',
                 overflow: 'hidden',
-                boxShadow: '0 20px 48px rgba(15, 31, 23, 0.12)',
-                border: '4px solid #ffffff',
+                boxShadow: 'var(--shadow-lg)',
+                border: '6px solid #FFFFFF',
               }}
             >
               <img 
@@ -57,7 +55,7 @@ export default function AboutShivangi({ onOpenBooking }) {
                 alt="Shivangi Hun preparing whole food meals in kitchen"
                 style={{
                   width: '100%',
-                  height: '520px',
+                  height: '530px',
                   objectFit: 'cover',
                   objectPosition: 'center 20%',
                 }}
@@ -71,20 +69,20 @@ export default function AboutShivangi({ onOpenBooking }) {
                   left: 0,
                   right: 0,
                   padding: '24px',
-                  background: 'linear-gradient(to top, rgba(6, 24, 17, 0.95) 0%, rgba(6, 24, 17, 0.4) 65%, transparent 100%)',
-                  color: '#ffffff',
+                  background: 'linear-gradient(to top, rgba(20, 56, 43, 0.95) 0%, rgba(20, 56, 43, 0.4) 65%, transparent 100%)',
+                  color: '#FFFFFF',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                  <MapPin size={16} color="#34d399" />
-                  <span style={{ fontSize: '0.84rem', color: '#cbd5e1' }}>
-                    Bengaluru, India & Global Virtual Practice
+                  <MapPin size={16} color="#DEC89A" />
+                  <span style={{ fontSize: '0.84rem', color: '#FAF8F5' }}>
+                    Bengaluru, India & Global Virtual Consultations
                   </span>
                 </div>
-                <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#ffffff', margin: 0 }}>
+                <h3 style={{ fontSize: '1.45rem', fontWeight: 600, color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-heading)' }}>
                   Shivangi Hun
                 </h3>
-                <p style={{ fontSize: '0.84rem', color: '#a7f3d0', margin: 0 }}>
+                <p style={{ fontSize: '0.84rem', color: '#DEC89A', margin: 0 }}>
                   Lead Sports Nutritionist, Centre for Sports Science (CSS)
                 </p>
               </div>
@@ -97,11 +95,11 @@ export default function AboutShivangi({ onOpenBooking }) {
                 top: '24px',
                 right: '-16px',
                 zIndex: 3,
-                background: '#ffffff',
+                background: '#FFFFFF',
                 borderRadius: '16px',
                 padding: '12px 18px',
-                boxShadow: '0 10px 28px rgba(0,0,0,0.1)',
-                border: '1px solid #e2e8f0',
+                boxShadow: 'var(--shadow-md)',
+                border: '1px solid var(--card-border)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '10px',
@@ -109,61 +107,64 @@ export default function AboutShivangi({ onOpenBooking }) {
             >
               <div 
                 style={{
-                  width: '32px',
-                  height: '32px',
+                  width: '34px',
+                  height: '34px',
                   borderRadius: '50%',
-                  background: 'rgba(236, 72, 153, 0.12)',
+                  background: 'var(--color-gold-soft)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#ec4899',
+                  color: 'var(--color-gold)',
                 }}
               >
                 <BookOpen size={16} />
               </div>
               <div>
-                <div style={{ fontSize: '0.7rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700 }}>Passions</div>
-                <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#0f1f17' }}>Voracious Reader & Conversationalist</div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Passions</div>
+                <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>Voracious Reader & Conversationalist</div>
               </div>
             </div>
           </div>
 
           {/* Right Column: Bio, Academic Credentials & Philosophy */}
           <div>
-            <div className="pill-badge pill-badge-emerald">
+            <div className="pill-badge pill-badge-forest">
               <Award size={14} />
               <span>MEET YOUR NUTRITIONIST</span>
             </div>
 
-            <h2 className="section-title" style={{ textAlign: 'left', marginBottom: '16px' }}>
-              Turning Nutritional Biochemistry into Championship Energy
+            <h2 className="section-title" style={{ textAlign: 'left', marginBottom: '18px' }}>
+              Turning Nutritional Biochemistry into <span style={{ fontStyle: 'italic', color: 'var(--color-forest)' }}>Championship Energy</span>
             </h2>
 
-            <p style={{ fontSize: '1.08rem', color: '#334155', lineHeight: 1.7, marginBottom: '20px' }}>
+            <p style={{ fontSize: '1.08rem', color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '22px' }}>
               {nutritionistProfile.bio}
             </p>
 
-            {/* Philosophy Callout Quote */}
+            {/* Philosophy Callout Quote in Editorial Serif */}
             <div 
               style={{
-                background: '#ffffff',
-                borderLeft: '4px solid #10b981',
+                background: '#FFFFFF',
+                borderLeft: '4px solid var(--color-forest)',
                 borderRadius: '0 16px 16px 0',
-                padding: '20px 24px',
-                boxShadow: '0 4px 16px rgba(0,0,0,0.03)',
-                marginBottom: '28px',
+                padding: '22px 26px',
+                boxShadow: 'var(--shadow-sm)',
+                marginBottom: '30px',
+                border: '1px solid var(--card-border)',
+                borderLeftWidth: '4px',
+                borderLeftColor: 'var(--color-forest)',
               }}
             >
-              <p style={{ fontStyle: 'italic', color: '#0f1f17', fontSize: '1rem', lineHeight: 1.6, margin: 0 }}>
+              <p style={{ fontFamily: 'var(--font-heading)', fontStyle: 'italic', color: 'var(--text-primary)', fontSize: '1.18rem', lineHeight: 1.5, margin: 0 }}>
                 "{nutritionistProfile.philosophy}"
               </p>
-              <div style={{ marginTop: '8px', fontSize: '0.84rem', fontWeight: 700, color: '#059669' }}>
+              <div style={{ marginTop: '10px', fontSize: '0.84rem', fontWeight: 700, color: 'var(--color-forest)', fontFamily: 'var(--font-body)' }}>
                 — Shivangi Hun, MSc (Loughborough UK)
               </div>
             </div>
 
             {/* Education Timeline Cards */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '32px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '34px' }}>
               {nutritionistProfile.education.map((edu, index) => (
                 <div 
                   key={index}
@@ -171,22 +172,22 @@ export default function AboutShivangi({ onOpenBooking }) {
                     display: 'flex',
                     alignItems: 'flex-start',
                     gap: '14px',
-                    padding: '14px 18px',
-                    background: '#ffffff',
-                    borderRadius: '14px',
-                    border: '1px solid #e8e3d7',
+                    padding: '16px 20px',
+                    background: '#FFFFFF',
+                    borderRadius: '16px',
+                    border: '1px solid var(--card-border)',
                   }}
                 >
                   <div 
                     style={{
-                      width: '38px',
-                      height: '38px',
+                      width: '40px',
+                      height: '40px',
                       borderRadius: '10px',
-                      background: 'rgba(16, 185, 129, 0.12)',
+                      background: 'var(--color-forest-light)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: '#059669',
+                      color: 'var(--color-forest)',
                       flexShrink: 0,
                     }}
                   >
@@ -194,17 +195,17 @@ export default function AboutShivangi({ onOpenBooking }) {
                   </div>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                      <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#0f1f17', margin: 0 }}>
+                      <h4 style={{ fontSize: '1.02rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0, fontFamily: 'var(--font-heading)' }}>
                         {edu.degree}
                       </h4>
-                      <span style={{ fontSize: '0.72rem', background: '#ecfdf5', color: '#059669', padding: '2px 8px', borderRadius: '4px', fontWeight: 700 }}>
+                      <span style={{ fontSize: '0.72rem', background: 'var(--color-forest-light)', color: 'var(--color-forest)', padding: '2px 8px', borderRadius: '4px', fontWeight: 700 }}>
                         {edu.year}
                       </span>
                     </div>
-                    <div style={{ fontSize: '0.86rem', fontWeight: 600, color: '#059669', margin: '2px 0' }}>
+                    <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--color-forest)', margin: '2px 0' }}>
                       {edu.institution}
                     </div>
-                    <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0 }}>
+                    <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: 0 }}>
                       {edu.details}
                     </p>
                   </div>
@@ -226,7 +227,7 @@ export default function AboutShivangi({ onOpenBooking }) {
                 href={nutritionistProfile.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-secondary-light"
+                className="btn btn-secondary"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
               >
                 <LinkedinIcon size={18} color="#0077b5" />

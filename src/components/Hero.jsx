@@ -2,57 +2,38 @@ import React from 'react';
 import { 
   Sparkles, 
   ArrowRight, 
-  ShieldCheck, 
-  Flame, 
-  Award, 
   Trophy, 
-  GraduationCap, 
+  Award, 
   CheckCircle,
   Activity,
-  HeartHandshake
+  Flame,
+  ShieldCheck
 } from 'lucide-react';
-import FloatingNutritionBg from './FloatingNutritionBg';
 
 export default function Hero({ onOpenBooking }) {
   return (
     <section 
       style={{
         position: 'relative',
-        minHeight: '100vh',
-        paddingTop: '130px',
-        paddingBottom: '80px',
-        background: 'radial-gradient(ellipse at 80% 20%, rgba(16, 185, 129, 0.22) 0%, rgba(6, 24, 17, 0.98) 60%), #061811',
+        minHeight: '94vh',
+        paddingTop: '140px',
+        paddingBottom: '90px',
+        background: 'radial-gradient(ellipse at 85% 20%, rgba(184, 134, 11, 0.06) 0%, transparent 60%), #FAF8F5',
         overflow: 'hidden',
         display: 'flex',
         alignItems: 'center',
       }}
     >
-      <FloatingNutritionBg />
-
-      {/* Ambient background glows */}
+      {/* Subtle organic background lines / rings */}
       <div 
         style={{
           position: 'absolute',
-          top: '15%',
-          left: '5%',
-          width: '380px',
-          height: '380px',
+          top: '12%',
+          left: '2%',
+          width: '450px',
+          height: '450px',
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(46, 196, 182, 0.15) 0%, transparent 70%)',
-          filter: 'blur(40px)',
-          pointerEvents: 'none',
-        }}
-      />
-      <div 
-        style={{
-          position: 'absolute',
-          bottom: '10%',
-          right: '10%',
-          width: '420px',
-          height: '420px',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(245, 158, 11, 0.12) 0%, transparent 70%)',
-          filter: 'blur(50px)',
+          background: 'radial-gradient(circle, rgba(20, 56, 43, 0.03) 0%, transparent 70%)',
           pointerEvents: 'none',
         }}
       />
@@ -62,7 +43,7 @@ export default function Hero({ onOpenBooking }) {
           style={{
             display: 'grid',
             gridTemplateColumns: '1.15fr 0.85fr',
-            gap: '48px',
+            gap: '56px',
             alignItems: 'center',
           }}
           className="hero-grid"
@@ -75,16 +56,16 @@ export default function Hero({ onOpenBooking }) {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
-                padding: '8px 18px',
+                padding: '7px 18px',
                 borderRadius: '999px',
-                background: 'rgba(16, 185, 129, 0.14)',
-                border: '1px solid rgba(16, 185, 129, 0.35)',
-                color: '#34d399',
-                fontSize: '0.85rem',
-                fontWeight: 600,
-                letterSpacing: '0.04em',
-                marginBottom: '24px',
-                boxShadow: '0 4px 16px rgba(16, 185, 129, 0.15)',
+                background: 'rgba(20, 56, 43, 0.07)',
+                border: '1px solid rgba(20, 56, 43, 0.14)',
+                color: 'var(--color-forest)',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                letterSpacing: '0.07em',
+                textTransform: 'uppercase',
+                marginBottom: '28px',
               }}
             >
               <span 
@@ -92,32 +73,31 @@ export default function Hero({ onOpenBooking }) {
                   width: '8px',
                   height: '8px',
                   borderRadius: '50%',
-                  background: '#10b981',
-                  boxShadow: '0 0 10px #10b981',
-                  animation: 'pulseGlow 2s infinite ease-in-out',
+                  background: 'var(--color-forest)',
+                  boxShadow: '0 0 10px rgba(20, 56, 43, 0.5)',
                 }}
               />
-              <span>LEAD SPORTS NUTRITIONIST & CLINICAL DIETITIAN</span>
+              <span>Lead Sports Nutritionist & Clinical Dietitian</span>
             </div>
 
-            {/* Main Headline */}
+            {/* Main Headline in Editorial Serif */}
             <h1 
               style={{
-                fontSize: 'clamp(2.5rem, 5vw, 4.1rem)',
-                fontWeight: 800,
-                color: '#ffffff',
-                lineHeight: 1.12,
-                letterSpacing: '-0.03em',
-                marginBottom: '20px',
+                fontFamily: 'var(--font-heading)',
+                fontSize: 'clamp(2.7rem, 5.2vw, 4.3rem)',
+                fontWeight: 600,
+                color: 'var(--text-primary)',
+                lineHeight: 1.1,
+                letterSpacing: '-0.02em',
+                marginBottom: '22px',
               }}
             >
-              Fuel Peak Athletic Output &{' '}
+              Fueling Peak Athletic Output &{' '}
               <span 
                 style={{
-                  background: 'linear-gradient(135deg, #34d399 0%, #a7f3d0 50%, #f59e0b 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  display: 'inline-block',
+                  fontStyle: 'italic',
+                  color: 'var(--color-forest)',
+                  fontWeight: 400,
                 }}
               >
                 Metabolic Vitality
@@ -127,17 +107,17 @@ export default function Hero({ onOpenBooking }) {
             {/* Subtitle / Bio summary */}
             <p 
               style={{
-                fontSize: '1.18rem',
-                color: '#cbd5e1',
-                lineHeight: 1.65,
-                marginBottom: '32px',
+                fontSize: '1.15rem',
+                color: 'var(--text-secondary)',
+                lineHeight: 1.7,
+                marginBottom: '36px',
                 maxWidth: '620px',
               }}
             >
-              Hi, I’m <strong>Shivangi Hun</strong> (MSc Loughborough University, UK). 
-              I design bio-individual fueling systems for national Olympians, 
-              paralympians, and ambitious humans—transforming sports biochemistry 
-              into high-energy living without restrictive food misery.
+              I’m <strong>Shivangi Hun</strong> (MSc Loughborough University, UK). 
+              I design bespoke nutritional systems for national champions, 
+              paralympians, and driven achievers—translating physiological biochemistry 
+              into effortless stamina, clear focus, and sustainable vitality.
             </p>
 
             {/* Hero CTAs */}
@@ -146,13 +126,13 @@ export default function Hero({ onOpenBooking }) {
                 display: 'flex',
                 flexWrap: 'wrap',
                 gap: '16px',
-                marginBottom: '42px',
+                marginBottom: '46px',
               }}
             >
               <button
-                onClick={() => onOpenBooking('Hero Discovery Consultation')}
+                onClick={() => onOpenBooking('Hero Consultation')}
                 className="btn btn-primary"
-                style={{ padding: '16px 32px', fontSize: '1.05rem' }}
+                style={{ padding: '16px 34px', fontSize: '1rem' }}
               >
                 <span>Book 1-on-1 Consultation</span>
                 <ArrowRight size={18} />
@@ -161,54 +141,48 @@ export default function Hero({ onOpenBooking }) {
               <a
                 href="#plate-builder"
                 className="btn btn-secondary"
-                style={{ padding: '16px 28px', fontSize: '1rem' }}
+                style={{ padding: '16px 28px', fontSize: '0.96rem' }}
               >
-                <Sparkles size={18} color="#34d399" />
+                <Sparkles size={18} color="var(--color-gold)" />
                 <span>Interactive Fuel Plate</span>
               </a>
 
               <a
                 href="#calculator"
-                className="btn"
-                style={{ 
-                  background: 'rgba(245, 158, 11, 0.15)',
-                  color: '#fbbf24',
-                  border: '1px solid rgba(245, 158, 11, 0.3)',
-                  padding: '16px 24px',
-                  fontSize: '0.95rem'
-                }}
+                className="btn btn-secondary"
+                style={{ padding: '16px 26px', fontSize: '0.96rem' }}
               >
-                <Activity size={18} />
+                <Activity size={18} color="var(--color-forest)" />
                 <span>Calculate Your Macros</span>
               </a>
             </div>
 
-            {/* Quick Credential Highlights */}
+            {/* Credentials Row */}
             <div 
               style={{
                 display: 'flex',
                 flexWrap: 'wrap',
-                gap: '20px',
-                paddingTop: '20px',
-                borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+                gap: '24px',
+                paddingTop: '24px',
+                borderTop: '1px solid var(--card-border)',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#e2e8f0', fontSize: '0.88rem' }}>
-                <CheckCircle size={16} color="#34d399" />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-primary)', fontSize: '0.88rem', fontWeight: 500 }}>
+                <CheckCircle size={16} color="var(--color-forest)" />
                 <span>MSc Loughborough Univ. UK (#1 Worldwide)</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#e2e8f0', fontSize: '0.88rem' }}>
-                <CheckCircle size={16} color="#34d399" />
-                <span>Lead Nutritionist, Centre for Sports Science (CSS)</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-primary)', fontSize: '0.88rem', fontWeight: 500 }}>
+                <CheckCircle size={16} color="var(--color-forest)" />
+                <span>Lead Nutritionist, CSS Kanteerava</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#e2e8f0', fontSize: '0.88rem' }}>
-                <CheckCircle size={16} color="#34d399" />
-                <span>Paralympic & Track Athlete Specialist</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-primary)', fontSize: '0.88rem', fontWeight: 500 }}>
+                <CheckCircle size={16} color="var(--color-forest)" />
+                <span>Paralympic & National Track Specialist</span>
               </div>
             </div>
           </div>
 
-          {/* Right Hero Visual: Uploaded Kitchen Portrait with Nutrition Glow */}
+          {/* Right Visual: Shivangi's Portrait in Refined Off-White Matting */}
           <div 
             style={{
               position: 'relative',
@@ -217,33 +191,30 @@ export default function Hero({ onOpenBooking }) {
               alignItems: 'center',
             }}
           >
-            {/* Glowing background ring */}
+            {/* Elegant Soft Shadow Halo */}
             <div 
               style={{
                 position: 'absolute',
-                inset: '-18px',
-                borderRadius: '32px',
-                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.4) 0%, rgba(245, 158, 11, 0.25) 50%, rgba(6, 182, 212, 0.3) 100%)',
+                inset: '-12px',
+                borderRadius: '34px',
+                background: 'linear-gradient(135deg, rgba(20, 56, 43, 0.08) 0%, rgba(184, 134, 11, 0.08) 100%)',
                 filter: 'blur(20px)',
-                opacity: 0.75,
                 zIndex: 1,
               }}
             />
 
-            {/* Image Card Container */}
+            {/* Card Frame */}
             <div 
               style={{
                 position: 'relative',
                 zIndex: 2,
                 borderRadius: '28px',
-                padding: '10px',
-                background: 'rgba(255, 255, 255, 0.08)',
-                border: '1px solid rgba(255, 255, 255, 0.2)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
-                boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45)',
+                padding: '12px',
+                background: '#FFFFFF',
+                border: '1px solid var(--card-border)',
+                boxShadow: '0 20px 50px rgba(25, 34, 30, 0.08)',
                 width: '100%',
-                maxWidth: '460px',
+                maxWidth: '470px',
               }}
             >
               <div 
@@ -256,25 +227,25 @@ export default function Hero({ onOpenBooking }) {
               >
                 <img 
                   src="/shivangi-hun.jpg" 
-                  alt="Shivangi Hun - Lead Sports Nutritionist in her kitchen with fresh produce" 
+                  alt="Shivangi Hun - Lead Sports Nutritionist in her kitchen" 
                   style={{
                     width: '100%',
                     height: '100%',
                     objectFit: 'cover',
                     objectPosition: 'center top',
-                    transform: 'scale(1.02)',
+                    transform: 'scale(1.01)',
                     transition: 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.06)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1.02)')}
+                  onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.04)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1.01)')}
                 />
 
-                {/* Subtle gradient vignette at bottom */}
+                {/* Subtle soft gradient at bottom for caption legibility */}
                 <div 
                   style={{
                     position: 'absolute',
                     inset: 0,
-                    background: 'linear-gradient(to top, rgba(6, 24, 17, 0.85) 0%, transparent 45%)',
+                    background: 'linear-gradient(to top, rgba(20, 56, 43, 0.85) 0%, transparent 42%)',
                     pointerEvents: 'none',
                   }}
                 />
@@ -283,29 +254,30 @@ export default function Hero({ onOpenBooking }) {
                 <div 
                   style={{
                     position: 'absolute',
-                    bottom: '16px',
-                    left: '16px',
-                    right: '16px',
+                    bottom: '18px',
+                    left: '18px',
+                    right: '18px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                   }}
                 >
                   <div>
-                    <h3 style={{ color: '#ffffff', fontSize: '1.15rem', fontWeight: 700, margin: 0 }}>
+                    <h3 style={{ color: '#FAF8F5', fontSize: '1.25rem', fontFamily: 'var(--font-heading)', fontWeight: 600, margin: 0 }}>
                       Shivangi Hun
                     </h3>
-                    <p style={{ color: '#a7f3d0', fontSize: '0.8rem', fontWeight: 500, margin: 0 }}>
-                      Real food, real science, real performance
+                    <p style={{ color: '#DEC89A', fontSize: '0.82rem', margin: 0, fontWeight: 500 }}>
+                      Lead Sports Nutritionist, Centre for Sports Science
                     </p>
                   </div>
                   <div 
                     style={{
-                      background: 'rgba(16, 185, 129, 0.25)',
-                      border: '1px solid rgba(16, 185, 129, 0.5)',
+                      background: 'rgba(255, 255, 255, 0.2)',
+                      backdropFilter: 'blur(8px)',
+                      border: '1px solid rgba(255, 255, 255, 0.3)',
                       borderRadius: '8px',
                       padding: '4px 10px',
-                      color: '#ffffff',
+                      color: '#FAF8F5',
                       fontSize: '0.75rem',
                       fontWeight: 700,
                     }}
@@ -315,85 +287,84 @@ export default function Hero({ onOpenBooking }) {
                 </div>
               </div>
 
-              {/* Floating Badge 1: Top Right - Status */}
+              {/* Floating Badge 1: Top Right */}
               <div 
                 style={{
                   position: 'absolute',
                   top: '-16px',
-                  right: '-12px',
-                  background: 'rgba(6, 24, 17, 0.92)',
-                  border: '1px solid rgba(46, 196, 182, 0.35)',
+                  right: '-14px',
+                  background: '#FFFFFF',
+                  border: '1px solid var(--card-border)',
                   borderRadius: '16px',
-                  padding: '10px 16px',
-                  boxShadow: '0 12px 28px rgba(0,0,0,0.4)',
+                  padding: '12px 18px',
+                  boxShadow: '0 12px 28px rgba(25, 34, 30, 0.09)',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '10px',
+                  gap: '12px',
                   zIndex: 3,
-                  animation: 'floatSlow 7s ease-in-out infinite',
+                  animation: 'floatGentle 6s ease-in-out infinite',
                 }}
               >
                 <div 
                   style={{
-                    width: '34px',
-                    height: '34px',
+                    width: '36px',
+                    height: '36px',
                     borderRadius: '10px',
-                    background: 'rgba(16, 185, 129, 0.2)',
+                    background: 'var(--color-gold-soft)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#10b981',
+                    color: 'var(--color-gold)',
                   }}
                 >
                   <Trophy size={18} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 600 }}>
-                    Athletes Fueling
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
+                    Athletic Focus
                   </div>
-                  <div style={{ fontSize: '0.9rem', color: '#ffffff', fontWeight: 700 }}>
+                  <div style={{ fontSize: '0.9rem', color: 'var(--text-primary)', fontWeight: 700 }}>
                     National & Olympic Track
                   </div>
                 </div>
               </div>
 
-              {/* Floating Badge 2: Bottom Left - Metabolic Science */}
+              {/* Floating Badge 2: Bottom Left */}
               <div 
                 style={{
                   position: 'absolute',
-                  bottom: '-22px',
+                  bottom: '-20px',
                   left: '-14px',
-                  background: 'rgba(6, 24, 17, 0.94)',
-                  border: '1px solid rgba(245, 158, 11, 0.35)',
+                  background: '#FFFFFF',
+                  border: '1px solid var(--card-border)',
                   borderRadius: '16px',
                   padding: '12px 18px',
-                  boxShadow: '0 12px 28px rgba(0,0,0,0.45)',
+                  boxShadow: '0 12px 28px rgba(25, 34, 30, 0.09)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '12px',
                   zIndex: 3,
-                  animation: 'floatReverse 8s ease-in-out infinite',
                 }}
               >
                 <div 
                   style={{
-                    width: '38px',
-                    height: '38px',
+                    width: '36px',
+                    height: '36px',
                     borderRadius: '10px',
-                    background: 'rgba(245, 158, 11, 0.2)',
+                    background: 'var(--color-forest-light)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#f59e0b',
+                    color: 'var(--color-forest)',
                   }}
                 >
-                  <Flame size={20} />
+                  <Flame size={18} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.74rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 600 }}>
-                    Client Transformations
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
+                    Coaching Impact
                   </div>
-                  <div style={{ fontSize: '0.96rem', color: '#ffffff', fontWeight: 800 }}>
+                  <div style={{ fontSize: '0.9rem', color: 'var(--text-primary)', fontWeight: 700 }}>
                     1,200+ Fuel Protocols
                   </div>
                 </div>

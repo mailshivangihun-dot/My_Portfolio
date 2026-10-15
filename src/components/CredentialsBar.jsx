@@ -7,35 +7,35 @@ export default function CredentialsBar() {
       institution: "Loughborough University, UK",
       subtext: "MSc Sports & Clinical Nutrition (World #1 Sports Science)",
       icon: GraduationCap,
-      color: "#34d399"
+      color: "#14382B"
     },
     {
       institution: "Centre for Sports Science (CSS)",
       subtext: "Lead Sports Nutritionist | Sree Kanteerava Stadium",
       icon: Trophy,
-      color: "#fbbf24"
+      color: "#B8860B"
     },
     {
       institution: "Paralympic Committee of India",
       subtext: "Elite Athlete Nutrition Strategies",
       icon: Award,
-      color: "#38bdf8"
+      color: "#2D6A4F"
     },
     {
       institution: "Mount Carmel College",
       subtext: "B.Sc. Nutrition & Dietetics Distinction",
       icon: Building2,
-      color: "#f472b6"
+      color: "#997736"
     }
   ];
 
   return (
     <div 
       style={{
-        background: 'rgba(10, 37, 26, 0.95)',
-        borderTop: '1px solid rgba(46, 196, 182, 0.18)',
-        borderBottom: '1px solid rgba(46, 196, 182, 0.18)',
-        padding: '32px 0',
+        background: 'var(--bg-secondary)',
+        borderTop: '1px solid var(--card-border)',
+        borderBottom: '1px solid var(--card-border)',
+        padding: '36px 0',
         position: 'relative',
         zIndex: 5,
       }}
@@ -45,7 +45,7 @@ export default function CredentialsBar() {
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(4, 1fr)',
-            gap: '24px',
+            gap: '20px',
             alignItems: 'center',
           }}
           className="credentials-grid"
@@ -59,19 +59,22 @@ export default function CredentialsBar() {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '14px',
-                  padding: '12px 16px',
-                  borderRadius: '14px',
-                  background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(255, 255, 255, 0.06)',
-                  transition: 'transform 0.25s ease, background 0.25s ease',
+                  padding: '16px 18px',
+                  borderRadius: '16px',
+                  background: '#FFFFFF',
+                  border: '1px solid var(--card-border)',
+                  boxShadow: '0 2px 8px rgba(25, 34, 30, 0.03)',
+                  transition: 'all 0.25s ease',
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'translateY(-3px)';
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.07)';
+                  e.currentTarget.style.borderColor = 'var(--card-border-hover)';
+                  e.currentTarget.style.boxShadow = '0 6px 18px rgba(25, 34, 30, 0.06)';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)';
+                  e.currentTarget.style.borderColor = 'var(--card-border)';
+                  e.currentTarget.style.boxShadow = '0 2px 8px rgba(25, 34, 30, 0.03)';
                 }}
               >
                 <div 
@@ -79,8 +82,8 @@ export default function CredentialsBar() {
                     width: '42px',
                     height: '42px',
                     borderRadius: '10px',
-                    background: `${item.color}15`,
-                    border: `1px solid ${item.color}35`,
+                    background: `${item.color}12`,
+                    border: `1px solid ${item.color}25`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -91,10 +94,10 @@ export default function CredentialsBar() {
                   <Icon size={20} />
                 </div>
                 <div>
-                  <h4 style={{ color: '#ffffff', fontSize: '0.94rem', fontWeight: 700, marginBottom: '2px' }}>
+                  <h4 style={{ color: 'var(--text-primary)', fontSize: '0.94rem', fontWeight: 700, marginBottom: '2px', fontFamily: 'var(--font-body)' }}>
                     {item.institution}
                   </h4>
-                  <p style={{ color: '#94a3b8', fontSize: '0.78rem', lineHeight: 1.35, margin: 0 }}>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', lineHeight: 1.35, margin: 0 }}>
                     {item.subtext}
                   </p>
                 </div>

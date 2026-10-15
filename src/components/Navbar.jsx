@@ -19,10 +19,10 @@ export default function Navbar({ onOpenBooking }) {
 
   const navLinks = [
     { name: 'About', href: '#about' },
-    { name: '4 Pillars', href: '#pillars' },
-    { name: 'Plate Builder', href: '#plate-builder' },
-    { name: 'Macro Calculator', href: '#calculator' },
-    { name: 'Superfoods', href: '#superfoods' },
+    { name: 'The 4 Pillars', href: '#pillars' },
+    { name: 'Fuel Plate', href: '#plate-builder' },
+    { name: 'Macro Engine', href: '#calculator' },
+    { name: 'Whole Foods', href: '#superfoods' },
     { name: 'Programs', href: '#services' },
     { name: 'Stories', href: '#testimonials' },
   ];
@@ -37,14 +37,15 @@ export default function Navbar({ onOpenBooking }) {
         zIndex: 100,
         transition: 'all 0.3s ease',
         background: isScrolled 
-          ? 'rgba(6, 24, 17, 0.92)' 
-          : 'rgba(6, 24, 17, 0.65)',
+          ? 'rgba(250, 248, 245, 0.94)' 
+          : 'rgba(250, 248, 245, 0.8)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
         borderBottom: isScrolled 
-          ? '1px solid rgba(46, 196, 182, 0.2)' 
-          : '1px solid rgba(255, 255, 255, 0.08)',
-        padding: isScrolled ? '12px 0' : '18px 0',
+          ? '1px solid rgba(232, 227, 218, 0.95)' 
+          : '1px solid rgba(232, 227, 218, 0.6)',
+        padding: isScrolled ? '14px 0' : '20px 0',
+        boxShadow: isScrolled ? '0 4px 20px rgba(25, 34, 30, 0.04)' : 'none',
       }}
     >
       <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -55,55 +56,65 @@ export default function Navbar({ onOpenBooking }) {
               width: '42px',
               height: '42px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+              background: 'var(--color-forest)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 4px 14px rgba(16, 185, 129, 0.45)',
-              position: 'relative'
+              boxShadow: '0 4px 14px rgba(20, 56, 43, 0.25)',
+              position: 'relative',
             }}
           >
-            <Leaf size={22} color="#ffffff" />
+            <Leaf size={20} color="#FAF8F5" />
             <span 
               style={{
                 position: 'absolute',
-                top: '-3px',
-                right: '-3px',
-                width: '10px',
-                height: '10px',
+                top: '-2px',
+                right: '-2px',
+                width: '8px',
+                height: '8px',
                 borderRadius: '50%',
-                background: '#f59e0b',
-                border: '2px solid #061811'
+                background: 'var(--color-gold)',
+                border: '1.5px solid #FAF8F5'
               }}
             />
           </div>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em' }}>
-                SHIVANGI HUN
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span 
+                style={{ 
+                  fontFamily: 'var(--font-heading)',
+                  fontSize: '1.35rem', 
+                  fontWeight: 600, 
+                  color: 'var(--text-primary)', 
+                  letterSpacing: '-0.01em',
+                  lineHeight: 1.1,
+                }}
+              >
+                Shivangi Hun
               </span>
               <span 
                 style={{
-                  fontSize: '0.65rem',
-                  padding: '2px 6px',
+                  fontSize: '0.66rem',
+                  padding: '2px 7px',
                   borderRadius: '4px',
-                  background: 'rgba(16, 185, 129, 0.2)',
-                  color: '#34d399',
+                  background: 'var(--color-forest-light)',
+                  color: 'var(--color-forest)',
                   fontWeight: 700,
-                  letterSpacing: '0.04em'
+                  letterSpacing: '0.05em',
+                  textTransform: 'uppercase',
                 }}
               >
                 MSc UK
               </span>
             </div>
-            <div style={{ fontSize: '0.72rem', color: '#94a3b8', letterSpacing: '0.05em', textTransform: 'uppercase', fontWeight: 500 }}>
-              Lead Sports Nutritionist
+            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600, marginTop: '2px' }}>
+              Lead Sports Nutritionist & Dietitian
             </div>
           </div>
         </a>
 
         {/* Desktop Navigation Links */}
-        <nav style={{ display: 'flex', alignItems: 'center', gap: '28px' }} className="desktop-nav">
+        <nav style={{ display: 'flex', alignItems: 'center', gap: '30px' }} className="desktop-nav">
           {navLinks.map((link) => (
             <a
               key={link.name}
@@ -111,24 +122,24 @@ export default function Navbar({ onOpenBooking }) {
               style={{
                 fontSize: '0.92rem',
                 fontWeight: 500,
-                color: '#cbd5e1',
+                color: 'var(--text-secondary)',
                 transition: 'color 0.2s ease',
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#34d399')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = '#cbd5e1')}
+              onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--color-forest)')}
+              onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-secondary)')}
             >
               {link.name}
             </a>
           ))}
         </nav>
 
-        {/* CTA & Mobile Menu Toggle */}
+        {/* Action Button & Mobile Menu Toggle */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <button
-            onClick={() => onOpenBooking('General Discovery Consultation')}
+            onClick={() => onOpenBooking('Navbar Header')}
             className="btn btn-primary"
             style={{
-              padding: '10px 20px',
+              padding: '11px 22px',
               fontSize: '0.88rem',
               display: 'inline-flex',
             }}
@@ -143,14 +154,14 @@ export default function Navbar({ onOpenBooking }) {
             aria-label="Toggle navigation"
             style={{
               display: 'none',
-              background: 'rgba(255, 255, 255, 0.1)',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
-              borderRadius: '8px',
+              background: '#FFFFFF',
+              border: '1px solid var(--card-border)',
+              borderRadius: '10px',
               padding: '8px',
-              color: '#ffffff',
+              color: 'var(--text-primary)',
             }}
           >
-            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </div>
@@ -163,14 +174,13 @@ export default function Navbar({ onOpenBooking }) {
             top: '100%',
             left: 0,
             right: 0,
-            background: 'rgba(6, 24, 17, 0.98)',
-            backdropFilter: 'blur(20px)',
-            borderBottom: '1px solid rgba(46, 196, 182, 0.2)',
+            background: '#FAF8F5',
+            borderBottom: '1px solid var(--card-border)',
             padding: '24px',
             display: 'flex',
             flexDirection: 'column',
             gap: '16px',
-            boxShadow: '0 20px 40px rgba(0,0,0,0.5)'
+            boxShadow: '0 16px 36px rgba(0,0,0,0.08)'
           }}
         >
           {navLinks.map((link) => (
@@ -181,9 +191,9 @@ export default function Navbar({ onOpenBooking }) {
               style={{
                 fontSize: '1.05rem',
                 fontWeight: 600,
-                color: '#f8fafc',
+                color: 'var(--text-primary)',
                 padding: '8px 0',
-                borderBottom: '1px solid rgba(255,255,255,0.06)'
+                borderBottom: '1px solid var(--card-border)'
               }}
             >
               {link.name}
@@ -192,13 +202,13 @@ export default function Navbar({ onOpenBooking }) {
           <button
             onClick={() => {
               setMobileMenuOpen(false);
-              onOpenBooking('Mobile Menu Consultation');
+              onOpenBooking('Mobile Menu');
             }}
-            className="btn btn-citrus"
+            className="btn btn-primary"
             style={{ marginTop: '8px', width: '100%' }}
           >
             <Calendar size={18} />
-            <span>Book 1-on-1 Session</span>
+            <span>Book 1-on-1 Consultation</span>
           </button>
         </div>
       )}

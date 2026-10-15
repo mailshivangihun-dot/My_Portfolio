@@ -4,33 +4,32 @@ import { Utensils, Sparkles, Check, Info, Flame, Heart, Zap, Shield } from 'luci
 
 export default function InteractivePlate() {
   const [selectedGoal, setSelectedGoal] = useState('endurance');
-  const [activeSegment, setActiveSegment] = useState(null);
 
   const currentPlate = interactivePlates[selectedGoal];
   const { breakdown, plateVisual, nutritionistTip } = currentPlate;
 
   const goalTabs = [
-    { key: 'endurance', label: 'Endurance & Track', icon: Zap, color: '#f59e0b' },
-    { key: 'hypertrophy', label: 'Strength & Hypertrophy', icon: Flame, color: '#10b981' },
-    { key: 'metabolic', label: 'Metabolic & Fat Loss', icon: Heart, color: '#06b6d4' },
-    { key: 'longevity', label: 'Longevity & Gut Health', icon: Shield, color: '#8b5cf6' },
+    { key: 'endurance', label: 'Endurance & Track', icon: Zap, color: '#14382B' },
+    { key: 'hypertrophy', label: 'Strength & Hypertrophy', icon: Flame, color: '#2D6A4F' },
+    { key: 'metabolic', label: 'Metabolic & Fat Loss', icon: Heart, color: '#B8860B' },
+    { key: 'longevity', label: 'Longevity & Gut Health', icon: Shield, color: '#7E8C85' },
   ];
 
   return (
-    <section id="plate-builder" className="section" style={{ background: '#fcfbf7' }}>
+    <section id="plate-builder" className="section section-alt">
       <div className="container">
         {/* Section Header */}
         <div className="section-header">
-          <div className="pill-badge pill-badge-emerald">
+          <div className="pill-badge pill-badge-forest">
             <Utensils size={14} />
             <span>BIO-INDIVIDUAL PERFORMANCE SYSTEM</span>
           </div>
           <h2 className="section-title">
-            The Interactive Fuel Plate Builder
+            The Interactive <span style={{ fontStyle: 'italic', color: 'var(--color-forest)' }}>Fuel Plate</span> Builder
           </h2>
           <p className="section-subtitle">
-            See how Shivangi balances macronutrient architecture depending on your training demand, 
-            glycogen oxidation rate, and cellular recovery needs.
+            Experience how Shivangi reconfigures macronutrient architecture based on your training block, 
+            glycogen oxidation demand, and cellular recovery targets.
           </p>
         </div>
 
@@ -41,7 +40,7 @@ export default function InteractivePlate() {
             justifyContent: 'center',
             flexWrap: 'wrap',
             gap: '12px',
-            marginBottom: '42px',
+            marginBottom: '44px',
           }}
         >
           {goalTabs.map((tab) => {
@@ -50,27 +49,24 @@ export default function InteractivePlate() {
             return (
               <button
                 key={tab.key}
-                onClick={() => {
-                  setSelectedGoal(tab.key);
-                  setActiveSegment(null);
-                }}
+                onClick={() => setSelectedGoal(tab.key)}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
-                  padding: '12px 22px',
+                  padding: '12px 24px',
                   borderRadius: '999px',
                   fontSize: '0.94rem',
                   fontWeight: 600,
                   transition: 'all 0.25s ease',
-                  border: isActive ? `2px solid ${tab.color}` : '1px solid #e2e8f0',
-                  background: isActive ? `${tab.color}15` : '#ffffff',
-                  color: isActive ? tab.color : '#475569',
-                  boxShadow: isActive ? `0 6px 20px ${tab.color}25` : '0 2px 6px rgba(0,0,0,0.03)',
-                  transform: isActive ? 'scale(1.04)' : 'scale(1)',
+                  border: isActive ? '1px solid var(--color-forest)' : '1px solid var(--card-border)',
+                  background: isActive ? 'var(--color-forest)' : '#FFFFFF',
+                  color: isActive ? '#FFFFFF' : 'var(--text-secondary)',
+                  boxShadow: isActive ? '0 6px 18px rgba(20, 56, 43, 0.2)' : 'var(--shadow-sm)',
+                  transform: isActive ? 'scale(1.02)' : 'scale(1)',
                 }}
               >
-                <Icon size={18} />
+                <Icon size={17} color={isActive ? '#FFFFFF' : tab.color} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -79,18 +75,18 @@ export default function InteractivePlate() {
 
         {/* Interactive Plate Card */}
         <div 
-          className="glass-panel-light"
           style={{
-            padding: '40px',
+            background: '#FFFFFF',
             borderRadius: '28px',
-            border: '1px solid rgba(226, 232, 240, 0.8)',
-            boxShadow: '0 20px 50px rgba(15, 31, 23, 0.06)',
+            padding: '48px',
+            border: '1px solid var(--card-border)',
+            boxShadow: 'var(--shadow-md)',
           }}
         >
           <div 
             style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 1.1fr',
+              gridTemplateColumns: '1fr 1.15fr',
               gap: '48px',
               alignItems: 'center',
             }}
@@ -105,24 +101,23 @@ export default function InteractivePlate() {
                 position: 'relative',
               }}
             >
-              {/* Outer Plate Ceramic Edge */}
+              {/* Ceramic Edge */}
               <div 
                 style={{
                   width: '320px',
                   height: '320px',
                   borderRadius: '50%',
-                  background: 'radial-gradient(circle, #ffffff 60%, #e2e8f0 100%)',
-                  boxShadow: 'inset 0 4px 14px rgba(0,0,0,0.08), 0 16px 36px rgba(16, 185, 129, 0.12)',
-                  border: '10px solid #ffffff',
+                  background: 'radial-gradient(circle, #FFFFFF 60%, #F3EFE8 100%)',
+                  boxShadow: 'inset 0 4px 14px rgba(0,0,0,0.06), 0 16px 36px rgba(20, 56, 43, 0.08)',
+                  border: '12px solid #FFFFFF',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   position: 'relative',
                   overflow: 'hidden',
-                  transition: 'transform 0.4s ease',
                 }}
               >
-                {/* SVG Pie Representation */}
+                {/* SVG Pie Chart */}
                 <svg viewBox="0 0 100 100" style={{ width: '92%', height: '92%', transform: 'rotate(-90deg)' }}>
                   {/* Carbs */}
                   <circle
@@ -130,7 +125,7 @@ export default function InteractivePlate() {
                     cx="50"
                     cy="50"
                     fill="transparent"
-                    stroke="#f59e0b"
+                    stroke="#B8860B"
                     strokeWidth="50"
                     strokeDasharray={`${breakdown.carbs * 1.57} 157`}
                     strokeDashoffset="0"
@@ -142,7 +137,7 @@ export default function InteractivePlate() {
                     cx="50"
                     cy="50"
                     fill="transparent"
-                    stroke="#10b981"
+                    stroke="#14382B"
                     strokeWidth="50"
                     strokeDasharray={`${breakdown.protein * 1.57} 157`}
                     strokeDashoffset={`${-breakdown.carbs * 1.57}`}
@@ -154,7 +149,7 @@ export default function InteractivePlate() {
                     cx="50"
                     cy="50"
                     fill="transparent"
-                    stroke="#06b6d4"
+                    stroke="#386641"
                     strokeWidth="50"
                     strokeDasharray={`${breakdown.veggies * 1.57} 157`}
                     strokeDashoffset={`${-(breakdown.carbs + breakdown.protein) * 1.57}`}
@@ -166,17 +161,17 @@ export default function InteractivePlate() {
                     cx="50"
                     cy="50"
                     fill="transparent"
-                    stroke="#8b5cf6"
+                    stroke="#BC5A45"
                     strokeWidth="50"
                     strokeDasharray={`${breakdown.fats * 1.57} 157`}
                     strokeDashoffset={`${-(breakdown.carbs + breakdown.protein + breakdown.veggies) * 1.57}`}
                     style={{ transition: 'all 0.7s cubic-bezier(0.16, 1, 0.3, 1)' }}
                   />
                   {/* Plate Center Hub */}
-                  <circle cx="50" cy="50" r="16" fill="#ffffff" />
+                  <circle cx="50" cy="50" r="16" fill="#FFFFFF" />
                 </svg>
 
-                {/* Center Badge Icon */}
+                {/* Center Badge */}
                 <div 
                   style={{
                     position: 'absolute',
@@ -186,27 +181,27 @@ export default function InteractivePlate() {
                     width: '64px',
                     height: '64px',
                     borderRadius: '50%',
-                    background: '#ffffff',
+                    background: '#FFFFFF',
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-                    border: '2px solid #ecfdf5',
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+                    border: '1px solid var(--card-border)',
                     textAlign: 'center',
                   }}
                 >
-                  <Utensils size={18} color="#10b981" />
-                  <span style={{ fontSize: '0.62rem', fontWeight: 800, color: '#047857', letterSpacing: '0.04em' }}>
+                  <Utensils size={18} color="var(--color-forest)" />
+                  <span style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--color-forest)', letterSpacing: '0.04em' }}>
                     100% FUEL
                   </span>
                 </div>
               </div>
 
               {/* Sub-label under plate */}
-              <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', gap: '8px', color: '#64748b', fontSize: '0.84rem' }}>
-                <Sparkles size={14} color="#f59e0b" />
-                <span>Bio-synchronized macronutrient balance</span>
+              <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+                <Sparkles size={14} color="var(--color-gold)" />
+                <span>Synchronized macronutrient calibration</span>
               </div>
             </div>
 
@@ -215,56 +210,54 @@ export default function InteractivePlate() {
               <div style={{ marginBottom: '16px' }}>
                 <span 
                   style={{
-                    fontSize: '0.78rem',
+                    fontSize: '0.74rem',
                     fontWeight: 700,
                     textTransform: 'uppercase',
-                    color: '#059669',
-                    letterSpacing: '0.06em'
+                    color: 'var(--color-gold)',
+                    letterSpacing: '0.08em'
                   }}
                 >
                   TARGET ARCHITECTURE
                 </span>
-                <h3 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0f1f17', marginTop: '4px' }}>
+                <h3 style={{ fontSize: '1.9rem', fontWeight: 600, color: 'var(--text-primary)', marginTop: '4px', fontFamily: 'var(--font-heading)' }}>
                   {currentPlate.title}
                 </h3>
-                <p style={{ fontSize: '0.98rem', color: '#536b5e', marginTop: '6px' }}>
+                <p style={{ fontSize: '1rem', color: 'var(--text-secondary)', marginTop: '6px' }}>
                   {currentPlate.subtitle}
                 </p>
               </div>
 
               {/* Segment Bars */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', margin: '24px 0' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', margin: '24px 0' }}>
                 {Object.entries(plateVisual).map(([key, item]) => (
                   <div 
                     key={key}
                     style={{
-                      background: '#ffffff',
-                      border: '1px solid #e2e8f0',
+                      background: 'var(--bg-primary)',
+                      border: '1px solid var(--card-border)',
                       borderRadius: '14px',
-                      padding: '12px 18px',
-                      boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
+                      padding: '14px 18px',
                       transition: 'all 0.2s ease',
-                      cursor: 'pointer',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = item.color;
+                      e.currentTarget.style.borderColor = 'var(--color-forest)';
                       e.currentTarget.style.transform = 'translateX(4px)';
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = '#e2e8f0';
+                      e.currentTarget.style.borderColor = 'var(--card-border)';
                       e.currentTarget.style.transform = 'translateX(0)';
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                      <span style={{ fontWeight: 700, color: '#0f1f17', fontSize: '0.92rem' }}>
+                      <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.92rem' }}>
                         {item.label}
                       </span>
                       <span 
                         style={{
                           fontSize: '0.82rem',
                           fontWeight: 800,
-                          color: item.color,
-                          background: `${item.color}15`,
+                          color: 'var(--color-forest)',
+                          background: 'var(--color-forest-light)',
                           padding: '2px 8px',
                           borderRadius: '6px'
                         }}
@@ -272,31 +265,31 @@ export default function InteractivePlate() {
                         {breakdown[key]}%
                       </span>
                     </div>
-                    <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       {item.desc}
                     </div>
                   </div>
                 ))}
               </div>
 
-              {/* Shivangi's Expert Tip Box */}
+              {/* Expert Pearl Box */}
               <div 
                 style={{
-                  background: 'rgba(16, 185, 129, 0.08)',
-                  borderLeft: '4px solid #10b981',
-                  borderRadius: '0 12px 12px 0',
-                  padding: '16px 20px',
+                  background: 'var(--color-forest-light)',
+                  borderLeft: '4px solid var(--color-forest)',
+                  borderRadius: '0 14px 14px 0',
+                  padding: '18px 22px',
                   display: 'flex',
-                  gap: '12px',
+                  gap: '14px',
                   alignItems: 'flex-start',
                 }}
               >
-                <Info size={20} color="#059669" style={{ flexShrink: 0, marginTop: '2px' }} />
+                <Info size={20} color="var(--color-forest)" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <div>
-                  <h4 style={{ fontSize: '0.86rem', fontWeight: 700, color: '#047857', marginBottom: '4px' }}>
+                  <h4 style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--color-forest)', marginBottom: '4px', fontFamily: 'var(--font-body)' }}>
                     Shivangi’s Clinical Pearl:
                   </h4>
-                  <p style={{ fontSize: '0.88rem', color: '#164e63', lineHeight: 1.5, margin: 0 }}>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--text-primary)', lineHeight: 1.55, margin: 0 }}>
                     "{nutritionistTip}"
                   </p>
                 </div>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import CredentialsBar from './components/CredentialsBar';
+import ScrollExpandSection from './components/ScrollExpandSection';
 import PillarsSection from './components/PillarsSection';
 import InteractivePlate from './components/InteractivePlate';
 import MacroCalculator from './components/MacroCalculator';
@@ -34,11 +35,14 @@ export default function App() {
 
       {/* Main Content Sections */}
       <main>
-        {/* Hero Section with Shivangi's uploaded portrait & credentials */}
+        {/* Hero Section with Shivangi's portrait & credentials in off-white aesthetic */}
         <Hero onOpenBooking={handleOpenBooking} />
 
         {/* Credentials & Institutional Affiliations Bar */}
         <CredentialsBar />
+
+        {/* Cinematic ScrollExpand Showcase using the uploaded photo */}
+        <ScrollExpandSection onOpenBooking={handleOpenBooking} />
 
         {/* The 4 Science-Backed Fueling Pillars */}
         <PillarsSection />

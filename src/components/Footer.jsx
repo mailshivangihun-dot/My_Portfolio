@@ -11,11 +11,11 @@ export default function Footer({ onOpenBooking }) {
   return (
     <footer 
       style={{
-        background: '#04120c',
-        color: '#ffffff',
+        background: '#0E261D',
+        color: '#FAF8F5',
         paddingTop: '80px',
-        paddingBottom: '36px',
-        borderTop: '1px solid rgba(46, 196, 182, 0.15)',
+        paddingBottom: '40px',
+        borderTop: '1px solid rgba(222, 200, 154, 0.2)',
         position: 'relative',
       }}
     >
@@ -23,10 +23,10 @@ export default function Footer({ onOpenBooking }) {
         {/* Top Call to Action Banner */}
         <div 
           style={{
-            background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(245, 158, 11, 0.1) 100%)',
-            border: '1px solid rgba(46, 196, 182, 0.3)',
+            background: 'linear-gradient(135deg, rgba(250, 248, 245, 0.08) 0%, rgba(184, 134, 11, 0.12) 100%)',
+            border: '1px solid rgba(222, 200, 154, 0.3)',
             borderRadius: '24px',
-            padding: '42px 48px',
+            padding: '44px 48px',
             marginBottom: '64px',
             display: 'flex',
             alignItems: 'center',
@@ -37,13 +37,13 @@ export default function Footer({ onOpenBooking }) {
           className="footer-cta-card"
         >
           <div>
-            <span style={{ fontSize: '0.8rem', color: '#34d399', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <span style={{ fontSize: '0.78rem', color: '#DEC89A', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               READY TO ELEVATE YOUR FUELING?
             </span>
-            <h3 style={{ fontSize: '2rem', fontWeight: 800, color: '#ffffff', marginTop: '6px', marginBottom: '8px' }}>
+            <h3 style={{ fontSize: '2.1rem', fontWeight: 600, color: '#FAF8F5', marginTop: '6px', marginBottom: '8px', fontFamily: 'var(--font-heading)' }}>
               Start Your Bio-Individual Nutrition Protocol
             </h3>
-            <p style={{ color: '#cbd5e1', fontSize: '0.96rem', margin: 0, maxWidth: '580px' }}>
+            <p style={{ color: '#D5DDD8', fontSize: '0.98rem', margin: 0, maxWidth: '580px' }}>
               Whether you need race-day glycogen optimization, body recomposition, or clinical gut therapy.
             </p>
           </div>
@@ -51,7 +51,13 @@ export default function Footer({ onOpenBooking }) {
           <button
             onClick={() => onOpenBooking('Footer CTA')}
             className="btn btn-primary"
-            style={{ padding: '16px 36px', fontSize: '1.05rem' }}
+            style={{ 
+              background: '#FAF8F5', 
+              color: '#0E261D',
+              padding: '16px 36px', 
+              fontSize: '1rem',
+              fontWeight: 700 
+            }}
           >
             <span>Book Consultation Today</span>
           </button>
@@ -75,20 +81,20 @@ export default function Footer({ onOpenBooking }) {
                   width: '38px',
                   height: '38px',
                   borderRadius: '10px',
-                  background: '#10b981',
+                  background: '#DEC89A',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#ffffff',
+                  color: '#0E261D',
                 }}
               >
                 <Leaf size={20} />
               </div>
-              <span style={{ fontSize: '1.3rem', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em' }}>
-                SHIVANGI HUN
+              <span style={{ fontSize: '1.4rem', fontWeight: 600, color: '#FAF8F5', letterSpacing: '-0.01em', fontFamily: 'var(--font-heading)' }}>
+                Shivangi Hun
               </span>
             </div>
-            <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '20px' }}>
+            <p style={{ color: '#D5DDD8', fontSize: '0.9rem', lineHeight: 1.65, marginBottom: '22px' }}>
               Lead Sports Nutritionist at Centre for Sports Science (CSS), Sree Kanteerava Stadium. 
               MSc Sports & Clinical Nutrition (Loughborough University, UK). Empowering peak physical vitality through nutritional biochemistry.
             </p>
@@ -106,8 +112,8 @@ export default function Footer({ onOpenBooking }) {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#ffffff',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  color: '#FAF8F5',
+                  border: '1px solid rgba(255, 255, 255, 0.15)',
                   transition: 'background 0.2s ease',
                 }}
                 onMouseEnter={(e) => (e.currentTarget.style.background = '#0077b5')}
@@ -121,44 +127,43 @@ export default function Footer({ onOpenBooking }) {
 
           {/* Col 2: Navigation */}
           <div>
-            <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#ffffff', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Explore
+            <h4 style={{ fontSize: '0.88rem', fontWeight: 700, color: '#DEC89A', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+              Navigation
             </h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <a href="#about" style={{ color: '#94a3b8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#34d399'} onMouseLeave={(e) => e.target.style.color = '#94a3b8'}>About Shivangi</a>
-              <a href="#pillars" style={{ color: '#94a3b8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#34d399'} onMouseLeave={(e) => e.target.style.color = '#94a3b8'}>4 Science Pillars</a>
-              <a href="#plate-builder" style={{ color: '#94a3b8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#34d399'} onMouseLeave={(e) => e.target.style.color = '#94a3b8'}>Interactive Fuel Plate</a>
-              <a href="#calculator" style={{ color: '#94a3b8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#34d399'} onMouseLeave={(e) => e.target.style.color = '#94a3b8'}>Macro & Fuel Engine</a>
-              <a href="#superfoods" style={{ color: '#94a3b8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#34d399'} onMouseLeave={(e) => e.target.style.color = '#94a3b8'}>Whole Food Vault</a>
+              <a href="#about" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>About Shivangi</a>
+              <a href="#pillars" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>4 Science Pillars</a>
+              <a href="#plate-builder" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>Interactive Fuel Plate</a>
+              <a href="#calculator" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>Macro & Fuel Engine</a>
+              <a href="#superfoods" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>Whole Food Vault</a>
             </div>
           </div>
 
           {/* Col 3: Programs */}
           <div>
-            <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#ffffff', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <h4 style={{ fontSize: '0.88rem', fontWeight: 700, color: '#DEC89A', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               Programs
             </h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <span style={{ color: '#94a3b8', fontSize: '0.9rem' }}>Elite Athlete Fueling</span>
-              <span style={{ color: '#94a3b8', fontSize: '0.9rem' }}>Metabolic & Fat Loss Recomp</span>
-              <span style={{ color: '#94a3b8', fontSize: '0.9rem' }}>Clinical & Gut Restoration</span>
-              <span style={{ color: '#94a3b8', fontSize: '0.9rem' }}>60-Min Strategy Deep Dive</span>
-              <span style={{ color: '#94a3b8', fontSize: '0.9rem' }}>Corporate Wellness Keynotes</span>
+              <span style={{ color: '#D5DDD8', fontSize: '0.9rem' }}>Elite Athlete Fueling</span>
+              <span style={{ color: '#D5DDD8', fontSize: '0.9rem' }}>Metabolic & Fat Loss Recomp</span>
+              <span style={{ color: '#D5DDD8', fontSize: '0.9rem' }}>Clinical & Gut Restoration</span>
+              <span style={{ color: '#D5DDD8', fontSize: '0.9rem' }}>60-Min Strategy Deep Dive</span>
             </div>
           </div>
 
           {/* Col 4: Location & Clinic */}
           <div>
-            <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#ffffff', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Clinical Locations
+            <h4 style={{ fontSize: '0.88rem', fontWeight: 700, color: '#DEC89A', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+              Clinical Practice
             </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.88rem', color: '#94a3b8' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.88rem', color: '#D5DDD8' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                <MapPin size={18} color="#34d399" style={{ flexShrink: 0, marginTop: '2px' }} />
+                <MapPin size={18} color="#DEC89A" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <span>Centre for Sports Science (CSS), Sree Kanteerava Stadium, Kasturba Road, Bengaluru, India</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ color: '#fbbf24', fontWeight: 700 }}>🌐 Virtual Practice:</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ color: '#DEC89A', fontWeight: 700 }}>🌐 Virtual:</span>
                 <span>Worldwide via Encrypted HD Video</span>
               </div>
             </div>
@@ -168,7 +173,7 @@ export default function Footer({ onOpenBooking }) {
         {/* Bottom Bar & Disclaimer */}
         <div 
           style={{
-            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+            borderTop: '1px solid rgba(255, 255, 255, 0.1)',
             paddingTop: '28px',
             display: 'flex',
             alignItems: 'center',
@@ -176,25 +181,25 @@ export default function Footer({ onOpenBooking }) {
             flexWrap: 'wrap',
             gap: '16px',
             fontSize: '0.82rem',
-            color: '#64748b',
+            color: '#A2B0A9',
           }}
         >
           <div>
             © {new Date().getFullYear()} Shivangi Hun Nutrition & Sports Science. All rights reserved.
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span>Crafted with science & vitality</span>
+          <div>
+            <span>Evidence-Based Nutritional Practice</span>
           </div>
 
           <button
             onClick={scrollToTop}
             style={{
               background: 'rgba(255, 255, 255, 0.08)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              border: '1px solid rgba(255, 255, 255, 0.15)',
               borderRadius: '8px',
-              padding: '6px 12px',
-              color: '#ffffff',
+              padding: '6px 14px',
+              color: '#FAF8F5',
               fontSize: '0.78rem',
               display: 'flex',
               alignItems: 'center',

@@ -10,16 +10,16 @@ export default function FAQSection() {
   };
 
   return (
-    <section className="section" style={{ background: '#fcfbf7', borderTop: '1px solid #e8e3d7' }}>
+    <section className="section" style={{ background: '#FAF8F5' }}>
       <div className="container" style={{ maxWidth: '860px' }}>
         {/* Header */}
         <div className="section-header">
-          <div className="pill-badge pill-badge-emerald">
+          <div className="pill-badge pill-badge-forest">
             <HelpCircle size={14} />
             <span>CLARITY & TRANSPARENCY</span>
           </div>
           <h2 className="section-title">
-            Frequently Asked Questions
+            Frequently Asked <span style={{ fontStyle: 'italic', color: 'var(--color-forest)' }}>Questions</span>
           </h2>
           <p className="section-subtitle">
             Everything you need to know about starting your clinical or sports performance fueling journey.
@@ -34,10 +34,10 @@ export default function FAQSection() {
               <div
                 key={index}
                 style={{
-                  background: '#ffffff',
+                  background: '#FFFFFF',
                   borderRadius: '16px',
-                  border: isOpen ? '1px solid #10b981' : '1px solid #e2e8f0',
-                  boxShadow: isOpen ? '0 8px 24px rgba(16, 185, 129, 0.08)' : '0 2px 6px rgba(0,0,0,0.02)',
+                  border: isOpen ? '1px solid var(--color-forest)' : '1px solid var(--card-border)',
+                  boxShadow: isOpen ? '0 8px 24px rgba(20, 56, 43, 0.06)' : 'var(--shadow-sm)',
                   overflow: 'hidden',
                   transition: 'all 0.25s ease',
                 }}
@@ -46,7 +46,7 @@ export default function FAQSection() {
                   onClick={() => toggleFAQ(index)}
                   style={{
                     width: '100%',
-                    padding: '22px 26px',
+                    padding: '24px 28px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -57,7 +57,7 @@ export default function FAQSection() {
                     cursor: 'pointer',
                   }}
                 >
-                  <span style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f1f17' }}>
+                  <span style={{ fontSize: '1.08rem', fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-heading)' }}>
                     {faq.q}
                   </span>
                   <div 
@@ -65,11 +65,11 @@ export default function FAQSection() {
                       width: '32px',
                       height: '32px',
                       borderRadius: '50%',
-                      background: isOpen ? '#ecfdf5' : '#f1f5f9',
+                      background: isOpen ? 'var(--color-forest-light)' : 'var(--bg-primary)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: isOpen ? '#10b981' : '#64748b',
+                      color: isOpen ? 'var(--color-forest)' : 'var(--text-muted)',
                       flexShrink: 0,
                     }}
                   >
@@ -80,10 +80,10 @@ export default function FAQSection() {
                 {isOpen && (
                   <div 
                     style={{
-                      padding: '0 26px 22px',
-                      fontSize: '0.95rem',
-                      color: '#475569',
-                      lineHeight: 1.65,
+                      padding: '0 28px 24px',
+                      fontSize: '0.96rem',
+                      color: 'var(--text-secondary)',
+                      lineHeight: 1.68,
                     }}
                   >
                     {faq.a}

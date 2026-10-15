@@ -1,22 +1,22 @@
 import React from 'react';
 import { services } from '../data/nutritionData';
-import { Check, Star, ArrowRight, Zap, Trophy, ShieldCheck, HeartPulse } from 'lucide-react';
+import { Check, Star, ArrowRight, Trophy } from 'lucide-react';
 
 export default function ServicesSection({ onOpenBooking }) {
   return (
-    <section id="services" className="section" style={{ background: '#fcfbf7' }}>
+    <section id="services" className="section section-alt">
       <div className="container">
         {/* Header */}
         <div className="section-header">
-          <div className="pill-badge pill-badge-emerald">
+          <div className="pill-badge pill-badge-forest">
             <Trophy size={14} />
             <span>CLINICAL & SPORTS NUTRITION PROGRAMS</span>
           </div>
           <h2 className="section-title">
-            Transform Your Fueling With Shivangi
+            Transform Your Fueling With <span style={{ fontStyle: 'italic', color: 'var(--color-forest)' }}>Shivangi</span>
           </h2>
           <p className="section-subtitle">
-            Whether you are preparing for national athletic trials or seeking a scientific, 
+            Whether preparing for national athletic meets or seeking a scientific, 
             permanent solution to metabolic fatigue and body composition.
           </p>
         </div>
@@ -28,17 +28,17 @@ export default function ServicesSection({ onOpenBooking }) {
               key={plan.id}
               style={{
                 background: plan.featured 
-                  ? 'linear-gradient(145deg, #0f382c 0%, #061811 100%)' 
-                  : '#ffffff',
-                color: plan.featured ? '#ffffff' : '#0f1f17',
+                  ? 'var(--color-forest)' 
+                  : '#FFFFFF',
+                color: plan.featured ? '#FAF8F5' : 'var(--text-primary)',
                 borderRadius: '26px',
-                padding: '40px',
+                padding: '44px',
                 border: plan.featured 
-                  ? '2px solid #10b981' 
-                  : '1px solid #e2e8f0',
+                  ? '1px solid #14382B' 
+                  : '1px solid var(--card-border)',
                 boxShadow: plan.featured 
-                  ? '0 20px 48px rgba(16, 185, 129, 0.22)' 
-                  : '0 8px 24px rgba(0,0,0,0.04)',
+                  ? '0 20px 48px rgba(20, 56, 43, 0.22)' 
+                  : 'var(--shadow-sm)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
@@ -47,32 +47,40 @@ export default function ServicesSection({ onOpenBooking }) {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'translateY(-6px)';
+                if (!plan.featured) {
+                  e.currentTarget.style.borderColor = 'var(--color-forest)';
+                  e.currentTarget.style.boxShadow = 'var(--shadow-md)';
+                }
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'translateY(0)';
+                if (!plan.featured) {
+                  e.currentTarget.style.borderColor = 'var(--card-border)';
+                  e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
+                }
               }}
             >
               {/* Badge */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
                 <span
                   style={{
-                    fontSize: '0.78rem',
+                    fontSize: '0.76rem',
                     fontWeight: 700,
                     textTransform: 'uppercase',
-                    letterSpacing: '0.04em',
-                    padding: '4px 12px',
+                    letterSpacing: '0.06em',
+                    padding: '5px 14px',
                     borderRadius: '999px',
-                    background: plan.featured ? 'rgba(16, 185, 129, 0.25)' : 'rgba(16, 185, 129, 0.1)',
-                    color: plan.featured ? '#34d399' : '#059669',
-                    border: plan.featured ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid rgba(16, 185, 129, 0.2)',
+                    background: plan.featured ? 'rgba(255, 255, 255, 0.15)' : 'var(--color-forest-light)',
+                    color: plan.featured ? '#DEC89A' : 'var(--color-forest)',
+                    border: plan.featured ? '1px solid rgba(222, 200, 154, 0.4)' : '1px solid rgba(20, 56, 43, 0.2)',
                   }}
                 >
                   {plan.badge}
                 </span>
 
                 {plan.featured && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#fbbf24', fontSize: '0.8rem', fontWeight: 700 }}>
-                    <Star size={14} fill="#fbbf24" />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#DEC89A', fontSize: '0.82rem', fontWeight: 700 }}>
+                    <Star size={14} fill="#DEC89A" />
                     <span>Lead CSS Program</span>
                   </div>
                 )}
@@ -81,10 +89,11 @@ export default function ServicesSection({ onOpenBooking }) {
               <div>
                 <h3 
                   style={{ 
-                    fontSize: '1.65rem', 
-                    fontWeight: 800, 
+                    fontSize: '1.75rem', 
+                    fontWeight: 600, 
                     marginBottom: '8px',
-                    color: plan.featured ? '#ffffff' : '#0f1f17'
+                    color: plan.featured ? '#FAF8F5' : 'var(--text-primary)',
+                    fontFamily: 'var(--font-heading)',
                   }}
                 >
                   {plan.title}
@@ -94,26 +103,26 @@ export default function ServicesSection({ onOpenBooking }) {
                   style={{ 
                     fontSize: '1.05rem', 
                     fontWeight: 700, 
-                    color: plan.featured ? '#fbbf24' : '#059669',
+                    color: plan.featured ? '#DEC89A' : 'var(--color-forest)',
                     marginBottom: '16px'
                   }}
                 >
-                  {plan.price} <span style={{ fontSize: '0.85rem', fontWeight: 500, color: plan.featured ? '#94a3b8' : '#64748b' }}>({plan.period})</span>
+                  {plan.price} <span style={{ fontSize: '0.85rem', fontWeight: 500, color: plan.featured ? '#D5DDD8' : 'var(--text-muted)' }}>({plan.period})</span>
                 </div>
 
                 <p 
                   style={{ 
-                    fontSize: '0.94rem', 
-                    lineHeight: 1.6, 
-                    marginBottom: '24px',
-                    color: plan.featured ? '#cbd5e1' : '#536b5e'
+                    fontSize: '0.96rem', 
+                    lineHeight: 1.65, 
+                    marginBottom: '26px',
+                    color: plan.featured ? '#E8EFEA' : 'var(--text-secondary)'
                   }}
                 >
                   {plan.description}
                 </p>
 
                 {/* Features List */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '28px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '32px' }}>
                   {plan.features.map((feat, fIdx) => (
                     <div key={fIdx} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
                       <div 
@@ -121,11 +130,11 @@ export default function ServicesSection({ onOpenBooking }) {
                           width: '18px',
                           height: '18px',
                           borderRadius: '50%',
-                          background: plan.featured ? 'rgba(16, 185, 129, 0.2)' : '#ecfdf5',
+                          background: plan.featured ? 'rgba(255, 255, 255, 0.2)' : 'var(--color-forest-light)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          color: '#10b981',
+                          color: plan.featured ? '#DEC89A' : 'var(--color-forest)',
                           flexShrink: 0,
                           marginTop: '2px',
                         }}
@@ -134,8 +143,8 @@ export default function ServicesSection({ onOpenBooking }) {
                       </div>
                       <span 
                         style={{ 
-                          fontSize: '0.88rem', 
-                          color: plan.featured ? '#e2e8f0' : '#334155',
+                          fontSize: '0.9rem', 
+                          color: plan.featured ? '#FAF8F5' : 'var(--text-primary)',
                           lineHeight: 1.45
                         }}
                       >
@@ -150,12 +159,12 @@ export default function ServicesSection({ onOpenBooking }) {
               <div>
                 <div 
                   style={{
-                    fontSize: '0.8rem',
-                    color: plan.featured ? '#94a3b8' : '#64748b',
+                    fontSize: '0.82rem',
+                    color: plan.featured ? '#D5DDD8' : 'var(--text-secondary)',
                     padding: '12px 16px',
                     borderRadius: '12px',
-                    background: plan.featured ? 'rgba(255,255,255,0.05)' : '#f8fafc',
-                    marginBottom: '20px',
+                    background: plan.featured ? 'rgba(255, 255, 255, 0.08)' : 'var(--bg-primary)',
+                    marginBottom: '22px',
                   }}
                 >
                   <strong>Ideal for:</strong> {plan.idealFor}
@@ -163,10 +172,10 @@ export default function ServicesSection({ onOpenBooking }) {
 
                 <button
                   onClick={() => onOpenBooking(plan.title)}
-                  className={`btn ${plan.featured ? 'btn-primary' : 'btn-secondary-light'}`}
+                  className={`btn ${plan.featured ? 'btn-gold' : 'btn-primary'}`}
                   style={{
                     width: '100%',
-                    padding: '14px',
+                    padding: '15px',
                     justifyContent: 'center',
                   }}
                 >

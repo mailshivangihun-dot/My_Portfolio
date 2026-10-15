@@ -6,8 +6,8 @@ export default function MacroCalculator({ onOpenBooking }) {
   const [age, setAge] = useState(27);
   const [weightKg, setWeightKg] = useState(62);
   const [heightCm, setHeightCm] = useState(168);
-  const [activity, setActivity] = useState('athletic'); // sedentary, moderate, athletic, elite
-  const [goal, setGoal] = useState('performance'); // performance, fatloss, endurance, wellness
+  const [activity, setActivity] = useState('athletic');
+  const [goal, setGoal] = useState('performance');
 
   const ageInputId = useId();
   const weightInputId = useId();
@@ -29,16 +29,16 @@ export default function MacroCalculator({ onOpenBooking }) {
   // Adjust for Goal
   let targetCalories = tdee;
   let proteinRatio = 0.25;
-  let carbRatio = 0.50;
-  let fatRatio = 0.25;
+  let carbRatio = 0.55;
+  let fatRatio = 0.20;
 
   if (goal === 'performance') {
-    targetCalories = Math.round(tdee * 1.08); // Slight energy surplus for athletic power
+    targetCalories = Math.round(tdee * 1.08);
     proteinRatio = 0.25;
     carbRatio = 0.55;
     fatRatio = 0.20;
   } else if (goal === 'fatloss') {
-    targetCalories = Math.round(tdee * 0.82); // Controlled 18% deficit preserving LBM
+    targetCalories = Math.round(tdee * 0.82);
     proteinRatio = 0.35;
     carbRatio = 0.35;
     fatRatio = 0.30;
@@ -58,23 +58,22 @@ export default function MacroCalculator({ onOpenBooking }) {
   const carbGrams = Math.round((targetCalories * carbRatio) / 4);
   const fatGrams = Math.round((targetCalories * fatRatio) / 9);
 
-  // Hydration calculation: 35ml per kg + sweat loss buffer
   const hydrationLiters = (
     (weightKg * 0.035) + 
     (activity === 'elite' ? 1.2 : activity === 'athletic' ? 0.8 : 0.4)
   ).toFixed(1);
 
   return (
-    <section id="calculator" className="section section-dark" style={{ background: '#0a251a' }}>
+    <section id="calculator" className="section" style={{ background: '#FAF8F5' }}>
       <div className="container">
         {/* Section Header */}
         <div className="section-header">
-          <div className="pill-badge pill-badge-dark">
+          <div className="pill-badge pill-badge-forest">
             <Calculator size={14} />
             <span>CLINICAL METABOLIC ENGINE</span>
           </div>
           <h2 className="section-title">
-            Smart Fuel & Macronutrient Calculator
+            Smart Fuel & <span style={{ fontStyle: 'italic', color: 'var(--color-forest)' }}>Macronutrient</span> Calculator
           </h2>
           <p className="section-subtitle">
             Calculate your personalized Total Daily Energy Expenditure (TDEE), targeted glycogen load, 
@@ -92,18 +91,26 @@ export default function MacroCalculator({ onOpenBooking }) {
           }}
           className="calc-grid"
         >
-          {/* Left Inputs */}
+          {/* Left Inputs Card */}
           <div 
-            className="glass-panel-dark"
-            style={{ padding: '36px', display: 'flex', flexDirection: 'column', gap: '22px' }}
+            style={{
+              background: '#FFFFFF',
+              borderRadius: '24px',
+              border: '1px solid var(--card-border)',
+              padding: '38px',
+              boxShadow: 'var(--shadow-sm)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '24px',
+            }}
           >
-            <h3 style={{ fontSize: '1.25rem', color: '#ffffff', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '12px' }}>
-              Your Physiological Metrics
+            <h3 style={{ fontSize: '1.35rem', color: 'var(--text-primary)', borderBottom: '1px solid var(--card-border)', paddingBottom: '14px', fontFamily: 'var(--font-heading)' }}>
+              Physiological Metrics
             </h3>
 
             {/* Gender Toggle */}
             <div>
-              <label style={{ display: 'block', fontSize: '0.82rem', color: '#94a3b8', textTransform: 'uppercase', marginBottom: '8px', fontWeight: 600 }}>
+              <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px', fontWeight: 700, letterSpacing: '0.06em' }}>
                 Biological Sex
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -113,14 +120,14 @@ export default function MacroCalculator({ onOpenBooking }) {
                     type="button"
                     onClick={() => setGender(g)}
                     style={{
-                      padding: '10px',
+                      padding: '11px',
                       borderRadius: '10px',
                       fontSize: '0.9rem',
                       fontWeight: 600,
                       textTransform: 'capitalize',
-                      background: gender === g ? '#10b981' : 'rgba(255,255,255,0.06)',
-                      color: gender === g ? '#ffffff' : '#94a3b8',
-                      border: '1px solid rgba(255,255,255,0.1)',
+                      background: gender === g ? 'var(--color-forest)' : 'var(--bg-primary)',
+                      color: gender === g ? '#FFFFFF' : 'var(--text-secondary)',
+                      border: gender === g ? '1px solid var(--color-forest)' : '1px solid var(--card-border)',
                       transition: 'all 0.2s ease',
                     }}
                   >
@@ -133,7 +140,7 @@ export default function MacroCalculator({ onOpenBooking }) {
             {/* Age, Weight, Height Inputs */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px' }}>
               <div>
-                <label htmlFor={ageInputId} style={{ display: 'block', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '6px' }}>
+                <label htmlFor={ageInputId} style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '6px', fontWeight: 600 }}>
                   Age (Yrs)
                 </label>
                 <input
@@ -145,11 +152,11 @@ export default function MacroCalculator({ onOpenBooking }) {
                   onChange={(e) => setAge(Number(e.target.value))}
                   style={{
                     width: '100%',
-                    padding: '10px 12px',
+                    padding: '11px 12px',
                     borderRadius: '10px',
-                    background: 'rgba(255,255,255,0.08)',
-                    border: '1px solid rgba(255,255,255,0.15)',
-                    color: '#ffffff',
+                    background: 'var(--bg-primary)',
+                    border: '1px solid var(--card-border)',
+                    color: 'var(--text-primary)',
                     fontSize: '1.05rem',
                     fontWeight: 700,
                     outline: 'none',
@@ -158,7 +165,7 @@ export default function MacroCalculator({ onOpenBooking }) {
               </div>
 
               <div>
-                <label htmlFor={weightInputId} style={{ display: 'block', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '6px' }}>
+                <label htmlFor={weightInputId} style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '6px', fontWeight: 600 }}>
                   Weight (kg)
                 </label>
                 <input
@@ -170,11 +177,11 @@ export default function MacroCalculator({ onOpenBooking }) {
                   onChange={(e) => setWeightKg(Number(e.target.value))}
                   style={{
                     width: '100%',
-                    padding: '10px 12px',
+                    padding: '11px 12px',
                     borderRadius: '10px',
-                    background: 'rgba(255,255,255,0.08)',
-                    border: '1px solid rgba(255,255,255,0.15)',
-                    color: '#ffffff',
+                    background: 'var(--bg-primary)',
+                    border: '1px solid var(--card-border)',
+                    color: 'var(--text-primary)',
                     fontSize: '1.05rem',
                     fontWeight: 700,
                     outline: 'none',
@@ -183,7 +190,7 @@ export default function MacroCalculator({ onOpenBooking }) {
               </div>
 
               <div>
-                <label htmlFor={heightInputId} style={{ display: 'block', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '6px' }}>
+                <label htmlFor={heightInputId} style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '6px', fontWeight: 600 }}>
                   Height (cm)
                 </label>
                 <input
@@ -195,11 +202,11 @@ export default function MacroCalculator({ onOpenBooking }) {
                   onChange={(e) => setHeightCm(Number(e.target.value))}
                   style={{
                     width: '100%',
-                    padding: '10px 12px',
+                    padding: '11px 12px',
                     borderRadius: '10px',
-                    background: 'rgba(255,255,255,0.08)',
-                    border: '1px solid rgba(255,255,255,0.15)',
-                    color: '#ffffff',
+                    background: 'var(--bg-primary)',
+                    border: '1px solid var(--card-border)',
+                    color: 'var(--text-primary)',
                     fontSize: '1.05rem',
                     fontWeight: 700,
                     outline: 'none',
@@ -210,7 +217,7 @@ export default function MacroCalculator({ onOpenBooking }) {
 
             {/* Training Intensity */}
             <div>
-              <label style={{ display: 'block', fontSize: '0.82rem', color: '#94a3b8', textTransform: 'uppercase', marginBottom: '8px', fontWeight: 600 }}>
+              <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px', fontWeight: 700, letterSpacing: '0.06em' }}>
                 Weekly Training Volume
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
@@ -218,7 +225,7 @@ export default function MacroCalculator({ onOpenBooking }) {
                   { key: 'sedentary', label: 'Light / 1-2 Sessions' },
                   { key: 'moderate', label: 'Moderate / 3-4 Sessions' },
                   { key: 'athletic', label: 'Athletic / 5-6 Hard Days' },
-                  { key: 'elite', label: 'Elite / 2x Daily Training' },
+                  { key: 'elite', label: 'Elite / 2x Daily Sessions' },
                 ].map((act) => (
                   <button
                     key={act.key}
@@ -227,12 +234,12 @@ export default function MacroCalculator({ onOpenBooking }) {
                     style={{
                       padding: '10px 12px',
                       borderRadius: '8px',
-                      fontSize: '0.82rem',
+                      fontSize: '0.84rem',
                       fontWeight: 600,
                       textAlign: 'left',
-                      background: activity === act.key ? 'rgba(16, 185, 129, 0.25)' : 'rgba(255,255,255,0.04)',
-                      color: activity === act.key ? '#34d399' : '#94a3b8',
-                      border: activity === act.key ? '1px solid #10b981' : '1px solid rgba(255,255,255,0.08)',
+                      background: activity === act.key ? 'var(--color-forest-light)' : 'var(--bg-primary)',
+                      color: activity === act.key ? 'var(--color-forest)' : 'var(--text-secondary)',
+                      border: activity === act.key ? '1px solid var(--color-forest)' : '1px solid var(--card-border)',
                       transition: 'all 0.2s ease',
                     }}
                   >
@@ -242,9 +249,9 @@ export default function MacroCalculator({ onOpenBooking }) {
               </div>
             </div>
 
-            {/* Primary Objective */}
+            {/* Objective */}
             <div>
-              <label style={{ display: 'block', fontSize: '0.82rem', color: '#94a3b8', textTransform: 'uppercase', marginBottom: '8px', fontWeight: 600 }}>
+              <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px', fontWeight: 700, letterSpacing: '0.06em' }}>
                 Primary Objective
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
@@ -261,12 +268,12 @@ export default function MacroCalculator({ onOpenBooking }) {
                     style={{
                       padding: '10px 12px',
                       borderRadius: '8px',
-                      fontSize: '0.82rem',
+                      fontSize: '0.84rem',
                       fontWeight: 600,
                       textAlign: 'left',
-                      background: goal === g.key ? 'rgba(245, 158, 11, 0.22)' : 'rgba(255,255,255,0.04)',
-                      color: goal === g.key ? '#fbbf24' : '#94a3b8',
-                      border: goal === g.key ? '1px solid #f59e0b' : '1px solid rgba(255,255,255,0.08)',
+                      background: goal === g.key ? 'var(--color-gold-soft)' : 'var(--bg-primary)',
+                      color: goal === g.key ? 'var(--color-gold)' : 'var(--text-secondary)',
+                      border: goal === g.key ? '1px solid var(--color-gold-border)' : '1px solid var(--card-border)',
                       transition: 'all 0.2s ease',
                     }}
                   >
@@ -277,103 +284,87 @@ export default function MacroCalculator({ onOpenBooking }) {
             </div>
           </div>
 
-          {/* Right Results Dashboard */}
+          {/* Right Results Card */}
           <div 
-            className="glass-panel-dark"
             style={{
-              padding: '36px',
+              background: '#FFFFFF',
+              borderRadius: '24px',
+              border: '1px solid var(--card-border)',
+              padding: '38px',
+              boxShadow: 'var(--shadow-md)',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              position: 'relative',
-              overflow: 'hidden',
-              border: '1px solid rgba(16, 185, 129, 0.3)',
-              background: 'linear-gradient(145deg, rgba(14, 51, 36, 0.85) 0%, rgba(6, 24, 17, 0.95) 100%)',
             }}
           >
-            {/* Ambient inner glow */}
-            <div 
-              style={{
-                position: 'absolute',
-                top: '-50px',
-                right: '-50px',
-                width: '180px',
-                height: '180px',
-                borderRadius: '50%',
-                background: 'radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, transparent 70%)',
-                filter: 'blur(30px)',
-                pointerEvents: 'none',
-              }}
-            />
-
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
                 <div>
-                  <span style={{ fontSize: '0.8rem', color: '#34d399', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--color-forest)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                     Calculated Energy Target
                   </span>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '4px' }}>
-                    <span style={{ fontSize: '3.2rem', fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+                    <span style={{ fontSize: '3.4rem', fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-heading)', lineHeight: 1 }}>
                       {targetCalories.toLocaleString()}
                     </span>
-                    <span style={{ fontSize: '1.2rem', color: '#94a3b8', fontWeight: 600 }}>kcal / day</span>
+                    <span style={{ fontSize: '1.2rem', color: 'var(--text-muted)', fontWeight: 600 }}>kcal / day</span>
                   </div>
                 </div>
 
                 <div 
                   style={{
-                    padding: '8px 14px',
+                    padding: '8px 16px',
                     borderRadius: '12px',
-                    background: 'rgba(255,255,255,0.06)',
-                    border: '1px solid rgba(255,255,255,0.1)',
+                    background: 'var(--bg-primary)',
+                    border: '1px solid var(--card-border)',
                     textAlign: 'right',
                   }}
                 >
-                  <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase' }}>Basal BMR</div>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#f8fafc' }}>{Math.round(bmr)} kcal</div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>Basal BMR</div>
+                  <div style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)' }}>{Math.round(bmr)} kcal</div>
                 </div>
               </div>
 
               {/* Macro Bar Visual */}
               <div style={{ marginBottom: '28px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '8px' }}>
-                  <span>Macro Energy Distribution</span>
-                  <span>100% Calculated</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>
+                  <span>Macro Energy Balance</span>
+                  <span>100% Calibrated</span>
                 </div>
                 <div 
                   style={{
-                    height: '12px',
+                    height: '10px',
                     borderRadius: '6px',
                     overflow: 'hidden',
                     display: 'flex',
-                    background: 'rgba(255,255,255,0.1)',
+                    background: 'var(--bg-secondary)',
                   }}
                 >
-                  <div style={{ width: `${carbRatio * 100}%`, background: '#f59e0b', transition: 'width 0.4s ease' }} title="Carbohydrates" />
-                  <div style={{ width: `${proteinRatio * 100}%`, background: '#10b981', transition: 'width 0.4s ease' }} title="Protein" />
-                  <div style={{ width: `${fatRatio * 100}%`, background: '#8b5cf6', transition: 'width 0.4s ease' }} title="Fats" />
+                  <div style={{ width: `${carbRatio * 100}%`, background: 'var(--color-gold)' }} title="Carbohydrates" />
+                  <div style={{ width: `${proteinRatio * 100}%`, background: 'var(--color-forest)' }} title="Protein" />
+                  <div style={{ width: `${fatRatio * 100}%`, background: 'var(--color-terracotta)' }} title="Fats" />
                 </div>
               </div>
 
               {/* 3 Macro Cards */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '24px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px', marginBottom: '24px' }}>
                 {/* Protein */}
                 <div 
                   style={{
-                    background: 'rgba(16, 185, 129, 0.12)',
-                    border: '1px solid rgba(16, 185, 129, 0.3)',
+                    background: 'var(--color-forest-light)',
+                    border: '1px solid rgba(20, 56, 43, 0.15)',
                     borderRadius: '14px',
-                    padding: '14px',
+                    padding: '16px 12px',
                     textAlign: 'center',
                   }}
                 >
-                  <span style={{ fontSize: '0.74rem', color: '#a7f3d0', fontWeight: 700, textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--color-forest)', fontWeight: 700, textTransform: 'uppercase' }}>
                     Protein (4 kcal/g)
                   </span>
-                  <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#34d399', margin: '4px 0' }}>
+                  <div style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--color-forest)', margin: '4px 0', fontFamily: 'var(--font-heading)' }}>
                     {proteinGrams}g
                   </div>
-                  <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
                     {(proteinGrams / weightKg).toFixed(1)} g / kg bodywt
                   </span>
                 </div>
@@ -381,20 +372,20 @@ export default function MacroCalculator({ onOpenBooking }) {
                 {/* Carbs */}
                 <div 
                   style={{
-                    background: 'rgba(245, 158, 11, 0.12)',
-                    border: '1px solid rgba(245, 158, 11, 0.3)',
+                    background: 'var(--color-gold-soft)',
+                    border: '1px solid var(--color-gold-border)',
                     borderRadius: '14px',
-                    padding: '14px',
+                    padding: '16px 12px',
                     textAlign: 'center',
                   }}
                 >
-                  <span style={{ fontSize: '0.74rem', color: '#fde68a', fontWeight: 700, textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--color-gold)', fontWeight: 700, textTransform: 'uppercase' }}>
                     Carbs (4 kcal/g)
                   </span>
-                  <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#fbbf24', margin: '4px 0' }}>
+                  <div style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--color-gold)', margin: '4px 0', fontFamily: 'var(--font-heading)' }}>
                     {carbGrams}g
                   </div>
-                  <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
                     Fuel & Glycogen
                   </span>
                 </div>
@@ -402,20 +393,20 @@ export default function MacroCalculator({ onOpenBooking }) {
                 {/* Healthy Fats */}
                 <div 
                   style={{
-                    background: 'rgba(139, 92, 246, 0.12)',
-                    border: '1px solid rgba(139, 92, 246, 0.3)',
+                    background: '#FDF3F0',
+                    border: '1px solid #F5D3CA',
                     borderRadius: '14px',
-                    padding: '14px',
+                    padding: '16px 12px',
                     textAlign: 'center',
                   }}
                 >
-                  <span style={{ fontSize: '0.74rem', color: '#c4b5fd', fontWeight: 700, textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--color-terracotta)', fontWeight: 700, textTransform: 'uppercase' }}>
                     Fats (9 kcal/g)
                   </span>
-                  <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#a78bfa', margin: '4px 0' }}>
+                  <div style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--color-terracotta)', margin: '4px 0', fontFamily: 'var(--font-heading)' }}>
                     {fatGrams}g
                   </div>
-                  <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
                     Hormone Lipids
                   </span>
                 </div>
@@ -427,36 +418,32 @@ export default function MacroCalculator({ onOpenBooking }) {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  padding: '14px 18px',
+                  padding: '16px 20px',
                   borderRadius: '14px',
-                  background: 'rgba(6, 182, 212, 0.1)',
-                  border: '1px solid rgba(6, 182, 212, 0.25)',
+                  background: 'var(--bg-primary)',
+                  border: '1px solid var(--card-border)',
                   marginBottom: '24px',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <Droplets size={22} color="#38bdf8" />
+                  <Droplets size={22} color="var(--color-forest)" />
                   <div>
-                    <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#ffffff' }}>Daily Hydration Target</div>
-                    <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Electrolyte replenishment included</div>
+                    <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>Daily Hydration Target</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Electrolyte replenishment included</div>
                   </div>
                 </div>
-                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#38bdf8' }}>
+                <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--color-forest)', fontFamily: 'var(--font-heading)' }}>
                   {hydrationLiters} L / day
                 </div>
               </div>
             </div>
 
-            {/* CTA action in results */}
-            <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '20px' }}>
-              <p style={{ fontSize: '0.82rem', color: '#94a3b8', marginBottom: '14px', lineHeight: 1.45 }}>
-                💡 <em>Note:</em> Standard calculators ignore hormonal cycles, training phase periodization, and GI tolerance. 
-                Shivangi reviews blood biomarkers, sweat sodium tests, and DEXA scans to fine-tune exact grams.
-              </p>
+            {/* Action */}
+            <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: '20px' }}>
               <button
-                onClick={() => onOpenBooking(`Custom Macro Plan (${goal})`)}
+                onClick={() => onOpenBooking(`Custom Fuel Protocol (${goal})`)}
                 className="btn btn-primary"
-                style={{ width: '100%', padding: '14px' }}
+                style={{ width: '100%', padding: '15px' }}
               >
                 <span>Get Shivangi’s Tailored Meal Blueprint</span>
                 <ArrowRight size={18} />

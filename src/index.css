@@ -1,52 +1,60 @@
 /* =====================================================================
-   SHIVANGI HUN - NUTRITION & SPORTS SCIENCE DESIGN SYSTEM
-   Modern, Organic, High-Performance Aesthetic
+   SHIVANGI HUN - NUTRITION & SPORTS SCIENCE
+   Professional Off-White & Editorial Luxury Design System
    ===================================================================== */
 
 :root {
-  --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Typography */
+  --font-heading: 'Newsreader', 'Playfair Display', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-accent: 'Playfair Display', Georgia, serif;
 
-  /* Color Palette */
-  --color-forest-deep: #061811;
-  --color-forest-dark: #0a251a;
-  --color-forest-surface: #0e3324;
-  --color-forest-border: rgba(46, 196, 182, 0.18);
+  /* Off-White Luxury Color Palette */
+  --bg-primary: #FAF8F5;          /* Warm Editorial Off-White Canvas */
+  --bg-secondary: #F3EFE8;        /* Soft Warm Stone for Alternating Sections */
+  --bg-tertiary: #ECE7DE;         /* Slightly Deeper Sand/Stone Accent */
   
-  --color-emerald-primary: #10b981;
-  --color-emerald-hover: #059669;
-  --color-emerald-light: #d1fae5;
-  --color-mint: #2ec4b6;
-  --color-mint-soft: rgba(46, 196, 182, 0.15);
+  --card-bg: #FFFFFF;             /* Crisp Clean White for Elevated Cards */
+  --card-bg-subtle: #FBF9F6;      /* Off-White Card Surface */
+  --card-border: #E8E3DA;         /* Delicate Off-White Border */
+  --card-border-hover: #D1C9BC;
 
-  --color-citrus: #f59e0b;
-  --color-citrus-soft: #fef3c7;
-  --color-coral: #f97316;
-  --color-coral-soft: #ffedd5;
-  --color-berry: #ec4899;
+  /* Authority Accents: Deep Heritage Forest Green & Gold */
+  --color-forest: #14382B;         /* Deep British Racing Green / Medical Authority */
+  --color-forest-hover: #0E281F;
+  --color-forest-light: rgba(20, 56, 43, 0.08);
 
-  --color-cream-bg: #fcfbf7;
-  --color-cream-card: #ffffff;
-  --color-cream-border: #e8e3d7;
+  --color-sage: #386641;          /* Organic Botanical Sage */
+  --color-sage-soft: #EDF3EE;
+  
+  --color-gold: #B8860B;          /* Warm Champagne & Antique Gold */
+  --color-gold-soft: #F9F4E8;
+  --color-gold-border: #DEC89A;
 
-  --text-dark: #0f1f17;
-  --text-muted: #536b5e;
-  --text-light: #f8fafc;
-  --text-light-muted: #94a3b8;
+  --color-terracotta: #BC5A45;    /* Warm Terracotta Accent */
 
-  --shadow-sm: 0 2px 8px rgba(10, 37, 26, 0.05);
-  --shadow-md: 0 8px 24px rgba(10, 37, 26, 0.08);
-  --shadow-lg: 0 16px 40px rgba(10, 37, 26, 0.12);
-  --shadow-glow: 0 0 30px rgba(16, 185, 129, 0.35);
+  /* Text Colors */
+  --text-primary: #19221E;        /* Deep Mineral Charcoal (Softer than harsh black) */
+  --text-secondary: #57635D;      /* Refined Slate Sage */
+  --text-muted: #7E8C85;          /* Subtle Caption Grey */
+  --text-light: #FAF8F5;
+  --text-light-muted: #D5DDD8;
 
+  /* Elevation Shadows */
+  --shadow-sm: 0 2px 8px rgba(25, 34, 30, 0.04);
+  --shadow-md: 0 8px 24px rgba(25, 34, 30, 0.06);
+  --shadow-lg: 0 16px 44px rgba(25, 34, 30, 0.08);
+  --shadow-glow: 0 0 28px rgba(20, 56, 43, 0.12);
+
+  /* Borders & Radius */
   --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
   --radius-full: 9999px;
 
-  --transition-fast: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   --transition-smooth: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-bounce: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-fast: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Base Reset */
@@ -65,21 +73,31 @@ html {
 
 body {
   font-family: var(--font-body);
-  background-color: var(--color-cream-bg);
-  color: var(--text-dark);
-  line-height: 1.6;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.65;
   overflow-x: hidden;
+  background-image: 
+    radial-gradient(at 10% 10%, rgba(20, 56, 43, 0.02) 0px, transparent 50%),
+    radial-gradient(at 90% 90%, rgba(184, 134, 11, 0.025) 0px, transparent 50%);
 }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
-  line-height: 1.2;
-  font-weight: 700;
-  color: var(--text-dark);
+  line-height: 1.18;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+}
+
+.editorial-italic {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 400;
 }
 
 p {
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 a {
@@ -88,7 +106,7 @@ a {
 }
 
 button {
-  font-family: inherit;
+  font-family: var(--font-body);
   cursor: pointer;
   border: none;
   outline: none;
@@ -100,7 +118,7 @@ img {
   display: block;
 }
 
-/* Layout Utilities */
+/* Container & Sections */
 .container {
   width: 100%;
   max-width: 1240px;
@@ -111,67 +129,60 @@ img {
 }
 
 .section {
-  padding: 100px 0;
+  padding: 110px 0;
   position: relative;
 }
 
-.section-dark {
-  background-color: var(--color-forest-dark);
-  color: var(--text-light);
+.section-alt {
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--card-border);
 }
 
-.section-dark h1, 
-.section-dark h2, 
-.section-dark h3, 
-.section-dark h4 {
-  color: var(--text-light);
-}
-
-.section-dark p {
-  color: var(--text-light-muted);
-}
-
-/* Section Header Component */
+/* Section Header */
 .section-header {
   text-align: center;
-  max-width: 760px;
-  margin: 0 auto 56px;
+  max-width: 780px;
+  margin: 0 auto 60px;
 }
 
 .pill-badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 16px;
+  padding: 6px 18px;
   border-radius: var(--radius-full);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 16px;
+  letter-spacing: 0.08em;
+  margin-bottom: 18px;
 }
 
-.pill-badge-emerald {
-  background: rgba(16, 185, 129, 0.12);
-  color: #059669;
-  border: 1px solid rgba(16, 185, 129, 0.28);
+.pill-badge-forest {
+  background: var(--color-forest-light);
+  color: var(--color-forest);
+  border: 1px solid rgba(20, 56, 43, 0.16);
 }
 
-.pill-badge-dark {
-  background: rgba(16, 185, 129, 0.18);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.32);
+.pill-badge-gold {
+  background: var(--color-gold-soft);
+  color: var(--color-gold);
+  border: 1px solid var(--color-gold-border);
 }
 
 .section-title {
-  font-size: clamp(2rem, 3.8vw, 3rem);
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
   letter-spacing: -0.02em;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+  font-weight: 600;
 }
 
 .section-subtitle {
-  font-size: 1.125rem;
-  line-height: 1.6;
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
 }
 
 /* Buttons */
@@ -180,164 +191,89 @@ img {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 14px 28px;
+  padding: 15px 30px;
   border-radius: var(--radius-full);
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.95rem;
   transition: all var(--transition-smooth);
   position: relative;
-  overflow: hidden;
+  letter-spacing: 0.01em;
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+  background: var(--color-forest);
+  color: #FFFFFF;
+  box-shadow: 0 6px 20px rgba(20, 56, 43, 0.22);
 }
 
 .btn-primary:hover {
+  background: var(--color-forest-hover);
   transform: translateY(-2px);
-  box-shadow: 0 8px 28px rgba(16, 185, 129, 0.55);
-  background: linear-gradient(135deg, #34d399 0%, #047857 100%);
+  box-shadow: 0 10px 28px rgba(20, 56, 43, 0.32);
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(8px);
-}
-
-.btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.22);
-  transform: translateY(-2px);
-}
-
-.btn-secondary-light {
-  background: #ffffff;
-  color: var(--text-dark);
-  border: 1px solid var(--color-cream-border);
+  background: #FFFFFF;
+  color: var(--text-primary);
+  border: 1px solid var(--card-border);
   box-shadow: var(--shadow-sm);
 }
 
-.btn-secondary-light:hover {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
+.btn-secondary:hover {
+  background: var(--bg-primary);
+  border-color: var(--card-border-hover);
   transform: translateY(-2px);
-}
-
-.btn-citrus {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 18px rgba(245, 158, 11, 0.35);
-}
-
-.btn-citrus:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.5);
-}
-
-/* Keyframe Animations */
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-12px) rotate(1.5deg);
-  }
-}
-
-@keyframes floatReverse {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(12px) rotate(-1.5deg);
-  }
-}
-
-@keyframes pulseGlow {
-  0%, 100% {
-    opacity: 0.4;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.8;
-    transform: scale(1.06);
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-@keyframes rotateGrad {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes foodPop {
-  0% {
-    transform: scale(0.92);
-    opacity: 0;
-  }
-  70% {
-    transform: scale(1.04);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-/* Glassmorphism Classes */
-.glass-panel-light {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
 }
 
-.glass-panel-dark {
-  background: rgba(14, 51, 36, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(46, 196, 182, 0.18);
+.btn-gold {
+  background: linear-gradient(135deg, #B8860B 0%, #997736 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 20px rgba(184, 134, 11, 0.25);
+}
+
+.btn-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(184, 134, 11, 0.35);
+}
+
+/* Off-White Cards & Panels */
+.offwhite-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+  padding: 36px;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-smooth);
 }
 
-/* Floating Nutrients Background */
-.floating-nutrients-container {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 1;
+.offwhite-card:hover {
+  border-color: var(--card-border-hover);
+  box-shadow: var(--shadow-md);
 }
 
-.floating-nutrient-item {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  animation: floatSlow 8s ease-in-out infinite;
-  opacity: 0.8;
+/* Keyframes */
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
 
-/* Responsive Grid Helpers */
+@keyframes pulseSoft {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+/* Grid Layouts */
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

@@ -13,30 +13,29 @@ export default function SuperfoodVault() {
 
   const getIcon = (iconName) => {
     switch (iconName) {
-      case 'Flame': return <Flame size={20} color="#f97316" />;
-      case 'Leaf': return <Leaf size={20} color="#10b981" />;
-      case 'Heart': return <Heart size={20} color="#ec4899" />;
-      case 'ShieldCheck': return <ShieldCheck size={20} color="#38bdf8" />;
-      case 'Smile': return <Smile size={20} color="#f59e0b" />;
-      default: return <Sparkles size={20} color="#10b981" />;
+      case 'Flame': return <Flame size={20} color="var(--color-terracotta)" />;
+      case 'Leaf': return <Leaf size={20} color="var(--color-forest)" />;
+      case 'Heart': return <Heart size={20} color="var(--color-forest)" />;
+      case 'ShieldCheck': return <ShieldCheck size={20} color="var(--color-gold)" />;
+      case 'Smile': return <Smile size={20} color="var(--color-forest)" />;
+      default: return <Sparkles size={20} color="var(--color-forest)" />;
     }
   };
 
   return (
-    <section id="superfoods" className="section" style={{ background: '#ffffff' }}>
+    <section id="superfoods" className="section" style={{ background: '#FAF8F5' }}>
       <div className="container">
         {/* Section Header */}
         <div className="section-header">
-          <div className="pill-badge pill-badge-emerald">
+          <div className="pill-badge pill-badge-forest">
             <Apple size={14} />
             <span>MICRONUTRIENT & PHYTOCHEMICAL SCIENCE</span>
           </div>
           <h2 className="section-title">
-            The Whole Food Micronutrient Vault
+            The Whole Food <span style={{ fontStyle: 'italic', color: 'var(--color-forest)' }}>Micronutrient</span> Vault
           </h2>
           <p className="section-subtitle">
-            Look closely at Shivangi's kitchen table. Real performance isn't found in expensive proprietary powders—it 
-            is unlocked through the synergistic bio-molecules inside authentic whole foods.
+            Look closely at Shivangi's kitchen counter. True stamina and metabolic longevity aren't found in synthetic powders—they are unlocked through the synergistic bio-molecules inside fresh, authentic whole foods.
           </p>
         </div>
 
@@ -47,7 +46,7 @@ export default function SuperfoodVault() {
             justifyContent: 'center',
             flexWrap: 'wrap',
             gap: '10px',
-            marginBottom: '40px',
+            marginBottom: '44px',
           }}
         >
           {categories.map((cat) => (
@@ -55,13 +54,14 @@ export default function SuperfoodVault() {
               key={cat}
               onClick={() => setActiveCategory(cat)}
               style={{
-                padding: '8px 18px',
+                padding: '9px 20px',
                 borderRadius: '999px',
                 fontSize: '0.86rem',
                 fontWeight: 600,
-                border: activeCategory === cat ? '1px solid #10b981' : '1px solid #e2e8f0',
-                background: activeCategory === cat ? '#10b981' : '#f8fafc',
-                color: activeCategory === cat ? '#ffffff' : '#64748b',
+                border: activeCategory === cat ? '1px solid var(--color-forest)' : '1px solid var(--card-border)',
+                background: activeCategory === cat ? 'var(--color-forest)' : '#FFFFFF',
+                color: activeCategory === cat ? '#FFFFFF' : 'var(--text-secondary)',
+                boxShadow: activeCategory === cat ? '0 4px 14px rgba(20, 56, 43, 0.2)' : 'var(--shadow-sm)',
                 transition: 'all 0.2s ease',
               }}
             >
@@ -71,16 +71,16 @@ export default function SuperfoodVault() {
         </div>
 
         {/* Superfoods Grid */}
-        <div className="grid-3" style={{ gap: '24px' }}>
+        <div className="grid-3" style={{ gap: '26px' }}>
           {filteredFoods.map((food, index) => (
             <div
               key={index}
               style={{
-                background: '#ffffff',
-                border: '1px solid #e8e3d7',
-                borderRadius: '20px',
-                padding: '28px',
-                boxShadow: '0 4px 18px rgba(0,0,0,0.04)',
+                background: '#FFFFFF',
+                border: '1px solid var(--card-border)',
+                borderRadius: '22px',
+                padding: '30px',
+                boxShadow: 'var(--shadow-sm)',
                 transition: 'all 0.3s ease',
                 position: 'relative',
                 display: 'flex',
@@ -88,28 +88,27 @@ export default function SuperfoodVault() {
                 justifyContent: 'space-between',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-6px)';
-                e.currentTarget.style.borderColor = '#10b981';
-                e.currentTarget.style.boxShadow = '0 14px 32px rgba(16, 185, 129, 0.12)';
+                e.currentTarget.style.transform = 'translateY(-5px)';
+                e.currentTarget.style.borderColor = 'var(--color-forest)';
+                e.currentTarget.style.boxShadow = 'var(--shadow-md)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.borderColor = '#e8e3d7';
-                e.currentTarget.style.boxShadow = '0 4px 18px rgba(0,0,0,0.04)';
+                e.currentTarget.style.borderColor = 'var(--card-border)';
+                e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
               }}
             >
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                   <div 
                     style={{
                       width: '42px',
                       height: '42px',
                       borderRadius: '12px',
-                      background: '#f0fdf4',
+                      background: 'var(--color-forest-light)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      border: '1px solid #dcfce7',
                     }}
                   >
                     {getIcon(food.icon)}
@@ -118,8 +117,8 @@ export default function SuperfoodVault() {
                     style={{
                       fontSize: '0.74rem',
                       fontWeight: 700,
-                      color: '#059669',
-                      background: 'rgba(16, 185, 129, 0.1)',
+                      color: 'var(--color-forest)',
+                      background: 'var(--color-forest-light)',
                       padding: '4px 10px',
                       borderRadius: '6px',
                     }}
@@ -128,15 +127,15 @@ export default function SuperfoodVault() {
                   </span>
                 </div>
 
-                <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f1f17', marginBottom: '6px' }}>
+                <h3 style={{ fontSize: '1.35rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '6px', fontFamily: 'var(--font-heading)' }}>
                   {food.name}
                 </h3>
 
-                <div style={{ fontSize: '0.84rem', fontWeight: 600, color: '#f59e0b', marginBottom: '12px' }}>
+                <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--color-gold)', marginBottom: '12px' }}>
                   🧬 {food.microNutrient}
                 </div>
 
-                <p style={{ fontSize: '0.9rem', color: '#536b5e', lineHeight: 1.55, marginBottom: '20px' }}>
+                <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '22px' }}>
                   {food.desc}
                 </p>
               </div>
@@ -144,17 +143,17 @@ export default function SuperfoodVault() {
               {/* Metric Badge */}
               <div 
                 style={{
-                  borderTop: '1px solid #f1f5f9',
-                  paddingTop: '14px',
+                  borderTop: '1px solid var(--card-border)',
+                  paddingTop: '16px',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
-                  fontSize: '0.82rem',
+                  fontSize: '0.84rem',
                   fontWeight: 700,
-                  color: '#047857',
+                  color: 'var(--color-forest)',
                 }}
               >
-                <CheckCircle size={15} color="#10b981" />
+                <CheckCircle size={15} color="var(--color-forest)" />
                 <span>{food.metric}</span>
               </div>
             </div>

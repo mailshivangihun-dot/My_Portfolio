@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { quizQuestions } from '../data/nutritionData';
-import { HelpCircle, Check, ArrowRight, RotateCcw, Sparkles, Award } from 'lucide-react';
+import { HelpCircle, Check, ArrowRight, RotateCcw, Award } from 'lucide-react';
 
 export default function NutritionQuiz({ onOpenBooking }) {
   const [currentStep, setCurrentStep] = useState(0);
@@ -26,7 +26,6 @@ export default function NutritionQuiz({ onOpenBooking }) {
 
   const generateRecommendation = () => {
     const q1 = answers[0]?.type || 'sports';
-    const q2 = answers[1]?.type || 'intra-fuel';
 
     if (q1 === 'sports') {
       return {
@@ -55,18 +54,18 @@ export default function NutritionQuiz({ onOpenBooking }) {
   const recommendation = isCompleted ? generateRecommendation() : null;
 
   return (
-    <section className="section" style={{ background: '#0a251a', color: '#ffffff' }}>
+    <section className="section" style={{ background: '#FAF8F5' }}>
       <div className="container">
         {/* Header */}
         <div className="section-header">
-          <div className="pill-badge pill-badge-dark">
+          <div className="pill-badge pill-badge-forest">
             <HelpCircle size={14} />
             <span>INTERACTIVE NUTRITION DIAGNOSTIC</span>
           </div>
-          <h2 className="section-title" style={{ color: '#ffffff' }}>
-            Discover Your Nutritional Gap in 60 Seconds
+          <h2 className="section-title">
+            Discover Your <span style={{ fontStyle: 'italic', color: 'var(--color-forest)' }}>Nutritional Gap</span> in 60 Seconds
           </h2>
-          <p className="section-subtitle" style={{ color: '#94a3b8' }}>
+          <p className="section-subtitle">
             Answer 3 quick physiological questions to reveal what's holding back your energy, 
             metabolism, or sports recovery.
           </p>
@@ -74,31 +73,32 @@ export default function NutritionQuiz({ onOpenBooking }) {
 
         {/* Quiz Card */}
         <div 
-          className="glass-panel-dark"
           style={{
             maxWidth: '780px',
             margin: '0 auto',
-            padding: '40px',
+            padding: '44px',
             borderRadius: '26px',
-            border: '1px solid rgba(46, 196, 182, 0.25)',
+            background: '#FFFFFF',
+            border: '1px solid var(--card-border)',
+            boxShadow: 'var(--shadow-md)',
           }}
         >
           {!isCompleted ? (
             <div>
               {/* Progress bar */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
-                <span style={{ fontSize: '0.82rem', color: '#34d399', fontWeight: 700, textTransform: 'uppercase' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--color-forest)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                   Question {currentStep + 1} of {quizQuestions.length}
                 </span>
-                <div style={{ display: 'flex', gap: '6px' }}>
+                <div style={{ display: 'flex', gap: '8px' }}>
                   {quizQuestions.map((_, i) => (
                     <div 
                       key={i}
                       style={{
-                        width: '28px',
+                        width: '32px',
                         height: '6px',
                         borderRadius: '4px',
-                        background: i <= currentStep ? '#10b981' : 'rgba(255,255,255,0.1)',
+                        background: i <= currentStep ? 'var(--color-forest)' : 'var(--bg-secondary)',
                         transition: 'background 0.3s ease',
                       }}
                     />
@@ -107,7 +107,7 @@ export default function NutritionQuiz({ onOpenBooking }) {
               </div>
 
               {/* Question Title */}
-              <h3 style={{ fontSize: '1.45rem', fontWeight: 700, color: '#ffffff', marginBottom: '24px' }}>
+              <h3 style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '26px', fontFamily: 'var(--font-heading)' }}>
                 {quizQuestions[currentStep].question}
               </h3>
 
@@ -121,11 +121,11 @@ export default function NutritionQuiz({ onOpenBooking }) {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      padding: '16px 20px',
+                      padding: '16px 22px',
                       borderRadius: '14px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: '#ffffff',
+                      background: 'var(--bg-primary)',
+                      border: '1px solid var(--card-border)',
+                      color: 'var(--text-primary)',
                       fontSize: '0.98rem',
                       fontWeight: 500,
                       textAlign: 'left',
@@ -133,18 +133,18 @@ export default function NutritionQuiz({ onOpenBooking }) {
                       cursor: 'pointer',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(16, 185, 129, 0.18)';
-                      e.currentTarget.style.borderColor = '#10b981';
-                      e.currentTarget.style.transform = 'translateX(6px)';
+                      e.currentTarget.style.background = 'var(--color-forest-light)';
+                      e.currentTarget.style.borderColor = 'var(--color-forest)';
+                      e.currentTarget.style.transform = 'translateX(4px)';
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)';
-                      e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                      e.currentTarget.style.background = 'var(--bg-primary)';
+                      e.currentTarget.style.borderColor = 'var(--card-border)';
                       e.currentTarget.style.transform = 'translateX(0)';
                     }}
                   >
                     <span>{option.text}</span>
-                    <ArrowRight size={18} color="#34d399" />
+                    <ArrowRight size={18} color="var(--color-forest)" />
                   </button>
                 ))}
               </div>
@@ -152,67 +152,68 @@ export default function NutritionQuiz({ onOpenBooking }) {
           ) : (
             <div>
               {/* Result View */}
-              <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+              <div style={{ textAlign: 'center', marginBottom: '28px' }}>
                 <div 
                   style={{
-                    width: '60px',
-                    height: '60px',
+                    width: '64px',
+                    height: '64px',
                     borderRadius: '50%',
-                    background: 'rgba(16, 185, 129, 0.2)',
-                    color: '#34d399',
+                    background: 'var(--color-forest-light)',
+                    color: 'var(--color-forest)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     margin: '0 auto 16px',
-                    border: '1px solid #10b981',
+                    border: '1px solid var(--color-forest)',
                   }}
                 >
                   <Award size={32} />
                 </div>
                 <span 
                   style={{
-                    fontSize: '0.78rem',
+                    fontSize: '0.76rem',
                     fontWeight: 700,
                     textTransform: 'uppercase',
-                    color: '#fbbf24',
-                    background: 'rgba(245, 158, 11, 0.15)',
-                    padding: '4px 12px',
+                    color: 'var(--color-gold)',
+                    background: 'var(--color-gold-soft)',
+                    padding: '4px 14px',
                     borderRadius: '999px',
+                    border: '1px solid var(--color-gold-border)',
                   }}
                 >
                   {recommendation.badge}
                 </span>
-                <h3 style={{ fontSize: '1.7rem', color: '#ffffff', fontWeight: 800, marginTop: '12px' }}>
+                <h3 style={{ fontSize: '1.85rem', color: 'var(--text-primary)', fontWeight: 600, marginTop: '14px', fontFamily: 'var(--font-heading)' }}>
                   {recommendation.title}
                 </h3>
               </div>
 
               <div 
                 style={{
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  background: 'var(--bg-primary)',
+                  border: '1px solid var(--card-border)',
                   borderRadius: '16px',
-                  padding: '20px 24px',
-                  marginBottom: '24px',
+                  padding: '22px 26px',
+                  marginBottom: '26px',
                 }}
               >
-                <h4 style={{ fontSize: '0.9rem', color: '#34d399', fontWeight: 700, marginBottom: '8px' }}>
+                <h4 style={{ fontSize: '0.9rem', color: 'var(--color-forest)', fontWeight: 700, marginBottom: '8px', fontFamily: 'var(--font-body)' }}>
                   Shivangi’s Clinical Assessment:
                 </h4>
-                <p style={{ color: '#cbd5e1', fontSize: '0.94rem', lineHeight: 1.6, margin: 0 }}>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.96rem', lineHeight: 1.65, margin: 0 }}>
                   {recommendation.advice}
                 </p>
               </div>
 
               {/* Action Focus Points */}
-              <div style={{ marginBottom: '28px' }}>
-                <h4 style={{ fontSize: '0.85rem', color: '#94a3b8', textTransform: 'uppercase', marginBottom: '10px' }}>
+              <div style={{ marginBottom: '32px' }}>
+                <h4 style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '12px', fontWeight: 700, letterSpacing: '0.06em' }}>
                   Priority Interventions:
                 </h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   {recommendation.focus.map((item, idx) => (
-                    <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.9rem', color: '#e2e8f0' }}>
-                      <Check size={16} color="#34d399" />
+                    <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.92rem', color: 'var(--text-primary)' }}>
+                      <Check size={16} color="var(--color-forest)" />
                       <span>{item}</span>
                     </div>
                   ))}
@@ -224,7 +225,7 @@ export default function NutritionQuiz({ onOpenBooking }) {
                 <button
                   onClick={() => onOpenBooking(`Quiz Result: ${recommendation.title}`)}
                   className="btn btn-primary"
-                  style={{ flex: 1, minWidth: '220px', padding: '14px' }}
+                  style={{ flex: 1, minWidth: '220px', padding: '15px' }}
                 >
                   <span>Book Consultation for this Protocol</span>
                   <ArrowRight size={18} />
@@ -233,7 +234,7 @@ export default function NutritionQuiz({ onOpenBooking }) {
                 <button
                   onClick={handleReset}
                   className="btn btn-secondary"
-                  style={{ padding: '14px 20px', display: 'flex', alignItems: 'center', gap: '8px' }}
+                  style={{ padding: '15px 22px', display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
                   <RotateCcw size={16} />
                   <span>Retake Quiz</span>
