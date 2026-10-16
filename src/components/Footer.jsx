@@ -1,6 +1,6 @@
 import React from 'react';
 import { Leaf, MapPin, Mail, Phone, ArrowUp, Heart } from 'lucide-react';
-import { LinkedinIcon, InstagramIcon } from './SocialIcons';
+import { LinkedinIcon, InstagramIcon, WhatsAppIcon } from './SocialIcons';
 import { nutritionistProfile } from '../data/nutritionData';
 
 export default function Footer({ onOpenBooking }) {
@@ -114,13 +114,69 @@ export default function Footer({ onOpenBooking }) {
                   justifyContent: 'center',
                   color: '#FAF8F5',
                   border: '1px solid rgba(255, 255, 255, 0.15)',
-                  transition: 'background 0.2s ease',
+                  transition: 'all 0.2s ease',
                 }}
                 onMouseEnter={(e) => (e.currentTarget.style.background = '#0077b5')}
                 onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)')}
                 aria-label="LinkedIn Profile"
               >
                 <LinkedinIcon size={18} />
+              </a>
+
+              <a
+                href={nutritionistProfile.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '10px',
+                  background: 'rgba(37, 211, 102, 0.15)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#25D366',
+                  border: '1px solid rgba(37, 211, 102, 0.35)',
+                  transition: 'all 0.2s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = '#25D366';
+                  e.currentTarget.style.color = '#FFFFFF';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'rgba(37, 211, 102, 0.15)';
+                  e.currentTarget.style.color = '#25D366';
+                }}
+                aria-label={`Chat on WhatsApp: ${nutritionistProfile.whatsappNumber}`}
+              >
+                <WhatsAppIcon size={18} />
+              </a>
+
+              <a
+                href={`mailto:${nutritionistProfile.email}`}
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '10px',
+                  background: 'rgba(222, 200, 154, 0.15)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#DEC89A',
+                  border: '1px solid rgba(222, 200, 154, 0.35)',
+                  transition: 'all 0.2s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = '#DEC89A';
+                  e.currentTarget.style.color = '#0b1912';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'rgba(222, 200, 154, 0.15)';
+                  e.currentTarget.style.color = '#DEC89A';
+                }}
+                aria-label={`Email Shivangi Hun: ${nutritionistProfile.email}`}
+              >
+                <Mail size={18} />
               </a>
             </div>
           </div>
@@ -152,10 +208,10 @@ export default function Footer({ onOpenBooking }) {
             </div>
           </div>
 
-          {/* Col 4: Location & Clinic */}
+          {/* Col 4: Location & Contact */}
           <div>
             <h4 style={{ fontSize: '0.88rem', fontWeight: 700, color: '#DEC89A', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              Clinical Practice
+              Clinical Practice & Contact
             </h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.88rem', color: '#D5DDD8' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
@@ -165,6 +221,50 @@ export default function Footer({ onOpenBooking }) {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ color: '#DEC89A', fontWeight: 700 }}>🌐 Virtual:</span>
                 <span>Worldwide via Encrypted HD Video</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <Mail size={18} color="#DEC89A" style={{ flexShrink: 0 }} />
+                <a
+                  href={`mailto:${nutritionistProfile.email}`}
+                  style={{ color: '#D5DDD8', textDecoration: 'none', transition: 'color 0.2s ease' }}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = '#FFFFFF')}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = '#D5DDD8')}
+                >
+                  {nutritionistProfile.email}
+                </a>
+              </div>
+              <div>
+                <a
+                  href={nutritionistProfile.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    padding: '9px 16px',
+                    borderRadius: '12px',
+                    background: 'rgba(37, 211, 102, 0.14)',
+                    border: '1px solid rgba(37, 211, 102, 0.35)',
+                    color: '#25D366',
+                    fontWeight: 600,
+                    fontSize: '0.88rem',
+                    textDecoration: 'none',
+                    transition: 'all 0.2s ease',
+                    marginTop: '4px',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = '#25D366';
+                    e.currentTarget.style.color = '#FFFFFF';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'rgba(37, 211, 102, 0.14)';
+                    e.currentTarget.style.color = '#25D366';
+                  }}
+                >
+                  <WhatsAppIcon size={18} />
+                  <span>WhatsApp: {nutritionistProfile.whatsappNumber}</span>
+                </a>
               </div>
             </div>
           </div>

@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useId } from 'react';
 import { X, Calendar, Clock, CheckCircle, Sparkles, User, Mail, Phone, MessageSquare, Shield } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { WhatsAppIcon } from './SocialIcons';
+import { nutritionistProfile } from '../data/nutritionData';
 
 export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
   const [formData, setFormData] = useState({
@@ -150,9 +152,54 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
               <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0f1f17', marginBottom: '6px' }}>
                 Book Your Consultation with Shivangi Hun
               </h2>
-              <p style={{ fontSize: '0.92rem', color: '#64748b', margin: 0 }}>
+              <p style={{ fontSize: '0.92rem', color: '#64748b', margin: 0, marginBottom: '12px' }}>
                 Lead Sports Nutritionist at CSS Sree Kanteerava. Virtual & in-person consultations available.
               </p>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                <a
+                  href={nutritionistProfile.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    background: 'rgba(37, 211, 102, 0.1)',
+                    color: '#15803d',
+                    border: '1px solid rgba(37, 211, 102, 0.3)',
+                    padding: '7px 14px',
+                    borderRadius: '999px',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  <WhatsAppIcon size={16} color="#25D366" />
+                  <span>WhatsApp: <strong>{nutritionistProfile.whatsappNumber}</strong></span>
+                </a>
+
+                <a
+                  href={`mailto:${nutritionistProfile.email}`}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    background: 'rgba(217, 119, 6, 0.08)',
+                    color: '#92400e',
+                    border: '1px solid rgba(217, 119, 6, 0.25)',
+                    padding: '7px 14px',
+                    borderRadius: '999px',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  <Mail size={16} color="#b45309" />
+                  <span>Email: <strong>{nutritionistProfile.email}</strong></span>
+                </a>
+              </div>
             </div>
 
             {/* Form */}
@@ -427,13 +474,35 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
               </div>
             </div>
 
-            <button
-              onClick={handleResetAndClose}
-              className="btn btn-primary"
-              style={{ padding: '12px 32px' }}
-            >
-              <span>Done</span>
-            </button>
+            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <a
+                href={nutritionistProfile.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '12px 24px',
+                  borderColor: '#25D366',
+                  color: '#166534',
+                  background: '#f0fdf4',
+                  textDecoration: 'none',
+                  fontWeight: 600,
+                }}
+              >
+                <WhatsAppIcon size={18} color="#25D366" />
+                <span>Chat on WhatsApp</span>
+              </a>
+              <button
+                onClick={handleResetAndClose}
+                className="btn btn-primary"
+                style={{ padding: '12px 32px' }}
+              >
+                <span>Done</span>
+              </button>
+            </div>
           </div>
         )}
       </div>

@@ -5,7 +5,8 @@ import {
   BookOpen, 
   ArrowUpRight, 
   MapPin, 
-  Heart
+  Heart,
+  Mail
 } from 'lucide-react';
 import { LinkedinIcon } from './SocialIcons';
 import { nutritionistProfile } from '../data/nutritionData';
@@ -268,6 +269,15 @@ export default function AboutShivangi({ onOpenBooking }) {
               >
                 <LinkedinIcon size={18} color="#0077b5" />
                 <span>View LinkedIn Profile</span>
+              </a>
+
+              <a
+                href={`mailto:${nutritionistProfile.email}`}
+                className="btn btn-secondary"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+              >
+                <Mail size={18} color="#15803d" />
+                <span>{nutritionistProfile.email}</span>
               </a>
             </div>
           </div>

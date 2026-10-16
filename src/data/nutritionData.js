@@ -7,6 +7,11 @@ export const nutritionistProfile = {
   philosophy: "Nutrition isn't about restriction; it's about intelligent bio-fueling. When you align macronutrient timing, metabolic biochemistry, and behavioral sustainability, your body becomes an unstoppable engine—whether you're breaking personal records on the track or seeking boundless everyday vitality.",
   location: "Centre for Sports Science, Bengaluru, India & Global Virtual Consultations",
   linkedinUrl: "https://www.linkedin.com/in/shivangi-hun-77a061353/",
+  email: "mailshivangihun@gmail.com",
+  phone: "+44 7469 267162",
+  whatsappNumber: "+44 7469 267162",
+  whatsappRaw: "447469267162",
+  whatsappUrl: "https://wa.me/447469267162?text=Hi%20Shivangi,%20I%20would%20like%20to%20inquire%20about%20a%20nutrition%20consultation",
   stats: [
     { label: "Elite Athletes & Clients Coached", value: "1,200+", icon: "Trophy" },
     { label: "Loughborough Univ. MSc", value: "Global #1", icon: "GraduationCap" },

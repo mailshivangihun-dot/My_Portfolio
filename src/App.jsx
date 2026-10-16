@@ -13,6 +13,7 @@ import Testimonials from './components/Testimonials';
 import FAQSection from './components/FAQSection';
 import Footer from './components/Footer';
 import BookingModal from './components/BookingModal';
+import FloatingWhatsApp from './components/FloatingWhatsApp';
 
 export default function App() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
@@ -78,6 +79,9 @@ export default function App() {
         onClose={handleCloseBooking}
         preselectedProgram={selectedProgram}
       />
+
+      {/* Floating Direct WhatsApp Access */}
+      <FloatingWhatsApp />
     </div>
   );
 }
