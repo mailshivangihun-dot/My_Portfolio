@@ -30,10 +30,15 @@ export default function ScrollExpandSection({ onOpenBooking }) {
       >
         <div 
           style={{
-            maxWidth: '820px',
+            maxWidth: '860px',
             margin: '0 auto',
             color: '#FAF8F5',
-            padding: '24px',
+            padding: '100px 24px 40px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minHeight: '100%',
           }}
         >
           {/* Top Tag */}

@@ -1,7 +1,10 @@
 import React from 'react';
-import { Award, GraduationCap, ShieldCheck, Trophy, Sparkles, Building2 } from 'lucide-react';
+import { Award, GraduationCap, Trophy, Building2 } from 'lucide-react';
+import { useScrollReveal } from '../hooks/useScrollAnimations';
 
 export default function CredentialsBar() {
+  const [sectionRef, isRevealed] = useScrollReveal({ threshold: 0.2 });
+
   const credentials = [
     {
       institution: "Loughborough University, UK",
@@ -31,6 +34,7 @@ export default function CredentialsBar() {
 
   return (
     <div 
+      ref={sectionRef}
       style={{
         background: 'var(--bg-secondary)',
         borderTop: '1px solid var(--card-border)',
@@ -38,6 +42,7 @@ export default function CredentialsBar() {
         padding: '36px 0',
         position: 'relative',
         zIndex: 5,
+        overflow: 'hidden',
       }}
     >
       <div className="container">
@@ -55,6 +60,7 @@ export default function CredentialsBar() {
             return (
               <div 
                 key={idx}
+                className={`reveal-init stagger-${idx + 1} ${isRevealed ? 'revealed' : ''}`}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -64,15 +70,17 @@ export default function CredentialsBar() {
                   background: '#FFFFFF',
                   border: '1px solid var(--card-border)',
                   boxShadow: '0 2px 8px rgba(25, 34, 30, 0.03)',
-                  transition: 'all 0.25s ease',
+                  transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+                  position: 'relative',
+                  overflow: 'hidden',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-3px)';
+                  e.currentTarget.style.transform = 'translateY(-4px) scale(1.02)';
                   e.currentTarget.style.borderColor = 'var(--card-border-hover)';
-                  e.currentTarget.style.boxShadow = '0 6px 18px rgba(25, 34, 30, 0.06)';
+                  e.currentTarget.style.boxShadow = '0 10px 24px rgba(25, 34, 30, 0.08)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.transform = 'translateY(0) scale(1)';
                   e.currentTarget.style.borderColor = 'var(--card-border)';
                   e.currentTarget.style.boxShadow = '0 2px 8px rgba(25, 34, 30, 0.03)';
                 }}
@@ -89,6 +97,7 @@ export default function CredentialsBar() {
                     justifyContent: 'center',
                     color: item.color,
                     flexShrink: 0,
+                    transition: 'transform 0.3s ease',
                   }}
                 >
                   <Icon size={20} />

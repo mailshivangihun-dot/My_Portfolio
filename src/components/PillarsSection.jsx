@@ -1,8 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { fourPillars } from '../data/nutritionData';
 import { Zap, HeartPulse, Activity, UtensilsCrossed, CheckCircle, Sparkles } from 'lucide-react';
+import { useScrollReveal, useParallax } from '../hooks/useScrollAnimations';
 
 export default function PillarsSection() {
+  const [sectionRef, isRevealed] = useScrollReveal({ threshold: 0.12 });
+  const parallaxOffset = useParallax(0.12);
+
   const iconMap = {
     Zap: Zap,
     HeartPulse: HeartPulse,
@@ -11,10 +15,43 @@ export default function PillarsSection() {
   };
 
   return (
-    <section id="pillars" className="section" style={{ background: '#FAF8F5' }}>
-      <div className="container">
-        {/* Header */}
-        <div className="section-header">
+    <section 
+      id="pillars" 
+      ref={sectionRef} 
+      className="section" 
+      style={{ 
+        background: '#FAF8F5',
+        position: 'relative',
+        overflow: 'hidden',
+      }}
+    >
+      {/* 2. Parallax Floating Ambient Orbs */}
+      <div 
+        className="parallax-orb animate-float-orb"
+        style={{
+          top: '10%',
+          right: '5%',
+          width: '380px',
+          height: '380px',
+          background: 'radial-gradient(circle, rgba(184, 134, 11, 0.08) 0%, transparent 70%)',
+          transform: `translateY(${parallaxOffset * -0.5}px)`,
+        }}
+      />
+      <div 
+        className="parallax-orb"
+        style={{
+          bottom: '8%',
+          left: '2%',
+          width: '420px',
+          height: '420px',
+          background: 'radial-gradient(circle, rgba(20, 56, 43, 0.07) 0%, transparent 70%)',
+          transform: `translateY(${parallaxOffset * 0.4}px)`,
+        }}
+      />
+
+      <div className="container" style={{ position: 'relative', zIndex: 2 }}>
+        {/* 1. Fade-in / Slide-in Section Header */}
+        <div className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}>
           <div className="pill-badge pill-badge-forest">
             <Sparkles size={14} />
             <span>THE SCIENTIFIC FRAMEWORK</span>
@@ -28,91 +65,163 @@ export default function PillarsSection() {
           </p>
         </div>
 
-        {/* 4 Pillars Grid */}
+        {/* 2. Draw-on Scroll SVG Connecting Circuit Line */}
+        <div style={{ width: '100%', maxWidth: '880px', margin: '0 auto 28px', height: '24px', display: 'flex', justifyContent: 'center' }}>
+          <svg width="100%" height="24" viewBox="0 0 880 24" fill="none" style={{ overflow: 'visible' }}>
+            <path
+              d="M 10 12 Q 220 2, 440 12 T 870 12"
+              stroke="url(#pillarGradient)"
+              strokeWidth="2"
+              strokeLinecap="round"
+              className={`svg-draw-line ${isRevealed ? 'revealed' : ''}`}
+            />
+            <defs>
+              <linearGradient id="pillarGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="var(--color-forest)" stopOpacity="0.1" />
+                <stop offset="50%" stopColor="var(--color-gold)" stopOpacity="0.8" />
+                <stop offset="100%" stopColor="var(--color-forest)" stopOpacity="0.1" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        {/* 1. Staggered Reveals + 3. Deck-of-Cards Stacking + 4. Cursor 3D Tilt */}
         <div className="grid-2" style={{ gap: '28px' }}>
-          {fourPillars.map((pillar) => {
+          {fourPillars.map((pillar, idx) => {
             const Icon = iconMap[pillar.icon] || Zap;
             return (
-              <div
+              <PillarCard 
                 key={pillar.id}
-                className="offwhite-card"
-                style={{
-                  padding: '38px',
-                  borderRadius: '24px',
-                  position: 'relative',
-                  overflow: 'hidden',
-                  background: '#FFFFFF',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-4px)';
-                  e.currentTarget.style.borderColor = 'var(--color-forest)';
-                  e.currentTarget.style.boxShadow = '0 16px 36px rgba(20, 56, 43, 0.08)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.borderColor = 'var(--card-border)';
-                  e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
-                }}
-              >
-                {/* Accent top stripe */}
-                <div 
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: '4px',
-                    background: 'linear-gradient(90deg, var(--color-forest) 0%, var(--color-gold) 100%)',
-                  }}
-                />
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '18px' }}>
-                  <div 
-                    style={{
-                      width: '46px',
-                      height: '46px',
-                      borderRadius: '12px',
-                      background: 'var(--color-forest-light)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: 'var(--color-forest)',
-                    }}
-                  >
-                    <Icon size={22} />
-                  </div>
-                  <div>
-                    <span style={{ fontSize: '0.74rem', color: 'var(--color-gold)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                      Pillar 0{pillar.id}
-                    </span>
-                    <h3 style={{ fontSize: '1.45rem', color: 'var(--text-primary)', fontWeight: 600, margin: 0, fontFamily: 'var(--font-heading)' }}>
-                      {pillar.title}
-                    </h3>
-                  </div>
-                </div>
-
-                <div style={{ fontSize: '0.94rem', color: 'var(--color-forest)', fontWeight: 600, marginBottom: '12px' }}>
-                  {pillar.tagline}
-                </div>
-
-                <p style={{ fontSize: '0.96rem', color: 'var(--text-secondary)', lineHeight: 1.65, marginBottom: '24px' }}>
-                  {pillar.description}
-                </p>
-
-                {/* Benefits List */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', borderTop: '1px solid var(--card-border)', paddingTop: '18px' }}>
-                  {pillar.benefits.map((b, bIdx) => (
-                    <div key={bIdx} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.88rem', color: 'var(--text-primary)' }}>
-                      <CheckCircle size={16} color="var(--color-forest)" style={{ flexShrink: 0 }} />
-                      <span>{b}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+                pillar={pillar}
+                index={idx}
+                Icon={Icon}
+                isRevealed={isRevealed}
+              />
             );
           })}
         </div>
       </div>
     </section>
+  );
+}
+
+function PillarCard({ pillar, index, Icon, isRevealed }) {
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [isHovered, setIsHovered] = useState(false);
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const rotateX = ((y - centerY) / centerY) * -7;
+    const rotateY = ((x - centerX) / centerX) * 7;
+    setTilt({ x: rotateX, y: rotateY });
+  };
+
+  const handleMouseEnter = () => setIsHovered(true);
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    setTilt({ x: 0, y: 0 });
+  };
+
+  return (
+    <div 
+      className={`reveal-init stagger-${index + 1} ${isRevealed ? 'revealed' : ''}`}
+      style={{ perspective: '1100px' }}
+    >
+      <div
+        className="deck-card"
+        style={{
+          padding: '38px',
+          borderRadius: '24px',
+          position: 'relative',
+          overflow: 'hidden',
+          background: '#FFFFFF',
+          border: '1px solid var(--card-border)',
+          boxShadow: isHovered ? '0 20px 42px rgba(20, 56, 43, 0.1)' : 'var(--shadow-sm)',
+          transform: isHovered 
+            ? `perspective(1100px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translateY(-6px) scale(1.015)`
+            : 'perspective(1100px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1)',
+          transition: isHovered ? 'transform 0.12s ease-out, box-shadow 0.25s ease' : 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
+        }}
+        onMouseMove={handleMouseMove}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        {/* 1. Clip-Path Geometric Reveal on Top Accent Stripe */}
+        <div 
+          className={`clip-reveal-x ${isRevealed ? 'revealed' : ''}`}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: '4px',
+            background: 'linear-gradient(90deg, var(--color-forest) 0%, var(--color-gold) 100%)',
+          }}
+        />
+
+        {/* Shimmer Specular Streak on Hover */}
+        <div className="shimmer-streak" />
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '18px' }}>
+          <div 
+            style={{
+              width: '48px',
+              height: '48px',
+              borderRadius: '14px',
+              background: 'var(--color-forest-light)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'var(--color-forest)',
+              transition: 'transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
+              transform: isHovered ? 'scale(1.12) rotate(6deg)' : 'scale(1) rotate(0deg)',
+            }}
+          >
+            <Icon size={24} />
+          </div>
+          <div>
+            <span style={{ fontSize: '0.74rem', color: 'var(--color-gold)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+              Pillar 0{pillar.id}
+            </span>
+            <h3 style={{ fontSize: '1.45rem', color: 'var(--text-primary)', fontWeight: 600, margin: 0, fontFamily: 'var(--font-heading)' }}>
+              {pillar.title}
+            </h3>
+          </div>
+        </div>
+
+        <div style={{ fontSize: '0.94rem', color: 'var(--color-forest)', fontWeight: 600, marginBottom: '12px' }}>
+          {pillar.tagline}
+        </div>
+
+        <p style={{ fontSize: '0.96rem', color: 'var(--text-secondary)', lineHeight: 1.65, marginBottom: '24px' }}>
+          {pillar.description}
+        </p>
+
+        {/* Benefits List */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', borderTop: '1px solid var(--card-border)', paddingTop: '18px' }}>
+          {pillar.benefits.map((b, bIdx) => (
+            <div 
+              key={bIdx} 
+              style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: '10px', 
+                fontSize: '0.88rem', 
+                color: 'var(--text-primary)',
+                transition: 'transform 0.2s ease',
+                transform: isHovered ? 'translateX(3px)' : 'translateX(0)',
+              }}
+            >
+              <CheckCircle size={16} color="var(--color-forest)" style={{ flexShrink: 0 }} />
+              <span>{b}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

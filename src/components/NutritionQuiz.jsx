@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { quizQuestions } from '../data/nutritionData';
 import { HelpCircle, Check, ArrowRight, RotateCcw, Award } from 'lucide-react';
+import { useScrollReveal } from '../hooks/useScrollAnimations';
 
 export default function NutritionQuiz({ onOpenBooking }) {
+  const [sectionRef, isRevealed] = useScrollReveal({ threshold: 0.12 });
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState({});
   const [isCompleted, setIsCompleted] = useState(false);
@@ -54,10 +56,10 @@ export default function NutritionQuiz({ onOpenBooking }) {
   const recommendation = isCompleted ? generateRecommendation() : null;
 
   return (
-    <section className="section" style={{ background: '#FAF8F5' }}>
+    <section ref={sectionRef} className="section" style={{ background: '#FAF8F5', overflow: 'hidden' }}>
       <div className="container">
         {/* Header */}
-        <div className="section-header">
+        <div className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}>
           <div className="pill-badge pill-badge-forest">
             <HelpCircle size={14} />
             <span>INTERACTIVE NUTRITION DIAGNOSTIC</span>

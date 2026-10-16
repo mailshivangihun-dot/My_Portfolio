@@ -1,25 +1,33 @@
 import React, { useState } from 'react';
 import { interactivePlates } from '../data/nutritionData';
 import { Utensils, Sparkles, Check, Info, Flame, Heart, Zap, Shield } from 'lucide-react';
+import { useScrollReveal } from '../hooks/useScrollAnimations';
 
 export default function InteractivePlate() {
   const [selectedGoal, setSelectedGoal] = useState('endurance');
+  const [plateRotation, setPlateRotation] = useState(0);
+  const [sectionRef, isRevealed] = useScrollReveal({ threshold: 0.15 });
 
   const currentPlate = interactivePlates[selectedGoal];
   const { breakdown, plateVisual, nutritionistTip } = currentPlate;
 
   const goalTabs = [
-    { key: 'endurance', label: 'Endurance & Track', icon: Zap, color: '#14382B' },
-    { key: 'hypertrophy', label: 'Strength & Hypertrophy', icon: Flame, color: '#2D6A4F' },
-    { key: 'metabolic', label: 'Metabolic & Fat Loss', icon: Heart, color: '#B8860B' },
-    { key: 'longevity', label: 'Longevity & Gut Health', icon: Shield, color: '#7E8C85' },
+    { key: 'endurance', label: 'Endurance & Track', icon: Zap, color: '#14382B', rotation: 0 },
+    { key: 'hypertrophy', label: 'Strength & Hypertrophy', icon: Flame, color: '#2D6A4F', rotation: 45 },
+    { key: 'metabolic', label: 'Metabolic & Fat Loss', icon: Heart, color: '#B8860B', rotation: 90 },
+    { key: 'longevity', label: 'Longevity & Gut Health', icon: Shield, color: '#7E8C85', rotation: 135 },
   ];
 
+  const handleGoalChange = (key, rot) => {
+    setSelectedGoal(key);
+    setPlateRotation(rot);
+  };
+
   return (
-    <section id="plate-builder" className="section section-alt">
+    <section id="plate-builder" ref={sectionRef} className="section section-alt" style={{ overflow: 'hidden' }}>
       <div className="container">
         {/* Section Header */}
-        <div className="section-header">
+        <div className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}>
           <div className="pill-badge pill-badge-forest">
             <Utensils size={14} />
             <span>BIO-INDIVIDUAL PERFORMANCE SYSTEM</span>
@@ -49,7 +57,7 @@ export default function InteractivePlate() {
             return (
               <button
                 key={tab.key}
-                onClick={() => setSelectedGoal(tab.key)}
+                onClick={() => handleGoalChange(tab.key, tab.rotation)}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -63,7 +71,7 @@ export default function InteractivePlate() {
                   background: isActive ? 'var(--color-forest)' : '#FFFFFF',
                   color: isActive ? '#FFFFFF' : 'var(--text-secondary)',
                   boxShadow: isActive ? '0 6px 18px rgba(20, 56, 43, 0.2)' : 'var(--shadow-sm)',
-                  transform: isActive ? 'scale(1.02)' : 'scale(1)',
+                  transform: isActive ? 'scale(1.04) translateY(-2px)' : 'scale(1)',
                 }}
               >
                 <Icon size={17} color={isActive ? '#FFFFFF' : tab.color} />
@@ -73,8 +81,9 @@ export default function InteractivePlate() {
           })}
         </div>
 
-        {/* Interactive Plate Card */}
+        {/* 3. Interactive Plate Card with Reveal & Scrubbing Rotation */}
         <div 
+          className={`reveal-scale ${isRevealed ? 'revealed' : ''}`}
           style={{
             background: '#FFFFFF',
             borderRadius: '28px',
@@ -92,7 +101,7 @@ export default function InteractivePlate() {
             }}
             className="plate-grid"
           >
-            {/* Visual Plate Graphic */}
+            {/* Visual Plate Graphic with 3. Scrubbing Rotation */}
             <div 
               style={{
                 display: 'flex',
@@ -101,7 +110,7 @@ export default function InteractivePlate() {
                 position: 'relative',
               }}
             >
-              {/* Ceramic Edge */}
+              {/* Ceramic Edge with Smooth Scrubbing Rotation */}
               <div 
                 style={{
                   width: '320px',
@@ -115,6 +124,8 @@ export default function InteractivePlate() {
                   justifyContent: 'center',
                   position: 'relative',
                   overflow: 'hidden',
+                  transform: `rotate(${plateRotation}deg)`,
+                  transition: 'transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1)',
                 }}
               >
                 {/* SVG Pie Chart */}

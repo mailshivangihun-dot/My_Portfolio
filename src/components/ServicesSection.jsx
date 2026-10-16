@@ -1,13 +1,16 @@
 import React from 'react';
 import { services } from '../data/nutritionData';
 import { Check, Star, ArrowRight, Trophy } from 'lucide-react';
+import { useScrollReveal } from '../hooks/useScrollAnimations';
 
 export default function ServicesSection({ onOpenBooking }) {
+  const [sectionRef, isRevealed] = useScrollReveal({ threshold: 0.12 });
+
   return (
-    <section id="services" className="section section-alt">
+    <section id="services" ref={sectionRef} className="section section-alt" style={{ overflow: 'hidden' }}>
       <div className="container">
         {/* Header */}
-        <div className="section-header">
+        <div className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}>
           <div className="pill-badge pill-badge-forest">
             <Trophy size={14} />
             <span>CLINICAL & SPORTS NUTRITION PROGRAMS</span>
@@ -21,11 +24,12 @@ export default function ServicesSection({ onOpenBooking }) {
           </p>
         </div>
 
-        {/* Services Grid */}
+        {/* Services Grid with 1. Staggered Cascades & 3. Deck-of-cards Lift */}
         <div className="grid-2" style={{ gap: '32px' }}>
-          {services.map((plan) => (
+          {services.map((plan, idx) => (
             <div
               key={plan.id}
+              className={`deck-card reveal-init stagger-${idx + 1} ${isRevealed ? 'revealed' : ''}`}
               style={{
                 background: plan.featured 
                   ? 'var(--color-forest)' 

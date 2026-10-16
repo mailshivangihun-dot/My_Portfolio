@@ -1,21 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Leaf, Calendar, Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Leaf, Calendar, Menu, X, ArrowUpRight } from 'lucide-react';
+import { useScrollProgress, useSmartNavigation } from '../hooks/useScrollAnimations';
+import './Navbar.css';
 
 export default function Navbar({ onOpenBooking }) {
-  const [isScrolled, setIsScrolled] = useState(false);
+  const { visible: navVisible, isScrolled } = useSmartNavigation();
+  const scrollProgress = useScrollProgress();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const [activeSection, setActiveSection] = useState('');
 
   const navLinks = [
     { name: 'About', href: '#about' },
@@ -27,139 +19,125 @@ export default function Navbar({ onOpenBooking }) {
     { name: 'Stories', href: '#testimonials' },
   ];
 
+  useEffect(() => {
+    const sectionIds = ['pillars', 'plate-builder', 'calculator', 'about', 'superfoods', 'services', 'testimonials'];
+
+    const handleScroll = () => {
+      const scrollY = window.scrollY;
+
+      if (scrollY < 200) {
+        setActiveSection('');
+        return;
+      }
+
+      const threshold = 180;
+      for (let i = sectionIds.length - 1; i >= 0; i--) {
+        const el = document.getElementById(sectionIds[i]);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= threshold && rect.bottom >= 60) {
+            setActiveSection(`#${sectionIds[i]}`);
+            return;
+          }
+        }
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const handleNavClick = (e, href) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    if (href === '#') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const target = document.querySelector(href);
+    if (target) {
+      const navHeight = 84;
+      const targetPos = target.getBoundingClientRect().top + window.scrollY - navHeight;
+      window.scrollTo({ top: targetPos, behavior: 'smooth' });
+    }
+  };
+
   return (
-    <header 
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        zIndex: 100,
-        transition: 'all 0.3s ease',
-        background: isScrolled 
-          ? 'rgba(250, 248, 245, 0.94)' 
-          : 'rgba(250, 248, 245, 0.8)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        borderBottom: isScrolled 
-          ? '1px solid rgba(232, 227, 218, 0.95)' 
-          : '1px solid rgba(232, 227, 218, 0.6)',
-        padding: isScrolled ? '14px 0' : '20px 0',
-        boxShadow: isScrolled ? '0 4px 20px rgba(25, 34, 30, 0.04)' : 'none',
-      }}
-    >
-      <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        {/* Brand Logo */}
-        <a href="#" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
-          <div 
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '12px',
-              background: 'var(--color-forest)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 4px 14px rgba(20, 56, 43, 0.25)',
-              position: 'relative',
-            }}
-          >
-            <Leaf size={20} color="#FAF8F5" />
-            <span 
-              style={{
-                position: 'absolute',
-                top: '-2px',
-                right: '-2px',
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                background: 'var(--color-gold)',
-                border: '1.5px solid #FAF8F5'
-              }}
-            />
+    <>
+      {/* 2. Scroll-Linked Progressive Reading Progress Bar */}
+      <div 
+        className="reading-progress-bar" 
+        style={{ width: `${scrollProgress}%` }}
+        role="progressbar"
+        aria-valuenow={Math.round(scrollProgress)}
+        aria-valuemin="0"
+        aria-valuemax="100"
+      />
+
+      {/* 4. Sticky Magnetic Smart Navigation */}
+      <header 
+        className={`nav-header ${isScrolled ? 'nav-header-scrolled' : 'nav-header-top'} ${navVisible ? 'nav-visible' : 'nav-hidden'}`}
+      >
+      <div className="nav-container">
+        {/* Brand Identity */}
+        <a 
+          href="#" 
+          onClick={(e) => handleNavClick(e, '#')}
+          className="nav-brand"
+        >
+          <div className="nav-brand-logo">
+            <Leaf size={21} className="nav-leaf-icon" />
+            <span className="nav-gold-dot" />
           </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span 
-                style={{ 
-                  fontFamily: 'var(--font-heading)',
-                  fontSize: '1.35rem', 
-                  fontWeight: 600, 
-                  color: 'var(--text-primary)', 
-                  letterSpacing: '-0.01em',
-                  lineHeight: 1.1,
-                }}
-              >
-                Shivangi Hun
-              </span>
-              <span 
-                style={{
-                  fontSize: '0.66rem',
-                  padding: '2px 7px',
-                  borderRadius: '4px',
-                  background: 'var(--color-forest-light)',
-                  color: 'var(--color-forest)',
-                  fontWeight: 700,
-                  letterSpacing: '0.05em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                MSc UK
-              </span>
+          <div className="nav-brand-text">
+            <div className="nav-brand-name-row">
+              <span className="nav-brand-name">Shivangi Hun</span>
+              <span className="nav-badge-uk">MSc UK</span>
             </div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600, marginTop: '2px' }}>
+            <div className="nav-brand-subtitle">
               Lead Sports Nutritionist & Dietitian
             </div>
           </div>
         </a>
 
-        {/* Desktop Navigation Links */}
-        <nav style={{ display: 'flex', alignItems: 'center', gap: '30px' }} className="desktop-nav">
-          {navLinks.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              style={{
-                fontSize: '0.92rem',
-                fontWeight: 500,
-                color: 'var(--text-secondary)',
-                transition: 'color 0.2s ease',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--color-forest)')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-secondary)')}
-            >
-              {link.name}
-            </a>
-          ))}
-        </nav>
+        {/* Centered Floating Nav Dock with Spaced Words */}
+        <div className="nav-dock-container">
+          <nav className="nav-dock" aria-label="Main Navigation">
+            {navLinks.map((link) => {
+              const isActive = activeSection === link.href;
+              return (
+                <a
+                  key={link.name}
+                  href={link.href}
+                  onClick={(e) => handleNavClick(e, link.href)}
+                  className={`nav-link-pill ${isActive ? 'active' : ''}`}
+                >
+                  {isActive && <span className="nav-link-dot" />}
+                  <span>{link.name}</span>
+                </a>
+              );
+            })}
+          </nav>
+        </div>
 
-        {/* Action Button & Mobile Menu Toggle */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+        {/* Action CTAs */}
+        <div className="nav-cta-wrapper">
           <button
             onClick={() => onOpenBooking('Navbar Header')}
-            className="btn btn-primary"
-            style={{
-              padding: '11px 22px',
-              fontSize: '0.88rem',
-              display: 'inline-flex',
-            }}
+            className="nav-cta-btn"
           >
-            <Calendar size={16} />
+            <span className="nav-cta-beam" />
+            <Calendar size={16} className="nav-cta-cal-icon" />
             <span>Book Consultation</span>
+            <ArrowUpRight size={14} className="nav-cta-arrow-icon" />
           </button>
 
+          {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="mobile-toggle"
-            aria-label="Toggle navigation"
-            style={{
-              display: 'none',
-              background: '#FFFFFF',
-              border: '1px solid var(--card-border)',
-              borderRadius: '10px',
-              padding: '8px',
-              color: 'var(--text-primary)',
-            }}
+            className="nav-mobile-toggle"
+            aria-label="Toggle mobile menu"
           >
             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -168,61 +146,35 @@ export default function Navbar({ onOpenBooking }) {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div 
-          style={{
-            position: 'absolute',
-            top: '100%',
-            left: 0,
-            right: 0,
-            background: '#FAF8F5',
-            borderBottom: '1px solid var(--card-border)',
-            padding: '24px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '16px',
-            boxShadow: '0 16px 36px rgba(0,0,0,0.08)'
-          }}
-        >
-          {navLinks.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              onClick={() => setMobileMenuOpen(false)}
-              style={{
-                fontSize: '1.05rem',
-                fontWeight: 600,
-                color: 'var(--text-primary)',
-                padding: '8px 0',
-                borderBottom: '1px solid var(--card-border)'
-              }}
-            >
-              {link.name}
-            </a>
-          ))}
+        <div className="nav-mobile-drawer">
+          {navLinks.map((link) => {
+            const isActive = activeSection === link.href;
+            return (
+              <a
+                key={link.name}
+                href={link.href}
+                onClick={(e) => handleNavClick(e, link.href)}
+                className={`nav-mobile-link ${isActive ? 'active' : ''}`}
+              >
+                <span>{link.name}</span>
+                <ArrowUpRight size={16} style={{ opacity: 0.5 }} />
+              </a>
+            );
+          })}
           <button
             onClick={() => {
               setMobileMenuOpen(false);
               onOpenBooking('Mobile Menu');
             }}
             className="btn btn-primary"
-            style={{ marginTop: '8px', width: '100%' }}
+            style={{ marginTop: '10px', width: '100%', padding: '14px' }}
           >
             <Calendar size={18} />
             <span>Book 1-on-1 Consultation</span>
           </button>
         </div>
       )}
-
-      <style>{`
-        @media (max-width: 960px) {
-          .desktop-nav {
-            display: none !important;
-          }
-          .mobile-toggle {
-            display: flex !important;
-          }
-        }
-      `}</style>
     </header>
+    </>
   );
 }

@@ -246,9 +246,9 @@ const ScrollExpand = ({
           {scrollHint ? (
             <div
               ref={hintRef}
-              className="se-hint absolute inset-x-0 bottom-5 text-center pointer-events-none"
+              className="se-hint absolute inset-x-0 bottom-6 text-center pointer-events-none"
             >
-              {scrollHint}
+              <span className="se-hint-pill">{scrollHint}</span>
             </div>
           ) : null}
         </div>

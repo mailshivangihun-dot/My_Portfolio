@@ -1,0 +1,141 @@
+/* Global Animation System: Reveal, Scroll-Linked, Parallax, Tilt */
+
+/* 1. Viewport Reveal & Stagger Cascade */
+.reveal-init {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-init.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.92) translateY(24px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-scale.revealed {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* Stagger Delays */
+.stagger-1 { transition-delay: 80ms; }
+.stagger-2 { transition-delay: 180ms; }
+.stagger-3 { transition-delay: 280ms; }
+.stagger-4 { transition-delay: 380ms; }
+.stagger-5 { transition-delay: 480ms; }
+
+/* 2. Clip-Path Geometric Reveal */
+.clip-reveal-x {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.clip-reveal-x.revealed {
+  clip-path: inset(0 0% 0 0);
+}
+
+.clip-reveal-poly {
+  clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+  transition: clip-path 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.clip-reveal-poly.revealed {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* 3. Draw-on Scroll SVG Path */
+.svg-draw-line {
+  stroke-dasharray: 800;
+  stroke-dashoffset: 800;
+  transition: stroke-dashoffset 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.svg-draw-line.revealed {
+  stroke-dashoffset: 0;
+}
+
+/* 4. Top Scroll Progress Indicator */
+.reading-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #14382B 0%, #2D6A4F 35%, #B8860B 75%, #D4AF37 100%);
+  z-index: 1000;
+  transition: width 0.08s linear;
+  box-shadow: 0 0 12px rgba(184, 134, 11, 0.6);
+  pointer-events: none;
+}
+
+/* 5. Floating Parallax Elements */
+.parallax-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(40px);
+  opacity: 0.45;
+  transition: transform 0.1s cubic-bezier(0, 0, 0.2, 1);
+}
+
+@keyframes floatOrbGentle {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-16px) rotate(4deg);
+  }
+}
+
+.animate-float-orb {
+  animation: floatOrbGentle 7s ease-in-out infinite;
+}
+
+/* 6. Sticky Deck-of-Cards Stacking Effect */
+.deck-card {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  transform-style: preserve-3d;
+}
+
+.deck-card:hover {
+  transform: translateY(-6px) scale(1.015);
+  box-shadow: 0 20px 42px rgba(20, 56, 43, 0.1);
+}
+
+/* 7. Cursor 3D Tilt Card */
+.tilt-card-wrapper {
+  perspective: 1200px;
+}
+
+.tilt-card-inner {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+  transform-style: preserve-3d;
+}
+
+/* Specular Shimmer Streak */
+.shimmer-streak {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.2) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  pointer-events: none;
+  transition: left 0.75s ease;
+}
+
+.tilt-card-inner:hover .shimmer-streak {
+  left: 150%;
+}

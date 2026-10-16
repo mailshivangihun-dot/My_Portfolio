@@ -1,13 +1,16 @@
 import React from 'react';
 import { clientTestimonials } from '../data/nutritionData';
 import { Star, Award, ShieldCheck, HeartHandshake } from 'lucide-react';
+import { useScrollReveal } from '../hooks/useScrollAnimations';
 
 export default function Testimonials() {
+  const [sectionRef, isRevealed] = useScrollReveal({ threshold: 0.12 });
+
   return (
-    <section id="testimonials" className="section section-alt">
+    <section id="testimonials" ref={sectionRef} className="section section-alt" style={{ overflow: 'hidden' }}>
       <div className="container">
         {/* Header */}
-        <div className="section-header">
+        <div className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}>
           <div className="pill-badge pill-badge-forest">
             <HeartHandshake size={14} />
             <span>REAL RESULTS & TRANSFORMATIONS</span>
@@ -21,11 +24,12 @@ export default function Testimonials() {
           </p>
         </div>
 
-        {/* Testimonials Grid */}
+        {/* Testimonials Grid with Staggered Cascades */}
         <div className="grid-2" style={{ gap: '30px' }}>
-          {clientTestimonials.map((story) => (
+          {clientTestimonials.map((story, idx) => (
             <div
               key={story.id}
+              className={`deck-card reveal-init stagger-${idx + 1} ${isRevealed ? 'revealed' : ''}`}
               style={{
                 background: '#FFFFFF',
                 border: '1px solid var(--card-border)',

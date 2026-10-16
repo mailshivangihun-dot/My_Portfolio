@@ -9,10 +9,14 @@ import {
 } from 'lucide-react';
 import { LinkedinIcon } from './SocialIcons';
 import { nutritionistProfile } from '../data/nutritionData';
+import { useScrollReveal, useParallax } from '../hooks/useScrollAnimations';
 
 export default function AboutShivangi({ onOpenBooking }) {
+  const [sectionRef, isRevealed] = useScrollReveal({ threshold: 0.15 });
+  const parallaxOffset = useParallax(0.08);
+
   return (
-    <section id="about" className="section section-alt">
+    <section id="about" ref={sectionRef} className="section section-alt" style={{ overflow: 'hidden' }}>
       <div className="container">
         <div 
           style={{
@@ -23,9 +27,9 @@ export default function AboutShivangi({ onOpenBooking }) {
           }}
           className="about-grid"
         >
-          {/* Left Column: Visual frame of Shivangi in her kitchen */}
+          {/* Left Column: Visual frame with 1. Clip-Path Geometric Reveal */}
           <div style={{ position: 'relative' }}>
-            {/* Background decorative soft stone frame */}
+            {/* 2. Parallax background decorative frame */}
             <div 
               style={{
                 position: 'absolute',
@@ -36,11 +40,14 @@ export default function AboutShivangi({ onOpenBooking }) {
                 borderRadius: '30px',
                 background: 'var(--color-forest-light)',
                 zIndex: 1,
+                transform: `translateY(${parallaxOffset * 0.3}px)`,
+                transition: 'transform 0.1s linear',
               }}
             />
 
-            {/* Main Picture Frame */}
+            {/* 1. Main Picture Frame with Clip-Path Reveal */}
             <div 
+              className={`clip-reveal-poly ${isRevealed ? 'revealed' : ''}`}
               style={{
                 position: 'relative',
                 zIndex: 2,
@@ -126,8 +133,8 @@ export default function AboutShivangi({ onOpenBooking }) {
             </div>
           </div>
 
-          {/* Right Column: Bio, Academic Credentials & Philosophy */}
-          <div>
+          {/* Right Column: Bio, Academic Credentials & Philosophy with 1. Fade/Slide & Staggered Reveals */}
+          <div className={`reveal-init stagger-1 ${isRevealed ? 'revealed' : ''}`}>
             <div className="pill-badge pill-badge-forest">
               <Award size={14} />
               <span>MEET YOUR NUTRITIONIST</span>
@@ -163,11 +170,26 @@ export default function AboutShivangi({ onOpenBooking }) {
               </div>
             </div>
 
-            {/* Education Timeline Cards */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '34px' }}>
+            {/* Education Timeline Cards with Staggered Cascade & 2. Draw-on Scroll SVG Indicator */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '34px', position: 'relative' }}>
+              {/* Vertical SVG connecting line */}
+              <div style={{ position: 'absolute', left: '39px', top: '24px', bottom: '24px', width: '2px', zIndex: 0, pointerEvents: 'none' }}>
+                <svg width="2" height="100%" style={{ overflow: 'visible' }}>
+                  <line 
+                    x1="1" y1="0" x2="1" y2="100%" 
+                    stroke="var(--color-forest)" 
+                    strokeWidth="2" 
+                    strokeDasharray="400"
+                    strokeDashoffset={isRevealed ? 0 : 400}
+                    style={{ transition: 'stroke-dashoffset 1.4s cubic-bezier(0.16, 1, 0.3, 1)', opacity: 0.25 }}
+                  />
+                </svg>
+              </div>
+
               {nutritionistProfile.education.map((edu, index) => (
                 <div 
                   key={index}
+                  className={`reveal-init stagger-${index + 2} ${isRevealed ? 'revealed' : ''}`}
                   style={{
                     display: 'flex',
                     alignItems: 'flex-start',
@@ -176,6 +198,20 @@ export default function AboutShivangi({ onOpenBooking }) {
                     background: '#FFFFFF',
                     borderRadius: '16px',
                     border: '1px solid var(--card-border)',
+                    boxShadow: '0 2px 8px rgba(25, 34, 30, 0.02)',
+                    position: 'relative',
+                    zIndex: 1,
+                    transition: 'all 0.25s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'translateX(4px)';
+                    e.currentTarget.style.borderColor = 'var(--color-forest)';
+                    e.currentTarget.style.boxShadow = '0 6px 18px rgba(20, 56, 43, 0.06)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'translateX(0)';
+                    e.currentTarget.style.borderColor = 'var(--card-border)';
+                    e.currentTarget.style.boxShadow = '0 2px 8px rgba(25, 34, 30, 0.02)';
                   }}
                 >
                   <div 

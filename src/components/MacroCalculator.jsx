@@ -1,7 +1,9 @@
 import React, { useState, useId } from 'react';
 import { Calculator, Activity, Droplets, Flame, Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
+import { useScrollReveal } from '../hooks/useScrollAnimations';
 
 export default function MacroCalculator({ onOpenBooking }) {
+  const [sectionRef, isRevealed] = useScrollReveal({ threshold: 0.12 });
   const [gender, setGender] = useState('female');
   const [age, setAge] = useState(27);
   const [weightKg, setWeightKg] = useState(62);
@@ -64,10 +66,10 @@ export default function MacroCalculator({ onOpenBooking }) {
   ).toFixed(1);
 
   return (
-    <section id="calculator" className="section" style={{ background: '#FAF8F5' }}>
+    <section id="calculator" ref={sectionRef} className="section" style={{ background: '#FAF8F5', overflow: 'hidden' }}>
       <div className="container">
         {/* Section Header */}
-        <div className="section-header">
+        <div className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}>
           <div className="pill-badge pill-badge-forest">
             <Calculator size={14} />
             <span>CLINICAL METABOLIC ENGINE</span>

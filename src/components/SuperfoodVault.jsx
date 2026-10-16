@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { superfoods } from '../data/nutritionData';
 import { Sparkles, Flame, Leaf, Heart, ShieldCheck, Smile, CheckCircle, Apple } from 'lucide-react';
+import { useScrollReveal } from '../hooks/useScrollAnimations';
 
 export default function SuperfoodVault() {
   const [activeCategory, setActiveCategory] = useState('All');
+  const [sectionRef, isRevealed] = useScrollReveal({ threshold: 0.12 });
 
   const categories = ['All', 'Immunity & Collagen', 'Cellular Oxygenation', 'Brain & Muscle Recovery', 'Vascular Stamina'];
 
@@ -23,10 +25,10 @@ export default function SuperfoodVault() {
   };
 
   return (
-    <section id="superfoods" className="section" style={{ background: '#FAF8F5' }}>
+    <section id="superfoods" ref={sectionRef} className="section" style={{ background: '#FAF8F5', overflow: 'hidden' }}>
       <div className="container">
         {/* Section Header */}
-        <div className="section-header">
+        <div className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}>
           <div className="pill-badge pill-badge-forest">
             <Apple size={14} />
             <span>MICRONUTRIENT & PHYTOCHEMICAL SCIENCE</span>
@@ -70,11 +72,12 @@ export default function SuperfoodVault() {
           ))}
         </div>
 
-        {/* Superfoods Grid */}
+        {/* Superfoods Grid with 1. Staggered Cascades */}
         <div className="grid-3" style={{ gap: '26px' }}>
           {filteredFoods.map((food, index) => (
             <div
               key={index}
+              className={`reveal-init stagger-${(index % 3) + 1} ${isRevealed ? 'revealed' : ''}`}
               style={{
                 background: '#FFFFFF',
                 border: '1px solid var(--card-border)',

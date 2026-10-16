@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { faqs } from '../data/nutritionData';
 import { HelpCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { useScrollReveal } from '../hooks/useScrollAnimations';
 
 export default function FAQSection() {
+  const [sectionRef, isRevealed] = useScrollReveal({ threshold: 0.12 });
   const [openIdx, setOpenIdx] = useState(0);
 
   const toggleFAQ = (idx) => {
@@ -10,10 +12,10 @@ export default function FAQSection() {
   };
 
   return (
-    <section className="section" style={{ background: '#FAF8F5' }}>
+    <section ref={sectionRef} className="section" style={{ background: '#FAF8F5', overflow: 'hidden' }}>
       <div className="container" style={{ maxWidth: '860px' }}>
         {/* Header */}
-        <div className="section-header">
+        <div className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}>
           <div className="pill-badge pill-badge-forest">
             <HelpCircle size={14} />
             <span>CLARITY & TRANSPARENCY</span>
