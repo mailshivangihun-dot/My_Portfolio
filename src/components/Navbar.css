@@ -181,14 +181,13 @@
   font-size: 0.66rem;
   padding: 2px 7px;
   border-radius: 6px;
-  background: linear-gradient(135deg, rgba(20, 56, 43, 0.08), rgba(184, 134, 11, 0.15));
-  background-size: 200% 200%;
+  background: var(--color-leaf-soft);
   color: var(--color-forest);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  border: 1px solid rgba(20, 56, 43, 0.12);
-  animation: badgeShimmer 4s ease infinite;
+  border: 1px solid var(--color-leaf-border);
+  box-shadow: 0 1px 4px rgba(42, 126, 75, 0.12);
 }
 
 .nav-brand-subtitle {
@@ -213,20 +212,20 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  background: rgba(245, 241, 235, 0.65);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(232, 227, 218, 0.85);
+  background: rgba(237, 244, 236, 0.75);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(220, 232, 220, 0.85);
   border-radius: 999px;
   padding: 5px 8px;
-  box-shadow: 0 2px 12px rgba(25, 34, 30, 0.03);
+  box-shadow: 0 2px 12px rgba(22, 70, 46, 0.04);
   transition: all 0.3s ease;
 }
 
 .nav-dock:hover {
-  background: rgba(245, 241, 235, 0.85);
-  border-color: rgba(212, 175, 55, 0.3);
-  box-shadow: 0 4px 18px rgba(25, 34, 30, 0.06);
+  background: rgba(237, 244, 236, 0.92);
+  border-color: var(--color-leaf-border);
+  box-shadow: 0 4px 18px rgba(22, 70, 46, 0.08);
 }
 
 .nav-link-pill {
@@ -247,23 +246,24 @@
 
 .nav-link-pill:hover {
   color: var(--color-forest);
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.85);
   transform: translateY(-1.5px);
-  box-shadow: 0 3px 10px rgba(25, 34, 30, 0.06);
+  box-shadow: 0 3px 10px rgba(22, 70, 46, 0.06);
 }
 
 .nav-link-pill.active {
   color: var(--color-forest);
   background: #FFFFFF;
+  border: 1px solid var(--color-leaf-border);
   font-weight: 600;
-  box-shadow: 0 3px 12px rgba(25, 34, 30, 0.09);
+  box-shadow: 0 3px 12px rgba(22, 70, 46, 0.09);
 }
 
 .nav-link-dot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--color-forest);
+  background: var(--color-leaf);
   animation: activeDotPulse 1.8s ease-in-out infinite;
 }
 

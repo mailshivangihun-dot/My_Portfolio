@@ -10,25 +10,33 @@ export default function CredentialsBar() {
       institution: "Loughborough University, UK",
       subtext: "MSc Sports & Clinical Nutrition (World #1 Sports Science)",
       icon: GraduationCap,
-      color: "#14382B"
+      color: "#16462E",
+      softBg: "#E8F5EB",
+      borderColor: "#C2E4CA"
     },
     {
       institution: "Centre for Sports Science (CSS)",
       subtext: "Lead Sports Nutritionist | Sree Kanteerava Stadium",
       icon: Trophy,
-      color: "#B8860B"
+      color: "#C27803",
+      softBg: "#FEF7EA",
+      borderColor: "#F6D69B"
     },
     {
       institution: "Paralympic Committee of India",
       subtext: "Elite Athlete Nutrition Strategies",
       icon: Award,
-      color: "#2D6A4F"
+      color: "#2A7E4B",
+      softBg: "#E8F5EB",
+      borderColor: "#C2E4CA"
     },
     {
       institution: "Mount Carmel College",
       subtext: "B.Sc. Nutrition & Dietetics Distinction",
       icon: Building2,
-      color: "#997736"
+      color: "#E05315",
+      softBg: "#FFF3EB",
+      borderColor: "#FDCFB5"
     }
   ];
 

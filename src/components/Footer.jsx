@@ -23,8 +23,8 @@ export default function Footer({ onOpenBooking }) {
         {/* Top Call to Action Banner */}
         <div 
           style={{
-            background: 'linear-gradient(135deg, rgba(250, 248, 245, 0.08) 0%, rgba(184, 134, 11, 0.12) 100%)',
-            border: '1px solid rgba(222, 200, 154, 0.3)',
+            background: 'linear-gradient(135deg, rgba(42, 126, 75, 0.15) 0%, rgba(194, 120, 3, 0.12) 100%)',
+            border: '1px solid rgba(42, 126, 75, 0.35)',
             borderRadius: '24px',
             padding: '44px 48px',
             marginBottom: '64px',
@@ -37,7 +37,7 @@ export default function Footer({ onOpenBooking }) {
           className="footer-cta-card"
         >
           <div>
-            <span style={{ fontSize: '0.78rem', color: '#DEC89A', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+            <span style={{ fontSize: '0.78rem', color: '#FAD02C', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               READY TO ELEVATE YOUR FUELING?
             </span>
             <h3 style={{ fontSize: '2.1rem', fontWeight: 600, color: '#FAF8F5', marginTop: '6px', marginBottom: '8px', fontFamily: 'var(--font-heading)' }}>
@@ -50,13 +50,18 @@ export default function Footer({ onOpenBooking }) {
 
           <button
             onClick={() => onOpenBooking('Footer CTA')}
-            className="btn btn-primary"
+            className="btn"
             style={{ 
-              background: '#FAF8F5', 
-              color: '#0E261D',
+              background: 'linear-gradient(135deg, var(--color-leaf) 0%, #1B6339 100%)', 
+              color: '#FFFFFF',
               padding: '16px 36px', 
               fontSize: '1rem',
-              fontWeight: 700 
+              fontWeight: 700,
+              border: 'none',
+              borderRadius: '999px',
+              boxShadow: '0 8px 24px rgba(42, 126, 75, 0.4)',
+              cursor: 'pointer',
+              transition: 'all 0.3s ease',
             }}
           >
             <span>Book Consultation Today</span>
@@ -81,11 +86,12 @@ export default function Footer({ onOpenBooking }) {
                   width: '38px',
                   height: '38px',
                   borderRadius: '10px',
-                  background: '#DEC89A',
+                  background: 'var(--color-leaf)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#0E261D',
+                  color: '#FFFFFF',
+                  boxShadow: '0 4px 12px rgba(42, 126, 75, 0.35)',
                 }}
               >
                 <Leaf size={20} />

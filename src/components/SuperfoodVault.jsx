@@ -13,19 +13,20 @@ export default function SuperfoodVault() {
     ? superfoods 
     : superfoods.filter(f => f.category === activeCategory);
 
-  const getIcon = (iconName) => {
+  const getIcon = (iconName, color) => {
+    const iconColor = color || 'var(--color-forest)';
     switch (iconName) {
-      case 'Flame': return <Flame size={20} color="var(--color-terracotta)" />;
-      case 'Leaf': return <Leaf size={20} color="var(--color-forest)" />;
-      case 'Heart': return <Heart size={20} color="var(--color-forest)" />;
-      case 'ShieldCheck': return <ShieldCheck size={20} color="var(--color-gold)" />;
-      case 'Smile': return <Smile size={20} color="var(--color-forest)" />;
-      default: return <Sparkles size={20} color="var(--color-forest)" />;
+      case 'Flame': return <Flame size={20} color={iconColor} />;
+      case 'Leaf': return <Leaf size={20} color={iconColor} />;
+      case 'Heart': return <Heart size={20} color={iconColor} />;
+      case 'ShieldCheck': return <ShieldCheck size={20} color={iconColor} />;
+      case 'Smile': return <Smile size={20} color={iconColor} />;
+      default: return <Sparkles size={20} color={iconColor} />;
     }
   };
 
   return (
-    <section id="superfoods" ref={sectionRef} className="section" style={{ background: '#FAF8F5', overflow: 'hidden' }}>
+    <section id="superfoods" ref={sectionRef} className="section" style={{ background: 'var(--bg-primary)', overflow: 'hidden' }}>
       <div className="container">
         {/* Section Header */}
         <div className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}>
@@ -63,7 +64,7 @@ export default function SuperfoodVault() {
                 border: activeCategory === cat ? '1px solid var(--color-forest)' : '1px solid var(--card-border)',
                 background: activeCategory === cat ? 'var(--color-forest)' : '#FFFFFF',
                 color: activeCategory === cat ? '#FFFFFF' : 'var(--text-secondary)',
-                boxShadow: activeCategory === cat ? '0 4px 14px rgba(20, 56, 43, 0.2)' : 'var(--shadow-sm)',
+                boxShadow: activeCategory === cat ? '0 4px 14px rgba(22, 70, 46, 0.2)' : 'var(--shadow-sm)',
                 transition: 'all 0.2s ease',
               }}
             >
@@ -81,6 +82,7 @@ export default function SuperfoodVault() {
               style={{
                 background: '#FFFFFF',
                 border: '1px solid var(--card-border)',
+                borderTop: `4px solid ${food.color || 'var(--color-forest)'}`,
                 borderRadius: '22px',
                 padding: '30px',
                 boxShadow: 'var(--shadow-sm)',
@@ -92,12 +94,13 @@ export default function SuperfoodVault() {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'translateY(-5px)';
-                e.currentTarget.style.borderColor = 'var(--color-forest)';
-                e.currentTarget.style.boxShadow = 'var(--shadow-md)';
+                e.currentTarget.style.borderColor = food.color || 'var(--color-forest)';
+                e.currentTarget.style.boxShadow = `0 14px 30px ${food.softBg || 'rgba(0,0,0,0.06)'}`;
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'translateY(0)';
                 e.currentTarget.style.borderColor = 'var(--card-border)';
+                e.currentTarget.style.borderTopColor = food.color || 'var(--color-forest)';
                 e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
               }}
             >
@@ -105,25 +108,27 @@ export default function SuperfoodVault() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                   <div 
                     style={{
-                      width: '42px',
-                      height: '42px',
+                      width: '46px',
+                      height: '46px',
                       borderRadius: '12px',
-                      background: 'var(--color-forest-light)',
+                      background: food.softBg || 'var(--color-leaf-soft)',
+                      border: `1px solid ${food.borderColor || 'var(--color-leaf-border)'}`,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}
                   >
-                    {getIcon(food.icon)}
+                    {getIcon(food.icon, food.color)}
                   </div>
                   <span 
                     style={{
                       fontSize: '0.74rem',
                       fontWeight: 700,
-                      color: 'var(--color-forest)',
-                      background: 'var(--color-forest-light)',
+                      color: food.color || 'var(--color-forest)',
+                      background: food.softBg || 'var(--color-leaf-soft)',
+                      border: `1px solid ${food.borderColor || 'var(--color-leaf-border)'}`,
                       padding: '4px 10px',
-                      borderRadius: '6px',
+                      borderRadius: '999px',
                     }}
                   >
                     {food.category}
@@ -134,7 +139,7 @@ export default function SuperfoodVault() {
                   {food.name}
                 </h3>
 
-                <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--color-gold)', marginBottom: '12px' }}>
+                <div style={{ fontSize: '0.84rem', fontWeight: 600, color: food.color || 'var(--color-gold)', marginBottom: '12px' }}>
                   🧬 {food.microNutrient}
                 </div>
 
@@ -153,10 +158,10 @@ export default function SuperfoodVault() {
                   gap: '8px',
                   fontSize: '0.84rem',
                   fontWeight: 700,
-                  color: 'var(--color-forest)',
+                  color: food.color || 'var(--color-forest)',
                 }}
               >
-                <CheckCircle size={15} color="var(--color-forest)" />
+                <CheckCircle size={15} color={food.color || 'var(--color-forest)'} />
                 <span>{food.metric}</span>
               </div>
             </div>

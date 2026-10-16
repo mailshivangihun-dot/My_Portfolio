@@ -47,7 +47,10 @@ export const fourPillars = [
     tagline: "Fueling matches your training intensity",
     description: "Your nutritional requirements dynamically shift between heavy training blocks, competition tapers, and active recovery. We synchronize carbohydrate and protein timing precisely with your circadian rhythm and energy output.",
     icon: "Zap",
-    accent: "#10b981",
+    accent: "#E05315",
+    softBg: "#FFF3EB",
+    borderColor: "#FDCFB5",
+    badge: "Glycogen & Bio-Energy",
     benefits: ["Optimized glycogen replenishment", "Zero mid-afternoon energy crashes", "Sharper cognitive drive"]
   },
   {
@@ -56,7 +59,10 @@ export const fourPillars = [
     tagline: "Total anti-inflammatory restoration",
     description: "Peak performance starts in the gut. By leveraging polyphenols, prebiotic fibers, and targeted electrolytes, we reduce systemic inflammation, accelerate muscle repair, and fortify immunity against overtraining syndrome.",
     icon: "HeartPulse",
-    accent: "#06b6d4",
+    accent: "#2A7E4B",
+    softBg: "#E8F5EB",
+    borderColor: "#C2E4CA",
+    badge: "Chlorophyll & Microbiome",
     benefits: ["Accelerated muscle protein synthesis", "Elimination of digestive distress", "Enhanced micronutrient absorption"]
   },
   {
@@ -65,7 +71,10 @@ export const fourPillars = [
     tagline: "Driven by science, not guesswork",
     description: "Every body possesses a unique metabolic fingerprint. We analyze blood lipid profiles, ferritin, thyroid, HbA1c, and body composition scans (DEXA) to craft interventions tailored to your exact biology.",
     icon: "Activity",
-    accent: "#f59e0b",
+    accent: "#0D9488",
+    softBg: "#F0FDFA",
+    borderColor: "#99F6E4",
+    badge: "Cellular Electrolytes & Lipids",
     benefits: ["Data-backed supplement optimization", "Hormonal & thyroid stabilization", "Sustainable body recomposition"]
   },
   {
@@ -74,7 +83,10 @@ export const fourPillars = [
     tagline: "Anti-fad, culturally adaptable nutrition",
     description: "The best nutrition plan is the one you actually enjoy following. We integrate traditional whole foods, Indian and international cuisines, flexible dining out strategies, and eliminate guilt around nourishment.",
     icon: "UtensilsCrossed",
-    accent: "#ec4899",
+    accent: "#BE185D",
+    softBg: "#FDF2F8",
+    borderColor: "#FBCFE8",
+    badge: "Rainbow Whole Foods",
     benefits: ["Zero food fear or restrictive misery", "Seamless family & social meal integration", "Lifelong sustainable habits"]
   }
 ];
@@ -85,10 +97,10 @@ export const interactivePlates = {
     subtitle: "High glycogen loading & rapid hydration replenishment for runners, cyclists & swimmers.",
     breakdown: { carbs: 55, protein: 25, veggies: 15, fats: 5 },
     plateVisual: {
-      carbs: { label: "Complex Carbohydrates (55%)", desc: "Brown rice, sweet potatoes, quinoa, oats, banana", color: "#f59e0b" },
-      protein: { label: "Lean Muscle Repair (25%)", desc: "Wild salmon, chicken breast, tofu, lentils, egg whites", color: "#10b981" },
-      veggies: { label: "Antioxidant Greens (15%)", desc: "Spinach, beetroot, bell peppers, berries for nitric oxide", color: "#06b6d4" },
-      fats: { label: "Essential Healthy Fats (5%)", desc: "Cold-pressed olive oil, crushed pumpkin seeds", color: "#8b5cf6" }
+      carbs: { label: "Complex Carbohydrates (55%)", desc: "Brown rice, sweet potatoes, quinoa, oats, banana", color: "#E05315" },
+      protein: { label: "Lean Muscle Repair (25%)", desc: "Wild salmon, chicken breast, tofu, lentils, egg whites", color: "#16462E" },
+      veggies: { label: "Antioxidant Greens (15%)", desc: "Spinach, beetroot, bell peppers, berries for nitric oxide", color: "#2A7E4B" },
+      fats: { label: "Essential Healthy Fats (5%)", desc: "Cold-pressed extra virgin olive oil, crushed pumpkin seeds", color: "#C27803" }
     },
     nutritionistTip: "In endurance phases, focus on high-glycemic carbohydrates 60 mins pre-session and steady complex grains 3 hours prior to ensure full liver and muscle glycogen saturation."
   },
@@ -97,10 +109,10 @@ export const interactivePlates = {
     subtitle: "Maximal muscle protein synthesis with balanced energy density and creatine support.",
     breakdown: { carbs: 40, protein: 35, veggies: 15, fats: 10 },
     plateVisual: {
-      carbs: { label: "Energy & Insulin Control (40%)", desc: "Sourdough, basmati rice, roasted baby potatoes, apples", color: "#f59e0b" },
-      protein: { label: "High-Leucine Protein (35%)", desc: "Cottage cheese (paneer), whey, organic eggs, lean poultry, soy", color: "#10b981" },
-      veggies: { label: "Alkalizing Fiber & Micronutrients (15%)", desc: "Steamed broccoli, zucchini, bell peppers, asparagus", color: "#06b6d4" },
-      fats: { label: "Hormone Optimization Fats (10%)", desc: "Avocado, raw almonds, walnut halves, grass-fed ghee", color: "#8b5cf6" }
+      carbs: { label: "Energy & Insulin Control (40%)", desc: "Sourdough, basmati rice, roasted baby potatoes, apples", color: "#E05315" },
+      protein: { label: "High-Leucine Protein (35%)", desc: "Cottage cheese (paneer), whey, organic eggs, lean poultry, soy", color: "#16462E" },
+      veggies: { label: "Alkalizing Fiber & Micronutrients (15%)", desc: "Steamed broccoli, zucchini, bell peppers, asparagus", color: "#2A7E4B" },
+      fats: { label: "Hormone Optimization Fats (10%)", desc: "Avocado, raw almonds, walnut halves, grass-fed ghee", color: "#C27803" }
     },
     nutritionistTip: "Distribute your protein intake into 4-5 boluses of 25-35g containing at least 2.7g of Leucine every 3-4 hours to keep the mTOR pathway actively triggered."
   },
@@ -109,10 +121,10 @@ export const interactivePlates = {
     subtitle: "High satiety, insulin sensitivity optimization, and stable all-day cellular energy.",
     breakdown: { carbs: 25, protein: 35, veggies: 30, fats: 10 },
     plateVisual: {
-      carbs: { label: "Slow-Release Low-GI Carbs (25%)", desc: "Millet (ragi/jowar), lentils, sprouted mung beans, berries", color: "#f59e0b" },
-      protein: { label: "Satiating Lean Proteins (35%)", desc: "Greek yogurt, tempeh, eggs, white fish, lean poultry", color: "#10b981" },
-      veggies: { label: "Volumetric Fiber & Greens (30%)", desc: "Spinach, cucumber, colorful peppers, cabbage slaw, tomatoes", color: "#06b6d4" },
-      fats: { label: "Satiety & Cell Membrane Fats (10%)", desc: "Extra virgin olive oil, chia seeds, flaxseed meal", color: "#8b5cf6" }
+      carbs: { label: "Slow-Release Low-GI Carbs (25%)", desc: "Millet (ragi/jowar), lentils, sprouted mung beans, berries", color: "#E05315" },
+      protein: { label: "Satiating Lean Proteins (35%)", desc: "Greek yogurt, tempeh, eggs, white fish, lean poultry", color: "#16462E" },
+      veggies: { label: "Volumetric Fiber & Greens (30%)", desc: "Spinach, cucumber, colorful peppers, cabbage slaw, tomatoes", color: "#2A7E4B" },
+      fats: { label: "Satiety & Cell Membrane Fats (10%)", desc: "Extra virgin olive oil, chia seeds, flaxseed meal", color: "#C27803" }
     },
     nutritionistTip: "Consuming your fiber and protein first before carbohydrates significantly reduces postprandial glucose spikes and enhances peptide YY (satiety hormone) release."
   },
@@ -121,10 +133,10 @@ export const interactivePlates = {
     subtitle: "Diverse phytonutrients, fermented probiotics, and cardioprotective micronutrients.",
     breakdown: { carbs: 30, protein: 25, veggies: 35, fats: 10 },
     plateVisual: {
-      carbs: { label: "Prebiotic Resistant Starches (30%)", desc: "Cool boiled potatoes, chickpeas, barley, wild berries", color: "#f59e0b" },
-      protein: { label: "Clean Bio-Available Protein (25%)", desc: "Omega-3 rich eggs, edamame, organic dairy/ferments, fish", color: "#10b981" },
-      veggies: { label: "Rainbow Phytonutrients (35%)", desc: "Kale, carrots, purple cabbage, cherry tomatoes, herbs", color: "#06b6d4" },
-      fats: { label: "Polyphenol & Monounsaturated Fats (10%)", desc: "Cold-pressed extra virgin olive oil, avocado, walnuts", color: "#8b5cf6" }
+      carbs: { label: "Prebiotic Resistant Starches (30%)", desc: "Cool boiled potatoes, chickpeas, barley, wild berries", color: "#E05315" },
+      protein: { label: "Clean Bio-Available Protein (25%)", desc: "Omega-3 rich eggs, edamame, organic dairy/ferments, fish", color: "#16462E" },
+      veggies: { label: "Rainbow Phytonutrients (35%)", desc: "Kale, carrots, purple cabbage, cherry tomatoes, herbs", color: "#2A7E4B" },
+      fats: { label: "Polyphenol & Monounsaturated Fats (10%)", desc: "Cold-pressed extra virgin olive oil, avocado, walnuts", color: "#C27803" }
     },
     nutritionistTip: "Aim for 30+ distinct plant species per week (nuts, seeds, herbs, vegetables, grains) to nurture a resilient, highly diverse gut microbiome."
   }
@@ -137,7 +149,10 @@ export const superfoods = [
     microNutrient: "Vitamin C & Beta-Carotene",
     metric: "300% Daily Vit C / 100g",
     desc: "Provides thrice the vitamin C of oranges, reducing post-exercise oxidative stress and accelerating tendon collagen synthesis.",
-    icon: "Flame"
+    icon: "Flame",
+    color: "#E05315",
+    softBg: "#FFF3EB",
+    borderColor: "#FDCFB5"
   },
   {
     name: "Dark Leafy Spinach",
@@ -145,7 +160,10 @@ export const superfoods = [
     microNutrient: "Non-Heme Iron, Folate & Nitrates",
     metric: "Natural Nitrates for Vasodilation",
     desc: "Dietary nitrates enhance mitochondrial efficiency, decreasing the oxygen cost of physical exercise and sustaining stamina.",
-    icon: "Leaf"
+    icon: "Leaf",
+    color: "#2A7E4B",
+    softBg: "#E8F5EB",
+    borderColor: "#C2E4CA"
   },
   {
     name: "Whole Pastured Eggs",
@@ -153,7 +171,10 @@ export const superfoods = [
     microNutrient: "Choline, Lutein & Complete EAAs",
     metric: "Biological Value: 100",
     desc: "The gold standard for bioavailability. Contains essential choline for neuromuscular signaling and zeaxanthin for vision.",
-    icon: "Sparkles"
+    icon: "Sparkles",
+    color: "#C27803",
+    softBg: "#FEF7EA",
+    borderColor: "#F6D69B"
   },
   {
     name: "Beetroot & Nitrates",
@@ -161,7 +182,10 @@ export const superfoods = [
     microNutrient: "Betaine & Organic Nitrates",
     metric: "+16% Time to Exhaustion",
     desc: "Elevates plasma nitrite levels, dilates blood vessels, and optimizes muscle tissue perfusion during intense sprints.",
-    icon: "Heart"
+    icon: "Heart",
+    color: "#BE185D",
+    softBg: "#FDF2F8",
+    borderColor: "#FBCFE8"
   },
   {
     name: "Wild Walnuts & Chia",
@@ -169,7 +193,10 @@ export const superfoods = [
     microNutrient: "Plant ALA Omega-3 Fatty Acids",
     metric: "High Polyphenol Density",
     desc: "Supports joint lubrication, blunts post-workout delayed onset muscle soreness (DOMS), and nourishes neuronal membranes.",
-    icon: "ShieldCheck"
+    icon: "ShieldCheck",
+    color: "#854D0E",
+    softBg: "#FEFCE8",
+    borderColor: "#FEF08A"
   },
   {
     name: "Fermented Curd / Kefir",
@@ -177,7 +204,10 @@ export const superfoods = [
     microNutrient: "Lactobacillus & Bioactive Peptides",
     metric: "Billions of Live CFU",
     desc: "Strengthens intestinal barrier tight junctions, preventing exercise-induced endotoxemia and digestive cramps.",
-    icon: "Smile"
+    icon: "Smile",
+    color: "#0D9488",
+    softBg: "#F0FDFA",
+    borderColor: "#99F6E4"
   }
 ];
 

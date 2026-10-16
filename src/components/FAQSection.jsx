@@ -12,7 +12,7 @@ export default function FAQSection() {
   };
 
   return (
-    <section ref={sectionRef} className="section" style={{ background: '#FAF8F5', overflow: 'hidden' }}>
+    <section ref={sectionRef} className="section" style={{ background: 'var(--bg-primary)', overflow: 'hidden' }}>
       <div className="container" style={{ maxWidth: '860px' }}>
         {/* Header */}
         <div className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}>
@@ -38,8 +38,8 @@ export default function FAQSection() {
                 style={{
                   background: '#FFFFFF',
                   borderRadius: '16px',
-                  border: isOpen ? '1px solid var(--color-forest)' : '1px solid var(--card-border)',
-                  boxShadow: isOpen ? '0 8px 24px rgba(20, 56, 43, 0.06)' : 'var(--shadow-sm)',
+                  border: isOpen ? '1px solid var(--color-leaf)' : '1px solid var(--card-border)',
+                  boxShadow: isOpen ? '0 8px 24px rgba(42, 126, 75, 0.08)' : 'var(--shadow-sm)',
                   overflow: 'hidden',
                   transition: 'all 0.25s ease',
                 }}

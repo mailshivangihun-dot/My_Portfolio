@@ -56,7 +56,7 @@ export default function NutritionQuiz({ onOpenBooking }) {
   const recommendation = isCompleted ? generateRecommendation() : null;
 
   return (
-    <section ref={sectionRef} className="section" style={{ background: '#FAF8F5', overflow: 'hidden' }}>
+    <section ref={sectionRef} className="section" style={{ background: 'var(--bg-primary)', overflow: 'hidden' }}>
       <div className="container">
         {/* Header */}
         <div className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}>
@@ -100,7 +100,7 @@ export default function NutritionQuiz({ onOpenBooking }) {
                         width: '32px',
                         height: '6px',
                         borderRadius: '4px',
-                        background: i <= currentStep ? 'var(--color-forest)' : 'var(--bg-secondary)',
+                        background: i <= currentStep ? 'var(--color-leaf)' : 'var(--bg-secondary)',
                         transition: 'background 0.3s ease',
                       }}
                     />
@@ -135,8 +135,8 @@ export default function NutritionQuiz({ onOpenBooking }) {
                       cursor: 'pointer',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'var(--color-forest-light)';
-                      e.currentTarget.style.borderColor = 'var(--color-forest)';
+                      e.currentTarget.style.background = 'var(--color-leaf-soft)';
+                      e.currentTarget.style.borderColor = 'var(--color-leaf)';
                       e.currentTarget.style.transform = 'translateX(4px)';
                     }}
                     onMouseLeave={(e) => {
@@ -146,7 +146,7 @@ export default function NutritionQuiz({ onOpenBooking }) {
                     }}
                   >
                     <span>{option.text}</span>
-                    <ArrowRight size={18} color="var(--color-forest)" />
+                    <ArrowRight size={18} color="var(--color-leaf)" />
                   </button>
                 ))}
               </div>

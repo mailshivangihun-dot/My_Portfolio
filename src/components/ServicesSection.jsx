@@ -16,7 +16,7 @@ export default function ServicesSection({ onOpenBooking }) {
             <span>CLINICAL & SPORTS NUTRITION PROGRAMS</span>
           </div>
           <h2 className="section-title">
-            Transform Your Fueling With <span style={{ fontStyle: 'italic', color: 'var(--color-forest)' }}>Shivangi</span>
+            Transform Your Fueling With <span style={{ fontStyle: 'italic', color: 'var(--color-leaf)' }}>Shivangi</span>
           </h2>
           <p className="section-subtitle">
             Whether preparing for national athletic meets or seeking a scientific, 
@@ -32,16 +32,16 @@ export default function ServicesSection({ onOpenBooking }) {
               className={`deck-card reveal-init stagger-${idx + 1} ${isRevealed ? 'revealed' : ''}`}
               style={{
                 background: plan.featured 
-                  ? 'var(--color-forest)' 
+                  ? 'linear-gradient(145deg, var(--color-forest) 0%, #0F3320 100%)' 
                   : '#FFFFFF',
-                color: plan.featured ? '#FAF8F5' : 'var(--text-primary)',
+                color: plan.featured ? 'var(--bg-primary)' : 'var(--text-primary)',
                 borderRadius: '26px',
                 padding: '44px',
                 border: plan.featured 
-                  ? '1px solid #14382B' 
+                  ? '1px solid rgba(42, 126, 75, 0.4)' 
                   : '1px solid var(--card-border)',
                 boxShadow: plan.featured 
-                  ? '0 20px 48px rgba(20, 56, 43, 0.22)' 
+                  ? '0 20px 48px rgba(22, 70, 46, 0.28)' 
                   : 'var(--shadow-sm)',
                 display: 'flex',
                 flexDirection: 'column',
@@ -52,7 +52,7 @@ export default function ServicesSection({ onOpenBooking }) {
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'translateY(-6px)';
                 if (!plan.featured) {
-                  e.currentTarget.style.borderColor = 'var(--color-forest)';
+                  e.currentTarget.style.borderColor = 'var(--color-leaf)';
                   e.currentTarget.style.boxShadow = 'var(--shadow-md)';
                 }
               }}
@@ -74,17 +74,17 @@ export default function ServicesSection({ onOpenBooking }) {
                     letterSpacing: '0.06em',
                     padding: '5px 14px',
                     borderRadius: '999px',
-                    background: plan.featured ? 'rgba(255, 255, 255, 0.15)' : 'var(--color-forest-light)',
-                    color: plan.featured ? '#DEC89A' : 'var(--color-forest)',
-                    border: plan.featured ? '1px solid rgba(222, 200, 154, 0.4)' : '1px solid rgba(20, 56, 43, 0.2)',
+                    background: plan.featured ? 'rgba(194, 120, 3, 0.2)' : 'rgba(42, 126, 75, 0.1)',
+                    color: plan.featured ? '#FAD02C' : 'var(--color-leaf)',
+                    border: plan.featured ? '1px solid rgba(250, 208, 44, 0.4)' : '1px solid rgba(42, 126, 75, 0.25)',
                   }}
                 >
                   {plan.badge}
                 </span>
 
                 {plan.featured && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#DEC89A', fontSize: '0.82rem', fontWeight: 700 }}>
-                    <Star size={14} fill="#DEC89A" />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#FAD02C', fontSize: '0.82rem', fontWeight: 700 }}>
+                    <Star size={14} fill="#FAD02C" />
                     <span>Lead CSS Program</span>
                   </div>
                 )}
@@ -96,7 +96,7 @@ export default function ServicesSection({ onOpenBooking }) {
                     fontSize: '1.75rem', 
                     fontWeight: 600, 
                     marginBottom: '8px',
-                    color: plan.featured ? '#FAF8F5' : 'var(--text-primary)',
+                    color: plan.featured ? 'var(--bg-primary)' : 'var(--text-primary)',
                     fontFamily: 'var(--font-heading)',
                   }}
                 >
@@ -107,7 +107,7 @@ export default function ServicesSection({ onOpenBooking }) {
                   style={{ 
                     fontSize: '1.05rem', 
                     fontWeight: 700, 
-                    color: plan.featured ? '#DEC89A' : 'var(--color-forest)',
+                    color: plan.featured ? '#FAD02C' : 'var(--color-leaf)',
                     marginBottom: '16px'
                   }}
                 >
@@ -134,11 +134,11 @@ export default function ServicesSection({ onOpenBooking }) {
                           width: '18px',
                           height: '18px',
                           borderRadius: '50%',
-                          background: plan.featured ? 'rgba(255, 255, 255, 0.2)' : 'var(--color-forest-light)',
+                          background: plan.featured ? 'rgba(42, 126, 75, 0.35)' : 'rgba(42, 126, 75, 0.12)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          color: plan.featured ? '#DEC89A' : 'var(--color-forest)',
+                          color: plan.featured ? '#FAD02C' : 'var(--color-leaf)',
                           flexShrink: 0,
                           marginTop: '2px',
                         }}

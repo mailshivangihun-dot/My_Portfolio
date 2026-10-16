@@ -18,7 +18,7 @@ export default function Hero({ onOpenBooking }) {
         minHeight: '94vh',
         paddingTop: '140px',
         paddingBottom: '90px',
-        background: 'radial-gradient(ellipse at 85% 20%, rgba(184, 134, 11, 0.06) 0%, transparent 60%), #FAF8F5',
+        background: 'radial-gradient(ellipse at 85% 20%, rgba(42, 126, 75, 0.08) 0%, transparent 60%), radial-gradient(ellipse at 15% 75%, rgba(224, 83, 21, 0.06) 0%, transparent 60%), var(--bg-primary)',
         overflow: 'hidden',
         display: 'flex',
         alignItems: 'center',
@@ -33,7 +33,7 @@ export default function Hero({ onOpenBooking }) {
           width: '450px',
           height: '450px',
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(20, 56, 43, 0.03) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(42, 126, 75, 0.04) 0%, transparent 70%)',
           pointerEvents: 'none',
         }}
       />
@@ -58,9 +58,9 @@ export default function Hero({ onOpenBooking }) {
                 gap: '8px',
                 padding: '7px 18px',
                 borderRadius: '999px',
-                background: 'rgba(20, 56, 43, 0.07)',
-                border: '1px solid rgba(20, 56, 43, 0.14)',
-                color: 'var(--color-forest)',
+                background: 'rgba(42, 126, 75, 0.09)',
+                border: '1px solid rgba(42, 126, 75, 0.22)',
+                color: 'var(--color-leaf)',
                 fontSize: '0.8rem',
                 fontWeight: 700,
                 letterSpacing: '0.07em',
@@ -73,8 +73,8 @@ export default function Hero({ onOpenBooking }) {
                   width: '8px',
                   height: '8px',
                   borderRadius: '50%',
-                  background: 'var(--color-forest)',
-                  boxShadow: '0 0 10px rgba(20, 56, 43, 0.5)',
+                  background: 'var(--color-leaf)',
+                  boxShadow: '0 0 10px rgba(42, 126, 75, 0.6)',
                 }}
               />
               <span>Lead Sports Nutritionist & Clinical Dietitian</span>
@@ -168,15 +168,15 @@ export default function Hero({ onOpenBooking }) {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-primary)', fontSize: '0.88rem', fontWeight: 500 }}>
-                <CheckCircle size={16} color="var(--color-forest)" />
+                <CheckCircle size={16} color="var(--color-leaf)" />
                 <span>MSc Loughborough Univ. UK (#1 Worldwide)</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-primary)', fontSize: '0.88rem', fontWeight: 500 }}>
-                <CheckCircle size={16} color="var(--color-forest)" />
+                <CheckCircle size={16} color="var(--color-leaf)" />
                 <span>Lead Nutritionist, CSS Kanteerava</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-primary)', fontSize: '0.88rem', fontWeight: 500 }}>
-                <CheckCircle size={16} color="var(--color-forest)" />
+                <CheckCircle size={16} color="var(--color-leaf)" />
                 <span>Paralympic & National Track Specialist</span>
               </div>
             </div>
@@ -351,11 +351,11 @@ export default function Hero({ onOpenBooking }) {
                     width: '36px',
                     height: '36px',
                     borderRadius: '10px',
-                    background: 'var(--color-forest-light)',
+                    background: 'rgba(224, 83, 21, 0.12)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: 'var(--color-forest)',
+                    color: 'var(--color-citrus)',
                   }}
                 >
                   <Flame size={18} />

@@ -14,6 +14,7 @@ import FAQSection from './components/FAQSection';
 import Footer from './components/Footer';
 import BookingModal from './components/BookingModal';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
+import FloatingNutritionBg from './components/FloatingNutritionBg';
 
 export default function App() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
@@ -30,6 +31,9 @@ export default function App() {
 
   return (
     <div className="app-root">
+      {/* Floating Living Nutrition Whole-Food Ambient Elements */}
+      <FloatingNutritionBg />
+
       {/* Top Sticky Navigation */}
       <Navbar onOpenBooking={handleOpenBooking} />
 

@@ -66,7 +66,7 @@ export default function MacroCalculator({ onOpenBooking }) {
   ).toFixed(1);
 
   return (
-    <section id="calculator" ref={sectionRef} className="section" style={{ background: '#FAF8F5', overflow: 'hidden' }}>
+    <section id="calculator" ref={sectionRef} className="section" style={{ background: 'var(--bg-primary)', overflow: 'hidden' }}>
       <div className="container">
         {/* Section Header */}
         <div className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}>
@@ -342,25 +342,25 @@ export default function MacroCalculator({ onOpenBooking }) {
                     background: 'var(--bg-secondary)',
                   }}
                 >
-                  <div style={{ width: `${carbRatio * 100}%`, background: 'var(--color-gold)' }} title="Carbohydrates" />
-                  <div style={{ width: `${proteinRatio * 100}%`, background: 'var(--color-forest)' }} title="Protein" />
-                  <div style={{ width: `${fatRatio * 100}%`, background: 'var(--color-terracotta)' }} title="Fats" />
+                  <div style={{ width: `${carbRatio * 100}%`, background: '#E05315' }} title="Carbohydrates (Energy)" />
+                  <div style={{ width: `${proteinRatio * 100}%`, background: '#16462E' }} title="Protein (Repair)" />
+                  <div style={{ width: `${fatRatio * 100}%`, background: '#C27803' }} title="Fats (Hormone & Cellular)" />
                 </div>
               </div>
 
-              {/* 3 Macro Cards */}
+              {/* 3 Macro Cards with Nutrient Colors */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px', marginBottom: '24px' }}>
                 {/* Protein */}
                 <div 
                   style={{
-                    background: 'var(--color-forest-light)',
-                    border: '1px solid rgba(20, 56, 43, 0.15)',
+                    background: 'var(--color-leaf-soft)',
+                    border: '1px solid var(--color-leaf-border)',
                     borderRadius: '14px',
                     padding: '16px 12px',
                     textAlign: 'center',
                   }}
                 >
-                  <span style={{ fontSize: '0.74rem', color: 'var(--color-forest)', fontWeight: 700, textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--color-forest)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     Protein (4 kcal/g)
                   </span>
                   <div style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--color-forest)', margin: '4px 0', fontFamily: 'var(--font-heading)' }}>
@@ -374,17 +374,17 @@ export default function MacroCalculator({ onOpenBooking }) {
                 {/* Carbs */}
                 <div 
                   style={{
-                    background: 'var(--color-gold-soft)',
-                    border: '1px solid var(--color-gold-border)',
+                    background: 'var(--color-citrus-soft)',
+                    border: '1px solid var(--color-citrus-border)',
                     borderRadius: '14px',
                     padding: '16px 12px',
                     textAlign: 'center',
                   }}
                 >
-                  <span style={{ fontSize: '0.74rem', color: 'var(--color-gold)', fontWeight: 700, textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--color-citrus)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     Carbs (4 kcal/g)
                   </span>
-                  <div style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--color-gold)', margin: '4px 0', fontFamily: 'var(--font-heading)' }}>
+                  <div style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--color-citrus)', margin: '4px 0', fontFamily: 'var(--font-heading)' }}>
                     {carbGrams}g
                   </div>
                   <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
@@ -395,17 +395,17 @@ export default function MacroCalculator({ onOpenBooking }) {
                 {/* Healthy Fats */}
                 <div 
                   style={{
-                    background: '#FDF3F0',
-                    border: '1px solid #F5D3CA',
+                    background: 'var(--color-gold-soft)',
+                    border: '1px solid var(--color-gold-border)',
                     borderRadius: '14px',
                     padding: '16px 12px',
                     textAlign: 'center',
                   }}
                 >
-                  <span style={{ fontSize: '0.74rem', color: 'var(--color-terracotta)', fontWeight: 700, textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--color-gold)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     Fats (9 kcal/g)
                   </span>
-                  <div style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--color-terracotta)', margin: '4px 0', fontFamily: 'var(--font-heading)' }}>
+                  <div style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--color-gold)', margin: '4px 0', fontFamily: 'var(--font-heading)' }}>
                     {fatGrams}g
                   </div>
                   <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
@@ -422,19 +422,19 @@ export default function MacroCalculator({ onOpenBooking }) {
                   justifyContent: 'space-between',
                   padding: '16px 20px',
                   borderRadius: '14px',
-                  background: 'var(--bg-primary)',
-                  border: '1px solid var(--card-border)',
+                  background: 'var(--color-hydration-soft)',
+                  border: '1px solid var(--color-hydration-border)',
                   marginBottom: '24px',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <Droplets size={22} color="var(--color-forest)" />
+                  <Droplets size={22} color="var(--color-hydration)" />
                   <div>
                     <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>Daily Hydration Target</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Electrolyte replenishment included</div>
                   </div>
                 </div>
-                <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--color-forest)', fontFamily: 'var(--font-heading)' }}>
+                <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--color-hydration)', fontFamily: 'var(--font-heading)' }}>
                   {hydrationLiters} L / day
                 </div>
               </div>
