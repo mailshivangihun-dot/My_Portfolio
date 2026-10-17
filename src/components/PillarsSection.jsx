@@ -20,12 +20,12 @@ export default function PillarsSection() {
       ref={sectionRef} 
       className="section" 
       style={{ 
-        background: '#FAF8F5',
+        background: 'var(--bg-primary)',
         position: 'relative',
         overflow: 'hidden',
       }}
     >
-      {/* 2. Parallax Floating Ambient Orbs */}
+      {/* 2. Parallax Floating Ambient Orbs with Nutrient Tints */}
       <div 
         className="parallax-orb animate-float-orb"
         style={{
@@ -33,7 +33,7 @@ export default function PillarsSection() {
           right: '5%',
           width: '380px',
           height: '380px',
-          background: 'radial-gradient(circle, rgba(184, 134, 11, 0.08) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(224, 83, 21, 0.08) 0%, transparent 70%)',
           transform: `translateY(${parallaxOffset * -0.5}px)`,
         }}
       />
@@ -44,7 +44,7 @@ export default function PillarsSection() {
           left: '2%',
           width: '420px',
           height: '420px',
-          background: 'radial-gradient(circle, rgba(20, 56, 43, 0.07) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(42, 126, 75, 0.08) 0%, transparent 70%)',
           transform: `translateY(${parallaxOffset * 0.4}px)`,
         }}
       />
@@ -77,9 +77,10 @@ export default function PillarsSection() {
             />
             <defs>
               <linearGradient id="pillarGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="var(--color-forest)" stopOpacity="0.1" />
-                <stop offset="50%" stopColor="var(--color-gold)" stopOpacity="0.8" />
-                <stop offset="100%" stopColor="var(--color-forest)" stopOpacity="0.1" />
+                <stop offset="0%" stopColor="#E05315" stopOpacity="0.3" />
+                <stop offset="35%" stopColor="#2A7E4B" stopOpacity="0.8" />
+                <stop offset="70%" stopColor="#0D9488" stopOpacity="0.8" />
+                <stop offset="100%" stopColor="#BE185D" stopOpacity="0.3" />
               </linearGradient>
             </defs>
           </svg>
@@ -139,12 +140,12 @@ function PillarCard({ pillar, index, Icon, isRevealed }) {
           position: 'relative',
           overflow: 'hidden',
           background: '#FFFFFF',
-          border: '1px solid var(--card-border)',
-          boxShadow: isHovered ? '0 20px 42px rgba(20, 56, 43, 0.1)' : 'var(--shadow-sm)',
+          border: isHovered ? `1px solid ${pillar.borderColor || 'var(--card-border-hover)'}` : '1px solid var(--card-border)',
+          boxShadow: isHovered ? `0 20px 42px rgba(22, 70, 46, 0.12), 0 0 20px ${pillar.softBg}` : 'var(--shadow-sm)',
           transform: isHovered 
             ? `perspective(1100px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translateY(-6px) scale(1.015)`
             : 'perspective(1100px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1)',
-          transition: isHovered ? 'transform 0.12s ease-out, box-shadow 0.25s ease' : 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
+          transition: isHovered ? 'transform 0.12s ease-out, box-shadow 0.25s ease, border-color 0.25s ease' : 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
         onMouseMove={handleMouseMove}
         onMouseEnter={handleMouseEnter}
@@ -159,7 +160,7 @@ function PillarCard({ pillar, index, Icon, isRevealed }) {
             left: 0,
             right: 0,
             height: '4px',
-            background: 'linear-gradient(90deg, var(--color-forest) 0%, var(--color-gold) 100%)',
+            background: `linear-gradient(90deg, ${pillar.accent} 0%, var(--color-forest) 100%)`,
           }}
         />
 
@@ -169,31 +170,49 @@ function PillarCard({ pillar, index, Icon, isRevealed }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '18px' }}>
           <div 
             style={{
-              width: '48px',
-              height: '48px',
+              width: '50px',
+              height: '50px',
               borderRadius: '14px',
-              background: 'var(--color-forest-light)',
+              background: pillar.softBg || 'var(--color-leaf-soft)',
+              border: `1px solid ${pillar.borderColor || 'var(--color-leaf-border)'}`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'var(--color-forest)',
+              color: pillar.accent || 'var(--color-forest)',
               transition: 'transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
               transform: isHovered ? 'scale(1.12) rotate(6deg)' : 'scale(1) rotate(0deg)',
+              boxShadow: `0 4px 12px ${pillar.softBg}`,
             }}
           >
             <Icon size={24} />
           </div>
           <div>
-            <span style={{ fontSize: '0.74rem', color: 'var(--color-gold)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
-              Pillar 0{pillar.id}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+              <span style={{ fontSize: '0.74rem', color: pillar.accent || 'var(--color-gold)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+                Pillar 0{pillar.id}
+              </span>
+              {pillar.badge && (
+                <span style={{ 
+                  fontSize: '0.66rem', 
+                  padding: '2px 8px', 
+                  borderRadius: '999px', 
+                  background: pillar.softBg, 
+                  color: pillar.accent, 
+                  border: `1px solid ${pillar.borderColor}`, 
+                  fontWeight: 700,
+                  letterSpacing: '0.04em'
+                }}>
+                  {pillar.badge}
+                </span>
+              )}
+            </div>
             <h3 style={{ fontSize: '1.45rem', color: 'var(--text-primary)', fontWeight: 600, margin: 0, fontFamily: 'var(--font-heading)' }}>
               {pillar.title}
             </h3>
           </div>
         </div>
 
-        <div style={{ fontSize: '0.94rem', color: 'var(--color-forest)', fontWeight: 600, marginBottom: '12px' }}>
+        <div style={{ fontSize: '0.94rem', color: pillar.accent || 'var(--color-forest)', fontWeight: 600, marginBottom: '12px' }}>
           {pillar.tagline}
         </div>
 
@@ -216,7 +235,7 @@ function PillarCard({ pillar, index, Icon, isRevealed }) {
                 transform: isHovered ? 'translateX(3px)' : 'translateX(0)',
               }}
             >
-              <CheckCircle size={16} color="var(--color-forest)" style={{ flexShrink: 0 }} />
+              <CheckCircle size={16} color={pillar.accent || 'var(--color-forest)'} style={{ flexShrink: 0 }} />
               <span>{b}</span>
             </div>
           ))}

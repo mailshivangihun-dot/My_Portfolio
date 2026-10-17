@@ -142,7 +142,7 @@ export default function AboutShivangi({ onOpenBooking }) {
             </div>
 
             <h2 className="section-title" style={{ textAlign: 'left', marginBottom: '18px' }}>
-              Turning Nutritional Biochemistry into <span style={{ fontStyle: 'italic', color: 'var(--color-forest)' }}>Championship Energy</span>
+              Turning Nutritional Biochemistry into <span style={{ fontStyle: 'italic', color: 'var(--color-leaf)' }}>Championship Energy</span>
             </h2>
 
             <p style={{ fontSize: '1.08rem', color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '22px' }}>
@@ -153,20 +153,19 @@ export default function AboutShivangi({ onOpenBooking }) {
             <div 
               style={{
                 background: '#FFFFFF',
-                borderLeft: '4px solid var(--color-forest)',
                 borderRadius: '0 16px 16px 0',
                 padding: '22px 26px',
                 boxShadow: 'var(--shadow-sm)',
                 marginBottom: '30px',
                 border: '1px solid var(--card-border)',
                 borderLeftWidth: '4px',
-                borderLeftColor: 'var(--color-forest)',
+                borderLeftColor: 'var(--color-leaf)',
               }}
             >
               <p style={{ fontFamily: 'var(--font-heading)', fontStyle: 'italic', color: 'var(--text-primary)', fontSize: '1.18rem', lineHeight: 1.5, margin: 0 }}>
                 "{nutritionistProfile.philosophy}"
               </p>
-              <div style={{ marginTop: '10px', fontSize: '0.84rem', fontWeight: 700, color: 'var(--color-forest)', fontFamily: 'var(--font-body)' }}>
+              <div style={{ marginTop: '10px', fontSize: '0.84rem', fontWeight: 700, color: 'var(--color-leaf)', fontFamily: 'var(--font-body)' }}>
                 — Shivangi Hun, MSc (Loughborough UK)
               </div>
             </div>
@@ -178,11 +177,11 @@ export default function AboutShivangi({ onOpenBooking }) {
                 <svg width="2" height="100%" style={{ overflow: 'visible' }}>
                   <line 
                     x1="1" y1="0" x2="1" y2="100%" 
-                    stroke="var(--color-forest)" 
+                    stroke="var(--color-leaf)" 
                     strokeWidth="2" 
                     strokeDasharray="400"
                     strokeDashoffset={isRevealed ? 0 : 400}
-                    style={{ transition: 'stroke-dashoffset 1.4s cubic-bezier(0.16, 1, 0.3, 1)', opacity: 0.25 }}
+                    style={{ transition: 'stroke-dashoffset 1.4s cubic-bezier(0.16, 1, 0.3, 1)', opacity: 0.3 }}
                   />
                 </svg>
               </div>

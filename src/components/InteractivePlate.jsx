@@ -12,10 +12,10 @@ export default function InteractivePlate() {
   const { breakdown, plateVisual, nutritionistTip } = currentPlate;
 
   const goalTabs = [
-    { key: 'endurance', label: 'Endurance & Track', icon: Zap, color: '#14382B', rotation: 0 },
-    { key: 'hypertrophy', label: 'Strength & Hypertrophy', icon: Flame, color: '#2D6A4F', rotation: 45 },
-    { key: 'metabolic', label: 'Metabolic & Fat Loss', icon: Heart, color: '#B8860B', rotation: 90 },
-    { key: 'longevity', label: 'Longevity & Gut Health', icon: Shield, color: '#7E8C85', rotation: 135 },
+    { key: 'endurance', label: 'Endurance & Track', icon: Zap, color: '#E05315', bg: '#FFF3EB', border: '#FDCFB5', rotation: 0 },
+    { key: 'hypertrophy', label: 'Strength & Hypertrophy', icon: Flame, color: '#16462E', bg: '#E8F5EB', border: '#C2E4CA', rotation: 45 },
+    { key: 'metabolic', label: 'Metabolic & Fat Loss', icon: Heart, color: '#2A7E4B', bg: '#E8F5EB', border: '#C2E4CA', rotation: 90 },
+    { key: 'longevity', label: 'Longevity & Gut Health', icon: Shield, color: '#BE185D', bg: '#FDF2F8', border: '#FBCFE8', rotation: 135 },
   ];
 
   const handleGoalChange = (key, rot) => {
@@ -67,10 +67,10 @@ export default function InteractivePlate() {
                   fontSize: '0.94rem',
                   fontWeight: 600,
                   transition: 'all 0.25s ease',
-                  border: isActive ? '1px solid var(--color-forest)' : '1px solid var(--card-border)',
-                  background: isActive ? 'var(--color-forest)' : '#FFFFFF',
+                  border: isActive ? `1px solid ${tab.color}` : '1px solid var(--card-border)',
+                  background: isActive ? tab.color : '#FFFFFF',
                   color: isActive ? '#FFFFFF' : 'var(--text-secondary)',
-                  boxShadow: isActive ? '0 6px 18px rgba(20, 56, 43, 0.2)' : 'var(--shadow-sm)',
+                  boxShadow: isActive ? `0 6px 18px ${tab.color}40` : 'var(--shadow-sm)',
                   transform: isActive ? 'scale(1.04) translateY(-2px)' : 'scale(1)',
                 }}
               >
@@ -136,7 +136,7 @@ export default function InteractivePlate() {
                     cx="50"
                     cy="50"
                     fill="transparent"
-                    stroke="#B8860B"
+                    stroke={plateVisual.carbs.color || '#E05315'}
                     strokeWidth="50"
                     strokeDasharray={`${breakdown.carbs * 1.57} 157`}
                     strokeDashoffset="0"
@@ -148,7 +148,7 @@ export default function InteractivePlate() {
                     cx="50"
                     cy="50"
                     fill="transparent"
-                    stroke="#14382B"
+                    stroke={plateVisual.protein.color || '#16462E'}
                     strokeWidth="50"
                     strokeDasharray={`${breakdown.protein * 1.57} 157`}
                     strokeDashoffset={`${-breakdown.carbs * 1.57}`}
@@ -160,7 +160,7 @@ export default function InteractivePlate() {
                     cx="50"
                     cy="50"
                     fill="transparent"
-                    stroke="#386641"
+                    stroke={plateVisual.veggies.color || '#2A7E4B'}
                     strokeWidth="50"
                     strokeDasharray={`${breakdown.veggies * 1.57} 157`}
                     strokeDashoffset={`${-(breakdown.carbs + breakdown.protein) * 1.57}`}
@@ -172,7 +172,7 @@ export default function InteractivePlate() {
                     cx="50"
                     cy="50"
                     fill="transparent"
-                    stroke="#BC5A45"
+                    stroke={plateVisual.fats.color || '#C27803'}
                     strokeWidth="50"
                     strokeDasharray={`${breakdown.fats * 1.57} 157`}
                     strokeDashoffset={`${-(breakdown.carbs + breakdown.protein + breakdown.veggies) * 1.57}`}
@@ -246,17 +246,21 @@ export default function InteractivePlate() {
                     style={{
                       background: 'var(--bg-primary)',
                       border: '1px solid var(--card-border)',
+                      borderLeft: `4px solid ${item.color}`,
                       borderRadius: '14px',
                       padding: '14px 18px',
                       transition: 'all 0.2s ease',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--color-forest)';
+                      e.currentTarget.style.borderColor = item.color;
                       e.currentTarget.style.transform = 'translateX(4px)';
+                      e.currentTarget.style.boxShadow = `0 4px 14px ${item.color}25`;
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.borderColor = 'var(--card-border)';
+                      e.currentTarget.style.borderLeftColor = item.color;
                       e.currentTarget.style.transform = 'translateX(0)';
+                      e.currentTarget.style.boxShadow = 'none';
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
@@ -267,8 +271,9 @@ export default function InteractivePlate() {
                         style={{
                           fontSize: '0.82rem',
                           fontWeight: 800,
-                          color: 'var(--color-forest)',
-                          background: 'var(--color-forest-light)',
+                          color: item.color,
+                          background: `${item.color}15`,
+                          border: `1px solid ${item.color}35`,
                           padding: '2px 8px',
                           borderRadius: '6px'
                         }}

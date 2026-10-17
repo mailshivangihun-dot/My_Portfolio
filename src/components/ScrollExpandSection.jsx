@@ -7,9 +7,9 @@ export default function ScrollExpandSection({ onOpenBooking }) {
     <section 
       style={{
         position: 'relative',
-        background: '#FAF8F5',
-        borderTop: '1px solid #E8E3DA',
-        borderBottom: '1px solid #E8E3DA',
+        background: 'var(--bg-primary)',
+        borderTop: '1px solid var(--card-border)',
+        borderBottom: '1px solid var(--card-border)',
       }}
     >
       <ScrollExpand
