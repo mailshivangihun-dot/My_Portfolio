@@ -354,6 +354,40 @@ export const quizQuestions = [
   }
 ];
 
+export const coreFaqs = [
+  {
+    q: "How do I get started?",
+    a: "To begin, simply reach out to us through our contact form.",
+    tag: "Getting Started",
+    action: true
+  },
+  {
+    q: "Are the meal plans customizable?",
+    a: "Yes, our meal plans are personalized to suit your dietary preferences and requirements.",
+    tag: "Customization"
+  },
+  {
+    q: "Is ongoing support provided?",
+    a: "Absolutely, we offer continuous support to ensure you stay on track and motivated.",
+    tag: "Continuous Support"
+  },
+  {
+    q: "Can the plans be adjusted?",
+    a: "Yes, we regularly review and adjust the plans based on your progress and feedback.",
+    tag: "Dynamic Review"
+  },
+  {
+    q: "What if I have specific dietary restrictions?",
+    a: "Not a problem, we take all dietary restrictions and preferences into account when creating your plan.",
+    tag: "Dietary Needs"
+  },
+  {
+    q: "Do you offer virtual consultations?",
+    a: "Yes, we provide virtual consultations to make our services accessible to all.",
+    tag: "Virtual & Global"
+  }
+];
+
 export const faqs = [
   {
     q: "Do I need to follow a boring or restrictive diet like plain boiled food?",

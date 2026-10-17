@@ -13,14 +13,14 @@ export default function Navbar({ onOpenBooking }) {
     { name: 'About', href: '#about' },
     { name: 'The 4 Pillars', href: '#pillars' },
     { name: 'Fuel Plate', href: '#plate-builder' },
-    { name: 'Macro Engine', href: '#calculator' },
+    { name: 'How It Works', href: '#how-it-works' },
     { name: 'Whole Foods', href: '#superfoods' },
     { name: 'Programs', href: '#services' },
     { name: 'Stories', href: '#testimonials' },
   ];
 
   useEffect(() => {
-    const sectionIds = ['pillars', 'plate-builder', 'calculator', 'about', 'superfoods', 'services', 'testimonials'];
+    const sectionIds = ['pillars', 'plate-builder', 'how-it-works', 'about', 'superfoods', 'services', 'testimonials'];
 
     const handleScroll = () => {
       const scrollY = window.scrollY;

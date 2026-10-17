@@ -4,7 +4,7 @@ import CredentialsBar from './components/CredentialsBar';
 import ScrollExpandSection from './components/ScrollExpandSection';
 import PillarsSection from './components/PillarsSection';
 import InteractivePlate from './components/InteractivePlate';
-import MacroCalculator from './components/MacroCalculator';
+import HowItWorks from './components/HowItWorks';
 import AboutShivangi from './components/AboutShivangi';
 import SuperfoodVault from './components/SuperfoodVault';
 import ServicesSection from './components/ServicesSection';
@@ -52,8 +52,8 @@ export default function App() {
         {/* Interactive Feature 1: The Bio-Individual Plate Builder */}
         <InteractivePlate />
 
-        {/* Interactive Feature 2: Smart Fuel & Macronutrient Engine */}
-        <MacroCalculator onOpenBooking={handleOpenBooking} />
+        {/* Clinical Framework & Journey: How It Works */}
+        <HowItWorks onOpenBooking={handleOpenBooking} />
 
         {/* In-depth About Shivangi section & Educational Timeline */}
         <AboutShivangi onOpenBooking={handleOpenBooking} />
@@ -71,7 +71,7 @@ export default function App() {
         <Testimonials />
 
         {/* Frequently Asked Questions */}
-        <FAQSection />
+        <FAQSection onOpenBooking={handleOpenBooking} />
       </main>
 
       {/* Footer */}

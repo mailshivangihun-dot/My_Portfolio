@@ -148,12 +148,12 @@ export default function Hero({ onOpenBooking }) {
               </a>
 
               <a
-                href="#calculator"
+                href="#how-it-works"
                 className="btn btn-secondary"
                 style={{ padding: '16px 26px', fontSize: '0.96rem' }}
               >
                 <Activity size={18} color="var(--color-forest)" />
-                <span>Calculate Your Macros</span>
+                <span>How It Works</span>
               </a>
             </div>
 
