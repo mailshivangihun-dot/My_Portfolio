@@ -2,8 +2,6 @@ import React, { useState } from 'react';
 import Navbar from './components/Navbar';
 import CredentialsBar from './components/CredentialsBar';
 import ScrollExpandSection from './components/ScrollExpandSection';
-import PillarsSection from './components/PillarsSection';
-import InteractivePlate from './components/InteractivePlate';
 import HowItWorks from './components/HowItWorks';
 import AboutShivangi from './components/AboutShivangi';
 import SuperfoodVault from './components/SuperfoodVault';
@@ -44,13 +42,6 @@ export default function App() {
 
         {/* Credentials & Institutional Affiliations Bar */}
         <CredentialsBar />
-
-
-        {/* The 4 Science-Backed Fueling Pillars */}
-        <PillarsSection />
-
-        {/* Interactive Feature 1: The Bio-Individual Plate Builder */}
-        <InteractivePlate />
 
         {/* Clinical Framework & Journey: How It Works */}
         <HowItWorks onOpenBooking={handleOpenBooking} />

@@ -77,7 +77,7 @@ export default function Hero({ onOpenBooking }) {
                   boxShadow: '0 0 10px rgba(42, 126, 75, 0.6)',
                 }}
               />
-              <span>Lead Sports Nutritionist & Clinical Dietitian</span>
+              <span>Sports Nutritionist & Clinical Dietitian</span>
             </div>
 
             {/* Main Headline in Editorial Serif */}
@@ -138,14 +138,7 @@ export default function Hero({ onOpenBooking }) {
                 <ArrowRight size={18} />
               </button>
 
-              <a
-                href="#plate-builder"
-                className="btn btn-secondary"
-                style={{ padding: '16px 28px', fontSize: '0.96rem' }}
-              >
-                <Sparkles size={18} color="var(--color-gold)" />
-                <span>Interactive Fuel Plate</span>
-              </a>
+
 
               <a
                 href="#how-it-works"

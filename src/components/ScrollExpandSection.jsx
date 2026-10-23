@@ -4,7 +4,7 @@ import { ArrowRight, Trophy, Sparkles, CheckCircle, ShieldCheck } from 'lucide-r
 
 export default function ScrollExpandSection({ onOpenBooking }) {
   return (
-    <section 
+    <section
       style={{
         position: 'relative',
         background: 'var(--bg-primary)',
@@ -28,7 +28,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
         overlayScrim={0.62}
         useWindowScroll={true}
       >
-        <div 
+        <div
           style={{
             maxWidth: '860px',
             margin: '0 auto',
@@ -42,7 +42,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
           }}
         >
           {/* Top Tag */}
-          <div 
+          <div
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -65,7 +65,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
           </div>
 
           {/* Main Title in Serif */}
-          <h2 
+          <h2
             style={{
               fontFamily: 'var(--font-heading)',
               fontSize: 'clamp(2.4rem, 4.5vw, 3.8rem)',
@@ -80,7 +80,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
             "Nutrition is not about restriction. It is about <span style={{ fontStyle: 'italic', color: '#DEC89A' }}>bio-individual fuel</span>."
           </h2>
 
-          <p 
+          <p
             style={{
               fontSize: '1.15rem',
               lineHeight: 1.7,
@@ -90,11 +90,11 @@ export default function ScrollExpandSection({ onOpenBooking }) {
               textShadow: '0 2px 12px rgba(0,0,0,0.5)',
             }}
           >
-            Shivangi Hun brings Olympic-caliber sports science and clinical dietetics straight to your table—synchronizing macronutrient timing, gut recovery, and real whole foods for boundless human stamina.
+            A space for unlearning diet myths, rebuilding your relationship with food and finally feeling good in your body— unapologetically
           </p>
 
           {/* Highlights in expanded overlay */}
-          <div 
+          <div
             style={{
               display: 'flex',
               justifyContent: 'center',
@@ -103,7 +103,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
               marginBottom: '36px',
             }}
           >
-            <div 
+            <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -120,7 +120,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
               <span>MSc Loughborough Univ. UK (#1 World Sports Science)</span>
             </div>
 
-            <div 
+            <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -156,7 +156,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
             </button>
 
             <a
-              href="#plate-builder"
+              href="#how-it-works"
               className="btn btn-secondary"
               style={{
                 background: 'rgba(250, 248, 245, 0.15)',
@@ -166,7 +166,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
                 padding: '16px 30px',
               }}
             >
-              <span>Build Your Fuel Plate</span>
+              <span>Explore How It Works</span>
             </a>
           </div>
         </div>

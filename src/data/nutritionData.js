@@ -1,6 +1,6 @@
 export const nutritionistProfile = {
   name: "Shivangi Hun",
-  headline: "Lead Sports Nutritionist & Clinical Dietitian",
+  headline: "Sports Nutritionist & Clinical Dietitian",
   subheadline: "MSc Sports & Clinical Nutrition (Loughborough University, UK) | B.Sc. Nutrition & Dietetics",
   currentRole: "Lead Sports Nutritionist at Centre for Sports Science (CSS), Sree Kanteerava Stadium",
   bio: "Shivangi Hun is an elite sports and clinical nutritionist dedicated to turning nutritional biochemistry into high-performance human fuel. Holding a double Master's degree (MSc) in Sports and Clinical Nutrition from Loughborough University (UK)—consistently ranked #1 globally for sports science—Shivangi leads athletic fueling strategies for national champions, track & field Olympians, and Paralympic athletes at the prestigious Centre for Sports Science (CSS) in Bengaluru.",

@@ -11,8 +11,6 @@ export default function Navbar({ onOpenBooking }) {
 
   const navLinks = [
     { name: 'About', href: '#about' },
-    { name: 'The 4 Pillars', href: '#pillars' },
-    { name: 'Fuel Plate', href: '#plate-builder' },
     { name: 'How It Works', href: '#how-it-works' },
     { name: 'Whole Foods', href: '#superfoods' },
     { name: 'Programs', href: '#services' },
@@ -20,7 +18,7 @@ export default function Navbar({ onOpenBooking }) {
   ];
 
   useEffect(() => {
-    const sectionIds = ['pillars', 'plate-builder', 'how-it-works', 'about', 'superfoods', 'services', 'testimonials'];
+    const sectionIds = ['how-it-works', 'about', 'superfoods', 'services', 'testimonials'];
 
     const handleScroll = () => {
       const scrollY = window.scrollY;
@@ -96,7 +94,7 @@ export default function Navbar({ onOpenBooking }) {
               <span className="nav-badge-uk">MSc UK</span>
             </div>
             <div className="nav-brand-subtitle">
-              Lead Sports Nutritionist & Dietitian
+              Sports Nutritionist & Dietitian
             </div>
           </div>
         </a>
