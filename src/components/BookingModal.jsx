@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useId } from 'react';
-import { X, Calendar, Clock, CheckCircle, Sparkles, User, Mail, Phone, MessageSquare, Shield } from 'lucide-react';
+import { X, Calendar, Clock, CheckCircle, Sparkles, User, Mail, Phone, MessageSquare, Shield, Loader2, AlertCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { WhatsAppIcon } from './SocialIcons';
 import { nutritionistProfile } from '../data/nutritionData';
@@ -26,6 +26,8 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
   const notesTextareaId = useId();
 
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
     if (preselectedProgram) {
@@ -49,25 +51,52 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsSubmitted(true);
+    setIsSubmitting(true);
+    setErrorMessage('');
 
-    // Trigger celebratory confetti
     try {
-      confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#10b981', '#f59e0b', '#38bdf8', '#34d399']
+      const res = await fetch('/api/appointments', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
       });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to submit consultation inquiry');
+      }
+
+      setIsSubmitted(true);
+
+      // Trigger celebratory confetti
+      try {
+        confetti({
+          particleCount: 80,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ['#10b981', '#f59e0b', '#38bdf8', '#34d399'],
+        });
+      } catch (err) {
+        // safe fallback
+      }
     } catch (err) {
-      // safe fallback
+      console.error('Error submitting appointment to MongoDB:', err);
+      setErrorMessage(
+        err.message || 'Unable to store your appointment right now. Please verify backend connection and try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleResetAndClose = () => {
     setIsSubmitted(false);
+    setErrorMessage('');
     onClose();
   };
 
@@ -153,7 +182,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                 Book Your Consultation with Shivangi Hun
               </h2>
               <p style={{ fontSize: '0.92rem', color: '#64748b', margin: 0, marginBottom: '12px' }}>
-                Lead Sports Nutritionist at CSS Sree Kanteerava. Virtual & in-person consultations available.
+                Sports Nutritionist at CSS Sree Kanteerava. Virtual & in-person consultations available.
               </p>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                 <a
@@ -393,12 +422,49 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                 />
               </div>
 
+              {errorMessage && (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    padding: '12px 16px',
+                    borderRadius: '10px',
+                    background: '#fef2f2',
+                    border: '1px solid #fecaca',
+                    color: '#b91c1c',
+                    fontSize: '0.88rem',
+                  }}
+                >
+                  <AlertCircle size={18} style={{ flexShrink: 0 }} />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+
               <button
                 type="submit"
+                disabled={isSubmitting}
                 className="btn btn-primary"
-                style={{ padding: '16px', fontSize: '1rem', marginTop: '8px' }}
+                style={{ 
+                  padding: '16px', 
+                  fontSize: '1rem', 
+                  marginTop: '8px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '10px',
+                  opacity: isSubmitting ? 0.75 : 1,
+                  cursor: isSubmitting ? 'not-allowed' : 'pointer'
+                }}
               >
-                <span>Confirm & Request Consultation Slot</span>
+                {isSubmitting ? (
+                  <>
+                    <Loader2 size={18} className="animate-spin" style={{ animation: 'spin 1s linear infinite' }} />
+                    <span>Securing Slot in MongoDB...</span>
+                  </>
+                ) : (
+                  <span>Confirm & Request Consultation Slot</span>
+                )}
               </button>
             </form>
           </div>
