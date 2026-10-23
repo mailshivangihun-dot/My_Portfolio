@@ -28,6 +28,7 @@ import {
   X
 } from 'lucide-react';
 import './AdminDashboard.css';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 export default function AdminDashboard({ onExit }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -57,17 +58,57 @@ export default function AdminDashboard({ onExit }) {
     }
   }, []);
 
-  // Load enquiries from client storage
-  const fetchAppointments = () => {
+  // Real-time Supabase listener
+  useEffect(() => {
+    if (isAuthenticated && isSupabaseConfigured() && supabase) {
+      const channel = supabase
+        .channel('appointments-realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments' }, () => {
+          fetchAppointments();
+        })
+        .subscribe();
+
+      return () => {
+        supabase.removeChannel(channel);
+      };
+    }
+  }, [isAuthenticated]);
+
+  // Load enquiries from Supabase or fallback client storage
+  const fetchAppointments = async () => {
     setIsLoading(true);
     setFetchError('');
     try {
-      const stored = localStorage.getItem('shivangi_appointments');
-      const list = stored ? JSON.parse(stored) : [];
-      setAppointments(list);
+      if (isSupabaseConfigured() && supabase) {
+        const { data, error } = await supabase
+          .from('appointments')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        const mapped = (data || []).map((row) => ({
+          _id: row.id,
+          fullName: row.full_name,
+          email: row.email,
+          phone: row.phone,
+          program: row.program,
+          dietPreference: row.diet_preference,
+          preferredDate: row.preferred_date,
+          timeSlot: row.time_slot,
+          notes: row.notes,
+          status: row.status || 'pending',
+          createdAt: row.created_at,
+        }));
+        setAppointments(mapped);
+      } else {
+        const stored = localStorage.getItem('shivangi_appointments');
+        const list = stored ? JSON.parse(stored) : [];
+        setAppointments(list);
+      }
     } catch (err) {
       console.error('Error loading enquiries:', err);
-      setFetchError('Could not load appointment enquiries');
+      setFetchError(err.message || 'Could not load appointment enquiries');
     } finally {
       setIsLoading(false);
     }
@@ -182,8 +223,17 @@ export default function AdminDashboard({ onExit }) {
   };
 
   // Update appointment status
-  const handleStatusChange = (id, newStatus) => {
+  const handleStatusChange = async (id, newStatus) => {
     try {
+      if (isSupabaseConfigured() && supabase) {
+        const { error } = await supabase
+          .from('appointments')
+          .update({ status: newStatus })
+          .eq('id', id);
+
+        if (error) throw error;
+      }
+
       const updated = appointments.map((app) =>
         app._id === id ? { ...app, status: newStatus, updatedAt: new Date().toISOString() } : app
       );
@@ -193,17 +243,26 @@ export default function AdminDashboard({ onExit }) {
       setTimeout(() => setActionMessage(''), 3000);
     } catch (err) {
       console.error(err);
-      alert('Error updating status');
+      alert('Error updating status: ' + (err.message || ''));
     }
   };
 
   // Delete appointment
-  const handleDeleteAppointment = (id, clientName) => {
+  const handleDeleteAppointment = async (id, clientName) => {
     if (!window.confirm(`Are you sure you want to delete the enquiry from "${clientName}"?`)) {
       return;
     }
 
     try {
+      if (isSupabaseConfigured() && supabase) {
+        const { error } = await supabase
+          .from('appointments')
+          .delete()
+          .eq('id', id);
+
+        if (error) throw error;
+      }
+
       const updated = appointments.filter((app) => app._id !== id);
       setAppointments(updated);
       localStorage.setItem('shivangi_appointments', JSON.stringify(updated));
@@ -211,7 +270,7 @@ export default function AdminDashboard({ onExit }) {
       setTimeout(() => setActionMessage(''), 3000);
     } catch (err) {
       console.error(err);
-      alert('Error deleting enquiry');
+      alert('Error deleting enquiry: ' + (err.message || ''));
     }
   };
 
@@ -466,8 +525,12 @@ export default function AdminDashboard({ onExit }) {
                 Shivangi Hun <span className="clinic-badge">Practitioner Portal</span>
               </div>
               <div className="dashboard-status-indicator">
-                <span className="live-pulse-dot" />
-                <span>Practitioner Portal Active</span>
+                <span className="live-pulse-dot" style={{ backgroundColor: isSupabaseConfigured() ? '#10b981' : '#f59e0b' }} />
+                <span>
+                  {isSupabaseConfigured()
+                    ? 'Supabase Cloud Connected • Real-time Sync Active'
+                    : 'Local Mode • Connect Supabase in .env for Cloud Sync'}
+                </span>
               </div>
             </div>
           </div>

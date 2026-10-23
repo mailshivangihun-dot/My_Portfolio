@@ -3,6 +3,7 @@ import { X, Calendar, Clock, CheckCircle, Sparkles, User, Mail, Phone, MessageSq
 import confetti from 'canvas-confetti';
 import { WhatsAppIcon } from './SocialIcons';
 import { nutritionistProfile } from '../data/nutritionData';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
   const [formData, setFormData] = useState({
@@ -51,14 +52,13 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     setErrorMessage('');
 
     try {
       const newAppointment = {
-        _id: 'app_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
         fullName: String(formData.fullName).trim(),
         email: String(formData.email).trim().toLowerCase(),
         phone: formData.phone ? String(formData.phone).trim() : '',
@@ -71,7 +71,34 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
         createdAt: new Date().toISOString(),
       };
 
-      // Store in localStorage for the practitioner dashboard
+      if (isSupabaseConfigured() && supabase) {
+        const { data, error } = await supabase.from('appointments').insert([
+          {
+            full_name: newAppointment.fullName,
+            email: newAppointment.email,
+            phone: newAppointment.phone,
+            program: newAppointment.program,
+            diet_preference: newAppointment.dietPreference,
+            preferred_date: newAppointment.preferredDate,
+            time_slot: newAppointment.timeSlot,
+            notes: newAppointment.notes,
+            status: 'pending',
+          }
+        ]).select();
+
+        if (error) {
+          console.error('Supabase error inserting appointment:', error);
+          throw new Error(error.message || 'Failed to save appointment in Supabase');
+        }
+
+        if (data && data[0]) {
+          newAppointment._id = data[0].id;
+        }
+      } else {
+        newAppointment._id = 'app_' + Date.now();
+      }
+
+      // Store in localStorage as backup
       try {
         const existing = JSON.parse(localStorage.getItem('shivangi_appointments') || '[]');
         existing.unshift(newAppointment);
@@ -95,7 +122,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
       }
     } catch (err) {
       console.error('Error submitting appointment:', err);
-      setErrorMessage('Unable to submit your appointment. Please try again.');
+      setErrorMessage(err.message || 'Unable to submit your appointment. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
