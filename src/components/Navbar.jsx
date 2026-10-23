@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Leaf, Calendar, Menu, X, ArrowUpRight } from 'lucide-react';
+import { Leaf, Calendar, Menu, X, ArrowUpRight, Lock } from 'lucide-react';
 import { useScrollProgress, useSmartNavigation } from '../hooks/useScrollAnimations';
 import './Navbar.css';
 
-export default function Navbar({ onOpenBooking }) {
+export default function Navbar({ onOpenBooking, onOpenDashboard }) {
   const { visible: navVisible, isScrolled } = useSmartNavigation();
   const scrollProgress = useScrollProgress();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -129,6 +129,36 @@ export default function Navbar({ onOpenBooking }) {
             <Calendar size={16} className="nav-cta-cal-icon" />
             <span>Book Consultation</span>
             <ArrowUpRight size={14} className="nav-cta-arrow-icon" />
+          </button>
+
+          {/* Discreet Nutritionist Portal Lock Button */}
+          <button
+            onClick={onOpenDashboard}
+            className="nav-portal-icon-btn"
+            title="Nutritionist Dashboard (PIN Protected)"
+            style={{
+              background: 'rgba(20, 56, 43, 0.08)',
+              border: '1px solid rgba(20, 56, 43, 0.15)',
+              borderRadius: '50%',
+              width: '38px',
+              height: '38px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'var(--color-forest)',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'var(--color-forest)';
+              e.currentTarget.style.color = '#DEC89A';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(20, 56, 43, 0.08)';
+              e.currentTarget.style.color = 'var(--color-forest)';
+            }}
+          >
+            <Lock size={15} />
           </button>
 
           {/* Mobile Menu Button */}

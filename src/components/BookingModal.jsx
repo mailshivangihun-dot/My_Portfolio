@@ -65,7 +65,20 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
         body: JSON.stringify(formData),
       });
 
-      const data = await res.json();
+      let data = {};
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        data = await res.json();
+      } else {
+        const text = await res.text();
+        if (!res.ok) {
+          throw new Error(
+            res.status === 404
+              ? 'Backend API not reachable (404). Please ensure backend service is deployed.'
+              : `Server response (${res.status}): ${text.slice(0, 100)}`
+          );
+        }
+      }
 
       if (!res.ok) {
         throw new Error(data.error || 'Failed to submit consultation inquiry');

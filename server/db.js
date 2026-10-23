@@ -1,5 +1,5 @@
 import dns from 'node:dns';
-import { MongoClient, ServerApiVersion } from 'mongodb';
+import { MongoClient } from 'mongodb';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -11,50 +11,93 @@ try {
   // safe fallback
 }
 
-const uri = process.env.MONGODB_URI || "mongodb+srv://<db_username>:<db_password>@cluster0.w9bypnp.mongodb.net/?retryWrites=true&w=majority";
-
-export const client = new MongoClient(uri, {
-  serverApi: {
-    version: ServerApiVersion.v1,
-    strict: true,
-    deprecationErrors: true,
-  },
-  connectTimeoutMS: 10000,
-  serverSelectionTimeoutMS: 10000,
-});
-
+let client = null;
 let isConnected = false;
 
-export async function connectToMongoDB() {
-  if (uri.includes('<db_username>') || uri.includes('<db_password>')) {
-    console.warn('\n⚠️ [MongoDB Warning]: MONGODB_URI contains placeholder credentials in .env file.');
-    console.warn('👉 Replace <db_username> and <db_password> in your .env file with your actual database user credentials.\n');
-    return null;
+const DEFAULT_MONGODB_URI = 'mongodb+srv://benzprem165_db_user:FIYFLQQ1QuUbjc2Y@cluster0.w9bypnp.mongodb.net/?retryWrites=true&w=majority';
+
+function getMongoUri() {
+  const uri = process.env.MONGODB_URI;
+  if (uri && !uri.includes('<db_username>') && !uri.includes('<db_password>')) {
+    return uri;
+  }
+  return DEFAULT_MONGODB_URI;
+}
+
+function createClient() {
+  const uri = getMongoUri();
+  return new MongoClient(uri, {
+    connectTimeoutMS: 15000,
+    serverSelectionTimeoutMS: 15000,
+  });
+}
+
+export async function connectToMongoDB(forceReconnect = false) {
+  const uri = getMongoUri();
+
+  // If already connected and not forcing reconnect, ping to test
+  if (client && isConnected && !forceReconnect) {
+    try {
+      await client.db('admin').command({ ping: 1 });
+      return client;
+    } catch (e) {
+      // Dead socket/closed topology, will recreate below
+      isConnected = false;
+    }
+  }
+
+  // Close old client if any
+  if (client) {
+    try {
+      await client.close();
+    } catch (e) {}
+    client = null;
+    isConnected = false;
   }
 
   try {
+    client = createClient();
+    if (!client) {
+      throw new Error('Could not create MongoClient: check MONGODB_URI');
+    }
     await client.connect();
-    // Ping the deployment to confirm connection
-    await client.db("admin").command({ ping: 1 });
+    await client.db('admin').command({ ping: 1 });
     isConnected = true;
-    console.log("\n🍃 You successfully connected to MongoDB!");
-    console.log("🚀 Cluster: cluster0.w9bypnp.mongodb.net");
-    console.log("📂 Database: shiv");
-    console.log("📋 Collection: appointment\n");
+    console.log('\n🍃 You successfully connected to MongoDB!');
+    console.log('🚀 Cluster: cluster0.w9bypnp.mongodb.net');
+    console.log('📂 Database: shiv');
+    console.log('📋 Collection: appointment\n');
     return client;
   } catch (err) {
     isConnected = false;
-    console.error("❌ MongoDB connection error:", err.message);
-    return null;
+    client = null;
+    console.error('❌ MongoDB connection error:', err.message);
+    throw err;
   }
 }
 
-// Call this only when your application terminates
+export async function getDB(dbName = process.env.MONGODB_DB_NAME || 'shiv') {
+  if (!client || !isConnected) {
+    await connectToMongoDB(true);
+  } else {
+    try {
+      await client.db('admin').command({ ping: 1 });
+    } catch (e) {
+      console.warn('MongoDB connection lost or topology closed, reconnecting...');
+      await connectToMongoDB(true);
+    }
+  }
+  return client.db(dbName);
+}
+
 export async function disconnectFromMongoDB() {
   if (client) {
-    await client.close();
+    try {
+      await client.close();
+    } catch (e) {}
+    client = null;
     isConnected = false;
-    console.log("MongoDB connection closed.");
+    console.log('MongoDB connection closed.');
   }
 }
 
@@ -62,8 +105,5 @@ export function isDBConnected() {
   return isConnected;
 }
 
-export function getDB(dbName = process.env.MONGODB_DB_NAME || 'shiv') {
-  return client.db(dbName);
-}
-
+export { client };
 export default connectToMongoDB;

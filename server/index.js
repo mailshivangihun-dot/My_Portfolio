@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import { ObjectId } from 'mongodb';
 import { connectToMongoDB, disconnectFromMongoDB, isDBConnected, client, getDB } from './db.js';
 
 dotenv.config();
@@ -29,7 +30,7 @@ app.get('/', (req, res) => {
 });
 
 // Health check endpoint to inspect MongoDB connection state
-app.get('/api/health', (req, res) => {
+app.get(['/api/health', '/health'], (req, res) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
@@ -45,7 +46,7 @@ app.get('/api/health', (req, res) => {
 // Database: 'shiv' | Collection: 'appointment'
 // =====================================================================
 
-app.post(['/api/appointments', '/api/bookings'], async (req, res) => {
+app.post(['/api/appointments', '/appointments', '/api/bookings', '/bookings'], async (req, res) => {
   try {
     if (!isDBConnected()) {
       await connectToMongoDB();
@@ -81,7 +82,7 @@ app.post(['/api/appointments', '/api/bookings'], async (req, res) => {
       createdAt: new Date(),
     };
 
-    const db = getDB();
+    const db = await getDB();
     const result = await db.collection('appointment').insertOne(newAppointment);
 
     console.log(`\n📅 [Appointment Saved in MongoDB]:`);
@@ -98,17 +99,21 @@ app.post(['/api/appointments', '/api/bookings'], async (req, res) => {
     });
   } catch (error) {
     console.error('❌ Failed to store appointment in MongoDB:', error);
+    let userMsg = error.message;
+    if (error.message.includes('alert number 80') || error.message.includes('ECONNREFUSED')) {
+      userMsg = 'MongoDB Atlas IP Whitelist Block: Your current IP is not whitelisted. Please add 0.0.0.0/0 in MongoDB Atlas -> Network Access.';
+    }
     return res.status(500).json({
-      error: 'Failed to save appointment in database',
+      error: userMsg,
       details: error.message,
     });
   }
 });
 
 // GET /api/appointments - Retrieve all appointments (sorted by newest first)
-app.get(['/api/appointments', '/api/bookings'], async (req, res) => {
+app.get(['/api/appointments', '/appointments', '/api/bookings', '/bookings'], async (req, res) => {
   try {
-    const db = getDB();
+    const db = await getDB();
     const appointments = await db
       .collection('appointment')
       .find({})
@@ -122,10 +127,92 @@ app.get(['/api/appointments', '/api/bookings'], async (req, res) => {
     });
   } catch (error) {
     console.error('❌ Failed to fetch appointments:', error);
+    let userMsg = error.message;
+    if (error.message.includes('alert number 80') || error.message.includes('ECONNREFUSED')) {
+      userMsg = 'MongoDB Atlas Network Access Block: Your IP address is not whitelisted. Please add 0.0.0.0/0 in MongoDB Atlas -> Network Access.';
+    }
     return res.status(500).json({
-      error: 'Failed to retrieve appointments from database',
+      error: userMsg,
       details: error.message,
     });
+  }
+});
+
+// POST /api/admin/verify-pin - Secure 6-digit PIN verification for nutritionist dashboard
+app.post(['/api/admin/verify-pin', '/admin/verify-pin', '/api/verify-pin', '/verify-pin'], (req, res) => {
+  const { pin } = req.body;
+  const configuredPin = String(process.env.DASHBOARD_PIN || '123456').trim();
+
+  if (!pin) {
+    return res.status(400).json({ success: false, error: '6-digit PIN is required' });
+  }
+
+  if (String(pin).trim() === configuredPin) {
+    return res.json({
+      success: true,
+      message: 'PIN verified successfully',
+      token: Buffer.from(`shivangi_admin:${Date.now()}:${configuredPin}`).toString('base64'),
+    });
+  } else {
+    return res.status(401).json({
+      success: false,
+      error: 'Incorrect 6-digit PIN. Please try again.',
+    });
+  }
+});
+
+// PATCH /api/appointments/:id/status - Update enquiry status (pending, contacted, confirmed, completed)
+app.patch(['/api/appointments/:id/status', '/appointments/:id/status'], async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    const validStatuses = ['pending', 'contacted', 'confirmed', 'completed', 'cancelled'];
+    if (!validStatuses.includes(status)) {
+      return res.status(400).json({ error: `Invalid status. Must be one of: ${validStatuses.join(', ')}` });
+    }
+
+    const db = await getDB();
+    const result = await db.collection('appointment').updateOne(
+      { _id: new ObjectId(id) },
+      { $set: { status, updatedAt: new Date() } }
+    );
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({ error: 'Appointment not found' });
+    }
+
+    return res.json({
+      success: true,
+      message: 'Status updated successfully',
+      id,
+      status,
+    });
+  } catch (error) {
+    console.error('❌ Error updating appointment status:', error);
+    return res.status(500).json({ error: 'Failed to update status', details: error.message });
+  }
+});
+
+// DELETE /api/appointments/:id - Delete enquiry from MongoDB
+app.delete(['/api/appointments/:id', '/appointments/:id'], async (req, res) => {
+  try {
+    const { id } = req.params;
+    const db = await getDB();
+    const result = await db.collection('appointment').deleteOne({ _id: new ObjectId(id) });
+
+    if (result.deletedCount === 0) {
+      return res.status(404).json({ error: 'Appointment not found' });
+    }
+
+    return res.json({
+      success: true,
+      message: 'Appointment deleted successfully',
+      id,
+    });
+  } catch (error) {
+    console.error('❌ Error deleting appointment:', error);
+    return res.status(500).json({ error: 'Failed to delete appointment', details: error.message });
   }
 });
 
@@ -151,10 +238,12 @@ process.on('SIGTERM', async () => {
   process.exit(0);
 });
 
-app.listen(PORT, () => {
-  console.log(`\n🚀 [Server Ready]: Backend listening on http://localhost:${PORT}`);
-  console.log(`📡 [Health Check]: http://localhost:${PORT}/api/health\n`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`\n🚀 [Server Ready]: Backend listening on http://localhost:${PORT}`);
+    console.log(`📡 [Health Check]: http://localhost:${PORT}/api/health\n`);
+  });
+}
 
 export { app, client, getDB };
 export default app;

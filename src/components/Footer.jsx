@@ -3,7 +3,7 @@ import { Leaf, MapPin, Mail, Phone, ArrowUp, Heart } from 'lucide-react';
 import { LinkedinIcon, InstagramIcon, WhatsAppIcon } from './SocialIcons';
 import { nutritionistProfile } from '../data/nutritionData';
 
-export default function Footer({ onOpenBooking }) {
+export default function Footer({ onOpenBooking, onOpenDashboard }) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -197,6 +197,15 @@ export default function Footer({ onOpenBooking }) {
               <a href="#how-it-works" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>How It Works</a>
               <a href="#superfoods" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>Whole Food Vault</a>
               <a href="#faq" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>FAQ</a>
+              <a 
+                href="#dashboard" 
+                onClick={(e) => { e.preventDefault(); if (onOpenDashboard) onOpenDashboard(); else window.location.hash = '#dashboard'; }}
+                style={{ color: '#DEC89A', fontSize: '0.88rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px', transition: 'color 0.2s ease', marginTop: '6px' }}
+                onMouseEnter={(e) => e.target.style.color = '#FFFFFF'}
+                onMouseLeave={(e) => e.target.style.color = '#DEC89A'}
+              >
+                🔒 Practitioner Portal (PIN)
+              </a>
             </div>
           </div>
 

@@ -13,10 +13,27 @@ import Footer from './components/Footer';
 import BookingModal from './components/BookingModal';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
 import FloatingNutritionBg from './components/FloatingNutritionBg';
+import AdminDashboard from './components/AdminDashboard';
 
 export default function App() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [selectedProgram, setSelectedProgram] = useState('');
+  const [currentView, setCurrentView] = useState(() => {
+    return window.location.hash === '#dashboard' || window.location.hash === '#admin' ? 'dashboard' : 'site';
+  });
+
+  // Listen to hash change so visiting #dashboard or clicking links opens dashboard
+  React.useEffect(() => {
+    const handleHash = () => {
+      if (window.location.hash === '#dashboard' || window.location.hash === '#admin') {
+        setCurrentView('dashboard');
+      } else if (currentView === 'dashboard') {
+        setCurrentView('site');
+      }
+    };
+    window.addEventListener('hashchange', handleHash);
+    return () => window.removeEventListener('hashchange', handleHash);
+  }, [currentView]);
 
   const handleOpenBooking = (programTitle = '') => {
     setSelectedProgram(programTitle);
@@ -27,13 +44,28 @@ export default function App() {
     setBookingModalOpen(false);
   };
 
+  const handleOpenDashboard = () => {
+    window.location.hash = '#dashboard';
+    setCurrentView('dashboard');
+  };
+
+  const handleExitDashboard = () => {
+    window.location.hash = '';
+    setCurrentView('site');
+  };
+
+  // If in dashboard view, render full-screen Admin Dashboard (with 6-digit PIN lock)
+  if (currentView === 'dashboard') {
+    return <AdminDashboard onExit={handleExitDashboard} />;
+  }
+
   return (
     <div className="app-root">
       {/* Floating Living Nutrition Whole-Food Ambient Elements */}
       <FloatingNutritionBg />
 
       {/* Top Sticky Navigation */}
-      <Navbar onOpenBooking={handleOpenBooking} />
+      <Navbar onOpenBooking={handleOpenBooking} onOpenDashboard={handleOpenDashboard} />
 
       {/* Main Content Sections */}
       <main>
@@ -66,7 +98,7 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <Footer onOpenBooking={handleOpenBooking} />
+      <Footer onOpenBooking={handleOpenBooking} onOpenDashboard={handleOpenDashboard} />
 
       {/* Interactive Booking / Discovery Consultation Modal */}
       <BookingModal
