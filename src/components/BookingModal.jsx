@@ -51,37 +51,33 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
 
   if (!isOpen) return null;
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     setErrorMessage('');
 
     try {
-      const res = await fetch('/api/appointments', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
+      const newAppointment = {
+        _id: 'app_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+        fullName: String(formData.fullName).trim(),
+        email: String(formData.email).trim().toLowerCase(),
+        phone: formData.phone ? String(formData.phone).trim() : '',
+        program: formData.program || 'Elite Athlete High-Performance Fueling',
+        dietPreference: formData.dietPreference || 'Vegetarian / Eggetarian',
+        preferredDate: formData.preferredDate || null,
+        timeSlot: formData.timeSlot || 'Morning (09:00 AM - 12:00 PM)',
+        notes: formData.notes ? String(formData.notes).trim() : '',
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+      };
 
-      let data = {};
-      const contentType = res.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        data = await res.json();
-      } else {
-        const text = await res.text();
-        if (!res.ok) {
-          throw new Error(
-            res.status === 404
-              ? 'Backend API not reachable (404). Please ensure backend service is deployed.'
-              : `Server response (${res.status}): ${text.slice(0, 100)}`
-          );
-        }
-      }
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to submit consultation inquiry');
+      // Store in localStorage for the practitioner dashboard
+      try {
+        const existing = JSON.parse(localStorage.getItem('shivangi_appointments') || '[]');
+        existing.unshift(newAppointment);
+        localStorage.setItem('shivangi_appointments', JSON.stringify(existing));
+      } catch (storageErr) {
+        console.warn('LocalStorage error:', storageErr);
       }
 
       setIsSubmitted(true);
@@ -98,10 +94,8 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
         // safe fallback
       }
     } catch (err) {
-      console.error('Error submitting appointment to MongoDB:', err);
-      setErrorMessage(
-        err.message || 'Unable to store your appointment right now. Please verify backend connection and try again.'
-      );
+      console.error('Error submitting appointment:', err);
+      setErrorMessage('Unable to submit your appointment. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -473,7 +467,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                 {isSubmitting ? (
                   <>
                     <Loader2 size={18} className="animate-spin" style={{ animation: 'spin 1s linear infinite' }} />
-                    <span>Securing Slot in MongoDB...</span>
+                    <span>Securing Consultation Slot...</span>
                   </>
                 ) : (
                   <span>Confirm & Request Consultation Slot</span>

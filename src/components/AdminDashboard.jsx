@@ -57,33 +57,17 @@ export default function AdminDashboard({ onExit }) {
     }
   }, []);
 
-  // Fetch appointments from MongoDB backend
-  const fetchAppointments = async () => {
+  // Load enquiries from client storage
+  const fetchAppointments = () => {
     setIsLoading(true);
     setFetchError('');
     try {
-      const res = await fetch('/api/appointments');
-      let data = {};
-      const contentType = res.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        data = await res.json();
-      } else {
-        const text = await res.text();
-        if (!res.ok) {
-          throw new Error(
-            res.status === 404
-              ? 'Backend API not reachable (404). Please ensure backend service is deployed.'
-              : `Server error (${res.status}): ${text.slice(0, 80)}`
-          );
-        }
-      }
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to fetch appointments');
-      }
-      setAppointments(data.appointments || []);
+      const stored = localStorage.getItem('shivangi_appointments');
+      const list = stored ? JSON.parse(stored) : [];
+      setAppointments(list);
     } catch (err) {
-      console.error('Error fetching appointments:', err);
-      setFetchError(err.message || 'Could not load appointment enquiries');
+      console.error('Error loading enquiries:', err);
+      setFetchError('Could not load appointment enquiries');
     } finally {
       setIsLoading(false);
     }
@@ -141,50 +125,28 @@ export default function AdminDashboard({ onExit }) {
     }
   };
 
-  // Verify PIN with backend
-  const verifyPin = async (fullPin) => {
+  // Verify PIN with configured code
+  const verifyPin = (fullPin) => {
     setIsVerifying(true);
     setPinError('');
 
-    try {
-      const res = await fetch('/api/admin/verify-pin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin: fullPin }),
-      });
+    const targetPin = String(import.meta.env.VITE_DASHBOARD_PIN || '123456').trim();
 
-      let data = {};
-      const contentType = res.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        data = await res.json();
+    setTimeout(() => {
+      if (String(fullPin).trim() === targetPin) {
+        sessionStorage.setItem('shivangi_dashboard_auth', 'authenticated');
+        setIsAuthenticated(true);
+        setIsVerifying(false);
+        fetchAppointments();
       } else {
-        const text = await res.text();
-        if (!res.ok) {
-          throw new Error(
-            res.status === 404
-              ? 'Backend API not reachable (404). Please ensure backend service is deployed.'
-              : `Server error (${res.status}): ${text.slice(0, 80)}`
-          );
-        }
+        setIsVerifying(false);
+        setPinError('Incorrect 6-digit PIN. Please try again.');
+        setShake(true);
+        setTimeout(() => setShake(false), 600);
+        setPin(['', '', '', '', '', '']);
+        inputRefs.current[0]?.focus();
       }
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Incorrect PIN');
-      }
-
-      // Store in session storage
-      sessionStorage.setItem('shivangi_dashboard_auth', data.token);
-      setIsAuthenticated(true);
-      fetchAppointments();
-    } catch (err) {
-      setPinError(err.message || 'Incorrect PIN. Please try again.');
-      setShake(true);
-      setTimeout(() => setShake(false), 600);
-      setPin(['', '', '', '', '', '']);
-      inputRefs.current[0]?.focus();
-    } finally {
-      setIsVerifying(false);
-    }
+    }, 200);
   };
 
   // Keypad click for touch/mouse users
@@ -220,47 +182,36 @@ export default function AdminDashboard({ onExit }) {
   };
 
   // Update appointment status
-  const handleStatusChange = async (id, newStatus) => {
+  const handleStatusChange = (id, newStatus) => {
     try {
-      const res = await fetch(`/api/appointments/${id}/status`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus }),
-      });
-
-      if (!res.ok) throw new Error('Failed to update status');
-
-      setAppointments((prev) =>
-        prev.map((app) => (app._id === id ? { ...app, status: newStatus } : app))
+      const updated = appointments.map((app) =>
+        app._id === id ? { ...app, status: newStatus, updatedAt: new Date().toISOString() } : app
       );
-
+      setAppointments(updated);
+      localStorage.setItem('shivangi_appointments', JSON.stringify(updated));
       setActionMessage('Status updated successfully');
       setTimeout(() => setActionMessage(''), 3000);
     } catch (err) {
       console.error(err);
-      alert('Error updating status: ' + err.message);
+      alert('Error updating status');
     }
   };
 
   // Delete appointment
-  const handleDeleteAppointment = async (id, clientName) => {
+  const handleDeleteAppointment = (id, clientName) => {
     if (!window.confirm(`Are you sure you want to delete the enquiry from "${clientName}"?`)) {
       return;
     }
 
     try {
-      const res = await fetch(`/api/appointments/${id}`, {
-        method: 'DELETE',
-      });
-
-      if (!res.ok) throw new Error('Failed to delete appointment');
-
-      setAppointments((prev) => prev.filter((app) => app._id !== id));
+      const updated = appointments.filter((app) => app._id !== id);
+      setAppointments(updated);
+      localStorage.setItem('shivangi_appointments', JSON.stringify(updated));
       setActionMessage(`Enquiry from ${clientName} deleted`);
       setTimeout(() => setActionMessage(''), 3000);
     } catch (err) {
       console.error(err);
-      alert('Error deleting appointment: ' + err.message);
+      alert('Error deleting enquiry');
     }
   };
 
@@ -437,7 +388,7 @@ export default function AdminDashboard({ onExit }) {
           {isVerifying && (
             <div className="pin-verifying-text">
               <RefreshCw size={16} className="animate-spin" />
-              <span>Verifying credentials against MongoDB...</span>
+              <span>Verifying 6-digit PIN...</span>
             </div>
           )}
 
@@ -516,7 +467,7 @@ export default function AdminDashboard({ onExit }) {
               </div>
               <div className="dashboard-status-indicator">
                 <span className="live-pulse-dot" />
-                <span>MongoDB Live: cluster0.w9bypnp.mongodb.net / shiv.appointment</span>
+                <span>Practitioner Portal Active</span>
               </div>
             </div>
           </div>
@@ -698,7 +649,7 @@ export default function AdminDashboard({ onExit }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%' }}>
               <AlertCircle size={20} style={{ flexShrink: 0 }} />
               <div style={{ flex: 1 }}>
-                <strong>Database Notice:</strong> {fetchError}
+                <strong>Notice:</strong> {fetchError}
               </div>
               <button
                 onClick={fetchAppointments}
@@ -709,18 +660,13 @@ export default function AdminDashboard({ onExit }) {
                 <span>Retry</span>
               </button>
             </div>
-            {fetchError.includes('IP') && (
-              <div style={{ fontSize: '0.84rem', color: '#7f1d1d', background: '#fee2e2', padding: '8px 12px', borderRadius: '8px', width: '100%' }}>
-                💡 <strong>Quick Fix:</strong> In your MongoDB Atlas dashboard, go to <strong>Network Access</strong> → <strong>Add IP Address</strong> → select <strong>"Allow Access From Anywhere" (0.0.0.0/0)</strong>, wait ~1 minute, then click Retry above.
-              </div>
-            )}
           </div>
         )}
 
         {isLoading ? (
           <div className="dashboard-loading">
             <RefreshCw size={36} className="animate-spin" color="#DEC89A" />
-            <p>Retrieving client enquiries from MongoDB Atlas...</p>
+            <p>Loading consultation enquiries...</p>
           </div>
         ) : filteredAppointments.length === 0 ? (
           <div className="dashboard-empty-state">
