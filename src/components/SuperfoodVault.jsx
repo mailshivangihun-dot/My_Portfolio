@@ -44,12 +44,13 @@ export default function SuperfoodVault() {
 
         {/* Filter Pills */}
         <div 
+          className="superfoods-filter-bar"
           style={{
             display: 'flex',
             justifyContent: 'center',
             flexWrap: 'wrap',
-            gap: '10px',
-            marginBottom: '44px',
+            gap: '8px',
+            marginBottom: 'clamp(28px, 5vw, 44px)',
           }}
         >
           {categories.map((cat) => (
@@ -57,15 +58,19 @@ export default function SuperfoodVault() {
               key={cat}
               onClick={() => setActiveCategory(cat)}
               style={{
-                padding: '9px 20px',
+                padding: 'clamp(7px, 2vw, 9px) clamp(13px, 2.5vw, 20px)',
                 borderRadius: '999px',
-                fontSize: '0.86rem',
+                fontSize: 'clamp(0.78rem, 1.8vw, 0.86rem)',
                 fontWeight: 600,
                 border: activeCategory === cat ? '1px solid var(--color-forest)' : '1px solid var(--card-border)',
                 background: activeCategory === cat ? 'var(--color-forest)' : '#FFFFFF',
                 color: activeCategory === cat ? '#FFFFFF' : 'var(--text-secondary)',
                 boxShadow: activeCategory === cat ? '0 4px 14px rgba(22, 70, 46, 0.2)' : 'var(--shadow-sm)',
                 transition: 'all 0.2s ease',
+                minHeight: '38px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
               {cat}
@@ -74,7 +79,7 @@ export default function SuperfoodVault() {
         </div>
 
         {/* Superfoods Grid with 1. Staggered Cascades */}
-        <div className="grid-3" style={{ gap: '26px' }}>
+        <div className="grid-3" style={{ gap: 'clamp(18px, 2.5vw, 26px)' }}>
           {filteredFoods.map((food, index) => (
             <div
               key={index}
@@ -84,7 +89,7 @@ export default function SuperfoodVault() {
                 border: '1px solid var(--card-border)',
                 borderTop: `4px solid ${food.color || 'var(--color-forest)'}`,
                 borderRadius: '22px',
-                padding: '30px',
+                padding: 'clamp(20px, 3.5vw, 30px)',
                 boxShadow: 'var(--shadow-sm)',
                 transition: 'all 0.3s ease',
                 position: 'relative',

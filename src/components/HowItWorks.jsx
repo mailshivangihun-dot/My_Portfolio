@@ -70,7 +70,7 @@ export default function HowItWorks({ onOpenBooking }) {
         position: 'relative',
         background: 'linear-gradient(168deg, #376648 0%, #2E5A3D 50%, #244931 100%)',
         color: '#FAF8F5',
-        padding: '110px 0 120px',
+        padding: 'clamp(64px, 8vw, 110px) 0 clamp(70px, 8vw, 120px)',
         overflow: 'hidden',
       }}
     >
@@ -80,8 +80,8 @@ export default function HowItWorks({ onOpenBooking }) {
           position: 'absolute',
           top: '-15%',
           left: '20%',
-          width: '550px',
-          height: '550px',
+          width: 'min(550px, 90vw)',
+          height: 'min(550px, 90vw)',
           borderRadius: '50%',
           background: 'radial-gradient(circle, rgba(222, 200, 154, 0.12) 0%, transparent 70%)',
           pointerEvents: 'none',
@@ -92,8 +92,8 @@ export default function HowItWorks({ onOpenBooking }) {
           position: 'absolute',
           bottom: '-10%',
           right: '10%',
-          width: '600px',
-          height: '600px',
+          width: 'min(600px, 90vw)',
+          height: 'min(600px, 90vw)',
           borderRadius: '50%',
           background: 'radial-gradient(circle, rgba(74, 158, 107, 0.18) 0%, transparent 70%)',
           pointerEvents: 'none',
@@ -104,7 +104,7 @@ export default function HowItWorks({ onOpenBooking }) {
         {/* Section Header */}
         <div 
           className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}
-          style={{ marginBottom: '64px', textAlign: 'center' }}
+          style={{ marginBottom: 'clamp(36px, 6vw, 64px)', textAlign: 'center' }}
         >
           <div 
             style={{
@@ -122,21 +122,24 @@ export default function HowItWorks({ onOpenBooking }) {
               textTransform: 'uppercase',
               marginBottom: '20px',
               backdropFilter: 'blur(8px)',
+              maxWidth: '100%',
+              boxSizing: 'border-box',
             }}
           >
-            <Sparkles size={14} />
+            <Sparkles size={14} style={{ flexShrink: 0 }} />
             <span>The Clinical Methodology</span>
           </div>
 
           <h2 
             style={{
               fontFamily: 'var(--font-heading)',
-              fontSize: 'clamp(2.6rem, 5vw, 4.2rem)',
+              fontSize: 'clamp(2rem, 5vw, 4.2rem)',
               fontWeight: 500,
               color: '#FFFFFF',
               letterSpacing: '-0.02em',
               marginBottom: '18px',
               lineHeight: 1.15,
+              wordWrap: 'break-word',
             }}
           >
             How It Works
@@ -144,7 +147,7 @@ export default function HowItWorks({ onOpenBooking }) {
 
           <p 
             style={{
-              fontSize: '1.15rem',
+              fontSize: 'clamp(0.98rem, 2vw, 1.15rem)',
               color: 'rgba(250, 248, 245, 0.88)',
               maxWidth: '680px',
               margin: '0 auto',
@@ -160,9 +163,9 @@ export default function HowItWorks({ onOpenBooking }) {
         <div 
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '32px',
-            marginBottom: '60px',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
+            gap: 'clamp(18px, 3vw, 32px)',
+            marginBottom: 'clamp(40px, 6vw, 60px)',
           }}
           className="how-it-works-grid"
         >
@@ -187,10 +190,10 @@ export default function HowItWorks({ onOpenBooking }) {
                   border: isHovered 
                     ? '1px solid rgba(222, 200, 154, 0.55)' 
                     : '1px solid rgba(255, 255, 255, 0.14)',
-                  padding: '36px 32px',
+                  padding: 'clamp(24px, 4vw, 36px) clamp(18px, 4vw, 32px)',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '18px',
+                  gap: '16px',
                   transform: isHovered ? 'translateY(-6px)' : 'translateY(0)',
                   boxShadow: isHovered 
                     ? '0 20px 40px rgba(0, 0, 0, 0.25), 0 0 24px rgba(222, 200, 154, 0.15)' 
@@ -295,7 +298,7 @@ export default function HowItWorks({ onOpenBooking }) {
             backdropFilter: 'blur(16px)',
             borderRadius: '24px',
             border: '1px solid rgba(255, 255, 255, 0.18)',
-            padding: '36px 40px',
+            padding: 'clamp(22px, 4vw, 36px) clamp(18px, 4vw, 40px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -306,7 +309,7 @@ export default function HowItWorks({ onOpenBooking }) {
           <div>
             <h4 
               style={{
-                fontSize: '1.35rem',
+                fontSize: 'clamp(1.15rem, 3vw, 1.35rem)',
                 fontWeight: 600,
                 color: '#FFFFFF',
                 marginBottom: '6px',
@@ -317,7 +320,7 @@ export default function HowItWorks({ onOpenBooking }) {
             <p 
               style={{
                 color: 'rgba(250, 248, 245, 0.82)',
-                fontSize: '0.98rem',
+                fontSize: 'clamp(0.88rem, 1.8vw, 0.98rem)',
                 margin: 0,
               }}
             >
@@ -325,7 +328,7 @@ export default function HowItWorks({ onOpenBooking }) {
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', width: '100%' }}>
             <button
               onClick={() => onOpenBooking ? onOpenBooking('How It Works Section') : null}
               className="btn btn-primary"
@@ -334,7 +337,7 @@ export default function HowItWorks({ onOpenBooking }) {
                 color: '#16462E',
                 boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
                 fontWeight: 700,
-                padding: '16px 32px',
+                padding: 'clamp(12px, 3vw, 16px) clamp(20px, 4vw, 32px)',
               }}
             >
               <Calendar size={18} />
@@ -348,7 +351,7 @@ export default function HowItWorks({ onOpenBooking }) {
                 background: 'rgba(255, 255, 255, 0.1)',
                 color: '#FAF8F5',
                 border: '1px solid rgba(255, 255, 255, 0.25)',
-                padding: '16px 26px',
+                padding: 'clamp(12px, 3vw, 16px) clamp(18px, 4vw, 26px)',
               }}
             >
               <span>Explore Programs</span>
@@ -360,8 +363,14 @@ export default function HowItWorks({ onOpenBooking }) {
       <style>{`
         @media (max-width: 900px) {
           .how-it-works-grid {
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)) !important;
             gap: 20px !important;
+          }
+        }
+        @media (max-width: 600px) {
+          .how-it-works-grid {
+            grid-template-columns: 1fr !important;
+            gap: 16px !important;
           }
         }
       `}</style>

@@ -36,7 +36,7 @@ export default function ServicesSection({ onOpenBooking }) {
                   : '#FFFFFF',
                 color: plan.featured ? 'var(--bg-primary)' : 'var(--text-primary)',
                 borderRadius: '26px',
-                padding: '44px',
+                padding: 'clamp(24px, 4vw, 44px)',
                 border: plan.featured 
                   ? '1px solid rgba(42, 126, 75, 0.4)' 
                   : '1px solid var(--card-border)',
@@ -65,7 +65,7 @@ export default function ServicesSection({ onOpenBooking }) {
               }}
             >
               {/* Badge */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '8px' }}>
                 <span
                   style={{
                     fontSize: '0.76rem',
@@ -93,7 +93,7 @@ export default function ServicesSection({ onOpenBooking }) {
               <div>
                 <h3 
                   style={{ 
-                    fontSize: '1.75rem', 
+                    fontSize: 'clamp(1.4rem, 2.5vw, 1.75rem)', 
                     fontWeight: 600, 
                     marginBottom: '8px',
                     color: plan.featured ? 'var(--bg-primary)' : 'var(--text-primary)',
@@ -179,7 +179,7 @@ export default function ServicesSection({ onOpenBooking }) {
                   className={`btn ${plan.featured ? 'btn-gold' : 'btn-primary'}`}
                   style={{
                     width: '100%',
-                    padding: '15px',
+                    padding: 'clamp(12px, 2.5vw, 15px)',
                     justifyContent: 'center',
                   }}
                 >
@@ -191,6 +191,15 @@ export default function ServicesSection({ onOpenBooking }) {
           ))}
         </div>
       </div>
+
+      <style>{`
+        @media (max-width: 960px) {
+          #services .grid-2 {
+            grid-template-columns: 1fr !important;
+            gap: 24px !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }

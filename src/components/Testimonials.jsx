@@ -34,7 +34,7 @@ export default function Testimonials() {
                 background: '#FFFFFF',
                 border: '1px solid var(--card-border)',
                 borderRadius: '24px',
-                padding: '38px',
+                padding: 'clamp(20px, 4vw, 38px)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
@@ -55,7 +55,7 @@ export default function Testimonials() {
             >
               <div>
                 {/* Header: Stars & Tag */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '8px' }}>
                   <div style={{ display: 'flex', gap: '4px' }}>
                     {[...Array(story.rating)].map((_, i) => (
                       <Star key={i} size={17} fill="#B8860B" color="#B8860B" />
@@ -79,7 +79,7 @@ export default function Testimonials() {
                 {/* Achievement Highlight */}
                 <div 
                   style={{
-                    fontSize: '1.08rem',
+                    fontSize: 'clamp(0.96rem, 2vw, 1.08rem)',
                     fontWeight: 700,
                     color: 'var(--color-forest)',
                     marginBottom: '14px',
@@ -88,12 +88,12 @@ export default function Testimonials() {
                     gap: '8px'
                   }}
                 >
-                  <Award size={18} color="var(--color-gold)" />
+                  <Award size={18} color="var(--color-gold)" style={{ flexShrink: 0 }} />
                   <span>{story.achievement}</span>
                 </div>
 
                 {/* Quote */}
-                <p style={{ fontSize: '1.02rem', color: 'var(--text-secondary)', lineHeight: 1.68, fontStyle: 'italic', marginBottom: '26px', fontFamily: 'var(--font-heading)' }}>
+                <p style={{ fontSize: 'clamp(0.94rem, 2vw, 1.02rem)', color: 'var(--text-secondary)', lineHeight: 1.68, fontStyle: 'italic', marginBottom: '26px', fontFamily: 'var(--font-heading)' }}>
                   "{story.quote}"
                 </p>
               </div>
@@ -106,6 +106,8 @@ export default function Testimonials() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '10px',
                 }}
               >
                 <div>
@@ -126,6 +128,15 @@ export default function Testimonials() {
           ))}
         </div>
       </div>
+
+      <style>{`
+        @media (max-width: 860px) {
+          #testimonials .grid-2 {
+            grid-template-columns: 1fr !important;
+            gap: 20px !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }

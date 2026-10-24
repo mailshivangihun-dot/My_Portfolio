@@ -143,7 +143,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '20px',
+        padding: 'clamp(10px, 2.5vw, 20px)',
         backgroundColor: 'rgba(6, 24, 17, 0.85)',
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',
@@ -152,29 +152,48 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
+      <style>{`
+        .booking-form-grid-2 {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 14px;
+        }
+        @media (max-width: 580px) {
+          .booking-form-grid-2 {
+            grid-template-columns: 1fr;
+            gap: 12px;
+          }
+        }
+        .booking-contact-pill {
+          max-width: 100%;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      `}</style>
       <div 
         style={{
           background: '#ffffff',
-          borderRadius: '26px',
+          borderRadius: 'clamp(18px, 3vw, 26px)',
           width: '100%',
           maxWidth: '640px',
-          maxHeight: '90vh',
+          maxHeight: '92vh',
           overflowY: 'auto',
           boxShadow: '0 24px 60px rgba(0,0,0,0.3)',
           position: 'relative',
-          padding: '36px',
+          padding: 'clamp(20px, 4vw, 36px)',
           border: '1px solid #e2e8f0',
         }}
       >
         {/* Close Button */}
         <button
           onClick={onClose}
+          aria-label="Close Booking Modal"
           style={{
             position: 'absolute',
-            top: '20px',
-            right: '20px',
-            width: '36px',
-            height: '36px',
+            top: '16px',
+            right: '16px',
+            width: '38px',
+            height: '38px',
             borderRadius: '50%',
             background: '#f1f5f9',
             border: 'none',
@@ -184,6 +203,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
             color: '#64748b',
             cursor: 'pointer',
             transition: 'background 0.2s ease',
+            zIndex: 10,
           }}
           onMouseEnter={(e) => (e.currentTarget.style.background = '#e2e8f0')}
           onMouseLeave={(e) => (e.currentTarget.style.background = '#f1f5f9')}
@@ -194,7 +214,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
         {!isSubmitted ? (
           <div>
             {/* Modal Header */}
-            <div style={{ marginBottom: '24px' }}>
+            <div style={{ marginBottom: '22px' }}>
               <div 
                 style={{
                   display: 'inline-flex',
@@ -212,10 +232,10 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                 <Sparkles size={14} />
                 <span>CONFIDENTIAL 1-ON-1 INTAKE</span>
               </div>
-              <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0f1f17', marginBottom: '6px' }}>
+              <h2 style={{ fontSize: 'clamp(1.3rem, 3.8vw, 1.75rem)', fontWeight: 800, color: '#0f1f17', marginBottom: '6px', lineHeight: 1.25 }}>
                 Book Your Consultation with Shivangi Hun
               </h2>
-              <p style={{ fontSize: '0.92rem', color: '#64748b', margin: 0, marginBottom: '12px' }}>
+              <p style={{ fontSize: '0.9rem', color: '#64748b', margin: 0, marginBottom: '12px', lineHeight: 1.5 }}>
                 Sports Nutritionist at CSS Sree Kanteerava. Virtual & in-person consultations available.
               </p>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -223,6 +243,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                   href={nutritionistProfile.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="booking-contact-pill"
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -244,6 +265,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
 
                 <a
                   href={`mailto:${nutritionistProfile.email}`}
+                  className="booking-contact-pill"
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -267,7 +289,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
 
             {/* Form */}
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              <div className="booking-form-grid-2">
                 <div>
                   <label htmlFor={fullNameInputId} style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
                     Full Name *
@@ -313,7 +335,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              <div className="booking-form-grid-2">
                 <div>
                   <label htmlFor={phoneInputId} style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
                     WhatsApp / Phone *
@@ -362,7 +384,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              <div className="booking-form-grid-2">
                 <div>
                   <label htmlFor={dietSelectId} style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
                     Dietary Pattern
@@ -560,17 +582,17 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                 fontSize: '0.88rem',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px' }}>
                 <span style={{ color: '#64748b' }}>Selected Program:</span>
-                <span style={{ fontWeight: 700, color: '#0f1f17' }}>{formData.program}</span>
+                <span style={{ fontWeight: 700, color: '#0f1f17', textAlign: 'right' }}>{formData.program}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px' }}>
                 <span style={{ color: '#64748b' }}>Preferred Slot:</span>
-                <span style={{ fontWeight: 700, color: '#0f1f17' }}>{formData.timeSlot}</span>
+                <span style={{ fontWeight: 700, color: '#0f1f17', textAlign: 'right' }}>{formData.timeSlot}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px' }}>
                 <span style={{ color: '#64748b' }}>Dietary Baseline:</span>
-                <span style={{ fontWeight: 700, color: '#0f1f17' }}>{formData.dietPreference}</span>
+                <span style={{ fontWeight: 700, color: '#0f1f17', textAlign: 'right' }}>{formData.dietPreference}</span>
               </div>
             </div>
 

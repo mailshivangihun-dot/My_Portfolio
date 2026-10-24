@@ -139,3 +139,28 @@
 .tilt-card-inner:hover .shimmer-streak {
   left: 150%;
 }
+
+/* 8. Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal-init,
+  .reveal-scale {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .clip-reveal-poly,
+  .clip-reveal-x {
+    clip-path: none !important;
+    transition: none !important;
+  }
+  .svg-draw-line {
+    stroke-dashoffset: 0 !important;
+  }
+}
+

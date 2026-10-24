@@ -127,7 +127,7 @@ export default function Navbar({ onOpenBooking, onOpenDashboard }) {
           >
             <span className="nav-cta-beam" />
             <Calendar size={16} className="nav-cta-cal-icon" />
-            <span>Book Consultation</span>
+            <span className="nav-cta-text">Book Consultation</span>
             <ArrowUpRight size={14} className="nav-cta-arrow-icon" />
           </button>
 
@@ -136,12 +136,15 @@ export default function Navbar({ onOpenBooking, onOpenDashboard }) {
             onClick={onOpenDashboard}
             className="nav-portal-icon-btn"
             title="Nutritionist Dashboard (PIN Protected)"
+            aria-label="Practitioner Portal"
             style={{
               background: 'rgba(20, 56, 43, 0.08)',
               border: '1px solid rgba(20, 56, 43, 0.15)',
               borderRadius: '50%',
-              width: '38px',
-              height: '38px',
+              width: '40px',
+              height: '40px',
+              minWidth: '40px',
+              minHeight: '40px',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -166,6 +169,7 @@ export default function Navbar({ onOpenBooking, onOpenDashboard }) {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="nav-mobile-toggle"
             aria-label="Toggle mobile menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -174,7 +178,7 @@ export default function Navbar({ onOpenBooking, onOpenDashboard }) {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="nav-mobile-drawer">
+        <div className="nav-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation Menu">
           {navLinks.map((link) => {
             const isActive = activeSection === link.href;
             return (
@@ -189,13 +193,43 @@ export default function Navbar({ onOpenBooking, onOpenDashboard }) {
               </a>
             );
           })}
+          
+          <button
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onOpenDashboard();
+            }}
+            className="nav-mobile-portal-link"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '12px 6px',
+              background: 'none',
+              border: 'none',
+              borderBottom: '1px solid var(--card-border)',
+              color: 'var(--color-forest)',
+              fontSize: '0.96rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              width: '100%',
+              textAlign: 'left',
+            }}
+          >
+            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Lock size={15} />
+              <span>Practitioner Portal (PIN)</span>
+            </span>
+            <ArrowUpRight size={16} style={{ opacity: 0.5 }} />
+          </button>
+
           <button
             onClick={() => {
               setMobileMenuOpen(false);
               onOpenBooking('Mobile Menu');
             }}
             className="btn btn-primary"
-            style={{ marginTop: '10px', width: '100%', padding: '14px' }}
+            style={{ marginTop: '12px', width: '100%', padding: '14px', minHeight: '46px' }}
           >
             <Calendar size={18} />
             <span>Book 1-on-1 Consultation</span>

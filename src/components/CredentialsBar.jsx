@@ -47,7 +47,7 @@ export default function CredentialsBar() {
         background: 'var(--bg-secondary)',
         borderTop: '1px solid var(--card-border)',
         borderBottom: '1px solid var(--card-border)',
-        padding: '36px 0',
+        padding: 'clamp(24px, 4vw, 36px) 0',
         position: 'relative',
         zIndex: 5,
         overflow: 'hidden',
@@ -58,7 +58,7 @@ export default function CredentialsBar() {
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(4, 1fr)',
-            gap: '20px',
+            gap: 'clamp(12px, 2vw, 20px)',
             alignItems: 'center',
           }}
           className="credentials-grid"
@@ -72,8 +72,8 @@ export default function CredentialsBar() {
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '14px',
-                  padding: '16px 18px',
+                  gap: '12px',
+                  padding: 'clamp(12px, 3vw, 16px) clamp(12px, 3vw, 18px)',
                   borderRadius: '16px',
                   background: '#FFFFFF',
                   border: '1px solid var(--card-border)',
@@ -95,8 +95,8 @@ export default function CredentialsBar() {
               >
                 <div 
                   style={{
-                    width: '42px',
-                    height: '42px',
+                    width: '40px',
+                    height: '40px',
                     borderRadius: '10px',
                     background: `${item.color}12`,
                     border: `1px solid ${item.color}25`,
@@ -108,13 +108,13 @@ export default function CredentialsBar() {
                     transition: 'transform 0.3s ease',
                   }}
                 >
-                  <Icon size={20} />
+                  <Icon size={19} />
                 </div>
-                <div>
-                  <h4 style={{ color: 'var(--text-primary)', fontSize: '0.94rem', fontWeight: 700, marginBottom: '2px', fontFamily: 'var(--font-body)' }}>
+                <div style={{ minWidth: 0 }}>
+                  <h4 style={{ color: 'var(--text-primary)', fontSize: 'clamp(0.86rem, 2vw, 0.94rem)', fontWeight: 700, marginBottom: '2px', fontFamily: 'var(--font-body)', wordBreak: 'break-word' }}>
                     {item.institution}
                   </h4>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', lineHeight: 1.35, margin: 0 }}>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: 'clamp(0.74rem, 1.8vw, 0.78rem)', lineHeight: 1.35, margin: 0, wordBreak: 'break-word' }}>
                     {item.subtext}
                   </p>
                 </div>
@@ -130,9 +130,10 @@ export default function CredentialsBar() {
             grid-template-columns: repeat(2, 1fr) !important;
           }
         }
-        @media (max-width: 640px) {
+        @media (max-width: 580px) {
           .credentials-grid {
             grid-template-columns: 1fr !important;
+            gap: 12px !important;
           }
         }
       `}</style>

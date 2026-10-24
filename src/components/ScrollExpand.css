@@ -141,3 +141,22 @@
     box-shadow: 0 8px 24px rgba(20, 56, 43, 0.14);
   }
 }
+
+@media (max-width: 640px) {
+  .se-frame {
+    clip-path: inset(16% 12% 16% 12% round 18px);
+  }
+  .se-title {
+    font-size: clamp(1.4rem, 6vw, 2.2rem) !important;
+    padding: 0 16px;
+  }
+  .se-hint {
+    bottom: 20px;
+  }
+  .se-hint-pill {
+    padding: 6px 14px;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+  }
+}
+

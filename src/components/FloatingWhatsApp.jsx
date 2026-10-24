@@ -7,6 +7,7 @@ export default function FloatingWhatsApp() {
 
   return (
     <div
+      className="floating-wa-container"
       style={{
         position: 'fixed',
         bottom: '28px',
@@ -24,6 +25,7 @@ export default function FloatingWhatsApp() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp with Shivangi Hun"
+        className="floating-wa-btn"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         style={{
@@ -39,6 +41,7 @@ export default function FloatingWhatsApp() {
           transition: 'all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
           transform: hovered ? 'scale(1.1) rotate(6deg)' : 'scale(1)',
           position: 'relative',
+          flexShrink: 0,
         }}
       >
         {/* Soft pulse wave */}
@@ -86,6 +89,7 @@ export default function FloatingWhatsApp() {
         href={nutritionistProfile.whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
+        className="floating-wa-label"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         style={{
@@ -104,6 +108,7 @@ export default function FloatingWhatsApp() {
           transition: 'all 0.25s ease',
           opacity: hovered ? 1 : 0.95,
           transform: hovered ? 'translateX(-4px)' : 'translateX(0)',
+          whiteSpace: 'nowrap',
         }}
       >
         <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#25D366' }} />
@@ -126,8 +131,16 @@ export default function FloatingWhatsApp() {
           }
         }
         @media (max-width: 640px) {
+          .floating-wa-container {
+            bottom: 18px !important;
+            right: 18px !important;
+          }
           .floating-wa-label {
             display: none !important;
+          }
+          .floating-wa-btn {
+            width: 50px !important;
+            height: 50px !important;
           }
         }
       `}</style>

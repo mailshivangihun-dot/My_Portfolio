@@ -29,16 +29,18 @@ export default function ScrollExpandSection({ onOpenBooking }) {
         useWindowScroll={true}
       >
         <div
+          className="se-content-overlay"
           style={{
             maxWidth: '860px',
             margin: '0 auto',
             color: '#FAF8F5',
-            padding: '100px 24px 40px',
+            padding: 'clamp(54px, 10vw, 90px) clamp(16px, 4vw, 24px) clamp(24px, 4vw, 40px)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
             minHeight: '100%',
+            boxSizing: 'border-box',
           }}
         >
           {/* Top Tag */}
@@ -47,20 +49,23 @@ export default function ScrollExpandSection({ onOpenBooking }) {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '8px',
-              padding: '6px 18px',
+              padding: '6px clamp(12px, 3vw, 18px)',
               borderRadius: '999px',
               background: 'rgba(250, 248, 245, 0.15)',
               backdropFilter: 'blur(10px)',
               border: '1px solid rgba(250, 248, 245, 0.3)',
               color: '#FAF8F5',
-              fontSize: '0.8rem',
+              fontSize: 'clamp(0.7rem, 2vw, 0.8rem)',
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              marginBottom: '20px',
+              marginBottom: 'clamp(14px, 3vw, 20px)',
+              textAlign: 'center',
+              maxWidth: '100%',
+              lineHeight: 1.4,
             }}
           >
-            <Sparkles size={14} color="#D4AF37" />
+            <Sparkles size={14} color="#D4AF37" style={{ flexShrink: 0 }} />
             <span>CENTRE FOR SPORTS SCIENCE & LOUGHBOROUGH ALUMNI</span>
           </div>
 
@@ -68,13 +73,15 @@ export default function ScrollExpandSection({ onOpenBooking }) {
           <h2
             style={{
               fontFamily: 'var(--font-heading)',
-              fontSize: 'clamp(2.4rem, 4.5vw, 3.8rem)',
+              fontSize: 'clamp(1.75rem, 4.4vw, 3.6rem)',
               fontWeight: 600,
               lineHeight: 1.15,
               color: '#FAF8F5',
               letterSpacing: '-0.02em',
-              marginBottom: '18px',
+              marginBottom: 'clamp(12px, 2.5vw, 18px)',
               textShadow: '0 4px 24px rgba(0,0,0,0.4)',
+              textAlign: 'center',
+              wordWrap: 'break-word',
             }}
           >
             "Nutrition is not about restriction. It is about <span style={{ fontStyle: 'italic', color: '#DEC89A' }}>bio-individual fuel</span>."
@@ -82,12 +89,13 @@ export default function ScrollExpandSection({ onOpenBooking }) {
 
           <p
             style={{
-              fontSize: '1.15rem',
-              lineHeight: 1.7,
+              fontSize: 'clamp(0.95rem, 2vw, 1.15rem)',
+              lineHeight: 1.65,
               color: 'rgba(250, 248, 245, 0.92)',
               maxWidth: '680px',
-              margin: '0 auto 32px',
+              margin: '0 auto clamp(20px, 4vw, 32px)',
               textShadow: '0 2px 12px rgba(0,0,0,0.5)',
+              textAlign: 'center',
             }}
           >
             A space for unlearning diet myths, rebuilding your relationship with food and finally feeling good in your body— unapologetically
@@ -99,8 +107,9 @@ export default function ScrollExpandSection({ onOpenBooking }) {
               display: 'flex',
               justifyContent: 'center',
               flexWrap: 'wrap',
-              gap: '16px',
-              marginBottom: '36px',
+              gap: 'clamp(8px, 2vw, 16px)',
+              marginBottom: 'clamp(24px, 4vw, 36px)',
+              width: '100%',
             }}
           >
             <div
@@ -108,15 +117,18 @@ export default function ScrollExpandSection({ onOpenBooking }) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                padding: '8px 16px',
+                padding: '8px 14px',
                 borderRadius: '999px',
-                background: 'rgba(0,0,0,0.4)',
+                background: 'rgba(0,0,0,0.45)',
                 backdropFilter: 'blur(8px)',
                 border: '1px solid rgba(255,255,255,0.2)',
-                fontSize: '0.88rem',
+                fontSize: 'clamp(0.76rem, 2vw, 0.88rem)',
+                maxWidth: '100%',
+                boxSizing: 'border-box',
+                lineHeight: 1.35,
               }}
             >
-              <CheckCircle size={16} color="#34d399" />
+              <CheckCircle size={16} color="#34d399" style={{ flexShrink: 0 }} />
               <span>MSc Loughborough Univ. UK (#1 World Sports Science)</span>
             </div>
 
@@ -125,21 +137,24 @@ export default function ScrollExpandSection({ onOpenBooking }) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                padding: '8px 16px',
+                padding: '8px 14px',
                 borderRadius: '999px',
-                background: 'rgba(0,0,0,0.4)',
+                background: 'rgba(0,0,0,0.45)',
                 backdropFilter: 'blur(8px)',
                 border: '1px solid rgba(255,255,255,0.2)',
-                fontSize: '0.88rem',
+                fontSize: 'clamp(0.76rem, 2vw, 0.88rem)',
+                maxWidth: '100%',
+                boxSizing: 'border-box',
+                lineHeight: 1.35,
               }}
             >
-              <Trophy size={16} color="#fbbf24" />
+              <Trophy size={16} color="#fbbf24" style={{ flexShrink: 0 }} />
               <span>Lead Nutritionist, CSS Sree Kanteerava</span>
             </div>
           </div>
 
           {/* Action CTAs */}
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap', width: '100%' }}>
             <button
               onClick={() => onOpenBooking('ScrollExpand Section')}
               className="btn btn-primary"
@@ -147,8 +162,8 @@ export default function ScrollExpandSection({ onOpenBooking }) {
                 background: '#FAF8F5',
                 color: '#14382B',
                 boxShadow: '0 8px 30px rgba(0,0,0,0.3)',
-                padding: '16px 36px',
-                fontSize: '1rem',
+                padding: 'clamp(12px, 3vw, 16px) clamp(20px, 4vw, 36px)',
+                fontSize: 'clamp(0.88rem, 2vw, 1rem)',
               }}
             >
               <span>Book 1-on-1 Consultation</span>
@@ -163,7 +178,8 @@ export default function ScrollExpandSection({ onOpenBooking }) {
                 color: '#FAF8F5',
                 border: '1px solid rgba(250, 248, 245, 0.35)',
                 backdropFilter: 'blur(8px)',
-                padding: '16px 30px',
+                padding: 'clamp(12px, 3vw, 16px) clamp(18px, 4vw, 30px)',
+                fontSize: 'clamp(0.88rem, 2vw, 1rem)',
               }}
             >
               <span>Explore How It Works</span>

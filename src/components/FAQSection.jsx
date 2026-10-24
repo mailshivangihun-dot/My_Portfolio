@@ -27,7 +27,7 @@ export default function FAQSection({ onOpenBooking }) {
         background: 'linear-gradient(172deg, #BDC9C3 0%, #B6C2BC 50%, #AEBAB4 100%)',
         position: 'relative',
         overflow: 'hidden',
-        padding: '110px 0 120px',
+        padding: 'clamp(64px, 8vw, 110px) 0 clamp(70px, 8vw, 120px)',
         color: '#16261D',
       }}
     >
@@ -37,8 +37,8 @@ export default function FAQSection({ onOpenBooking }) {
           position: 'absolute',
           top: '-10%',
           right: '15%',
-          width: '500px',
-          height: '500px',
+          width: 'min(500px, 85vw)',
+          height: 'min(500px, 85vw)',
           borderRadius: '50%',
           background: 'radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, transparent 70%)',
           pointerEvents: 'none',
@@ -49,8 +49,8 @@ export default function FAQSection({ onOpenBooking }) {
           position: 'absolute',
           bottom: '-10%',
           left: '10%',
-          width: '550px',
-          height: '550px',
+          width: 'min(550px, 85vw)',
+          height: 'min(550px, 85vw)',
           borderRadius: '50%',
           background: 'radial-gradient(circle, rgba(34, 70, 50, 0.05) 0%, transparent 70%)',
           pointerEvents: 'none',
@@ -61,12 +61,12 @@ export default function FAQSection({ onOpenBooking }) {
         {/* Header */}
         <div 
           className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}
-          style={{ marginBottom: '64px', textAlign: 'center' }}
+          style={{ marginBottom: 'clamp(36px, 6vw, 64px)', textAlign: 'center' }}
         >
           <h2 
             style={{
               fontFamily: 'var(--font-heading)',
-              fontSize: 'clamp(3rem, 6vw, 4.8rem)',
+              fontSize: 'clamp(2.4rem, 5.5vw, 4.8rem)',
               fontWeight: 500,
               color: '#14221A',
               letterSpacing: '-0.02em',
@@ -79,7 +79,7 @@ export default function FAQSection({ onOpenBooking }) {
 
           <p 
             style={{
-              fontSize: '1.15rem',
+              fontSize: 'clamp(0.98rem, 2vw, 1.15rem)',
               color: '#324539',
               maxWidth: '640px',
               margin: '0 auto',
@@ -94,9 +94,9 @@ export default function FAQSection({ onOpenBooking }) {
         <div 
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '36px 40px',
-            marginBottom: '54px',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
+            gap: 'clamp(18px, 3vw, 36px) clamp(18px, 3vw, 40px)',
+            marginBottom: 'clamp(36px, 5vw, 54px)',
           }}
           className="faq-slide-grid"
         >
@@ -122,7 +122,7 @@ export default function FAQSection({ onOpenBooking }) {
                   boxShadow: isHovered 
                     ? '0 16px 32px rgba(22, 45, 32, 0.08)' 
                     : '0 4px 16px rgba(22, 45, 32, 0.03)',
-                  padding: '36px 32px',
+                  padding: 'clamp(22px, 4vw, 36px) clamp(18px, 4vw, 32px)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '14px',
@@ -332,8 +332,14 @@ export default function FAQSection({ onOpenBooking }) {
       <style>{`
         @media (max-width: 900px) {
           .faq-slide-grid {
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)) !important;
             gap: 20px !important;
+          }
+        }
+        @media (max-width: 600px) {
+          .faq-slide-grid {
+            grid-template-columns: 1fr !important;
+            gap: 16px !important;
           }
         }
       `}</style>

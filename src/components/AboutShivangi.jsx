@@ -29,9 +29,10 @@ export default function AboutShivangi({ onOpenBooking }) {
           className="about-grid"
         >
           {/* Left Column: Visual frame with 1. Clip-Path Geometric Reveal */}
-          <div style={{ position: 'relative' }}>
+          <div style={{ position: 'relative', width: '100%', maxWidth: '520px', margin: '0 auto' }}>
             {/* 2. Parallax background decorative frame */}
             <div 
+              className="about-bg-frame"
               style={{
                 position: 'absolute',
                 top: '-16px',
@@ -55,15 +56,16 @@ export default function AboutShivangi({ onOpenBooking }) {
                 borderRadius: '26px',
                 overflow: 'hidden',
                 boxShadow: 'var(--shadow-lg)',
-                border: '6px solid #FFFFFF',
+                border: 'clamp(3px, 1vw, 6px) solid #FFFFFF',
               }}
             >
               <img 
                 src="/shivangi-hun.jpg" 
                 alt="Shivangi Hun preparing whole food meals in kitchen"
+                className="about-profile-img"
                 style={{
                   width: '100%',
-                  height: '530px',
+                  height: 'clamp(320px, 46vh, 530px)',
                   objectFit: 'cover',
                   objectPosition: 'center 20%',
                 }}
@@ -76,21 +78,21 @@ export default function AboutShivangi({ onOpenBooking }) {
                   bottom: 0,
                   left: 0,
                   right: 0,
-                  padding: '24px',
+                  padding: 'clamp(14px, 3vw, 24px)',
                   background: 'linear-gradient(to top, rgba(20, 56, 43, 0.95) 0%, rgba(20, 56, 43, 0.4) 65%, transparent 100%)',
                   color: '#FFFFFF',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                  <MapPin size={16} color="#DEC89A" />
-                  <span style={{ fontSize: '0.84rem', color: '#FAF8F5' }}>
+                  <MapPin size={16} color="#DEC89A" style={{ flexShrink: 0 }} />
+                  <span style={{ fontSize: 'clamp(0.74rem, 1.8vw, 0.84rem)', color: '#FAF8F5' }}>
                     Bengaluru, India & Global Virtual Consultations
                   </span>
                 </div>
-                <h3 style={{ fontSize: '1.45rem', fontWeight: 600, color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-heading)' }}>
+                <h3 style={{ fontSize: 'clamp(1.2rem, 3vw, 1.45rem)', fontWeight: 600, color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-heading)' }}>
                   Shivangi Hun
                 </h3>
-                <p style={{ fontSize: '0.84rem', color: '#DEC89A', margin: 0 }}>
+                <p style={{ fontSize: 'clamp(0.74rem, 1.8vw, 0.84rem)', color: '#DEC89A', margin: 0 }}>
                   Lead Sports Nutritionist, Centre for Sports Science (CSS)
                 </p>
               </div>
@@ -98,6 +100,7 @@ export default function AboutShivangi({ onOpenBooking }) {
 
             {/* Floating Persona Pill: Voracious Reader & Conversationalist */}
             <div 
+              className="about-persona-pill"
               style={{
                 position: 'absolute',
                 top: '24px',
@@ -105,12 +108,13 @@ export default function AboutShivangi({ onOpenBooking }) {
                 zIndex: 3,
                 background: '#FFFFFF',
                 borderRadius: '16px',
-                padding: '12px 18px',
+                padding: 'clamp(8px, 2vw, 12px) clamp(12px, 2vw, 18px)',
                 boxShadow: 'var(--shadow-md)',
                 border: '1px solid var(--card-border)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '10px',
+                maxWidth: 'calc(100% - 20px)',
               }}
             >
               <div 
@@ -123,13 +127,14 @@ export default function AboutShivangi({ onOpenBooking }) {
                   alignItems: 'center',
                   justifyContent: 'center',
                   color: 'var(--color-gold)',
+                  flexShrink: 0,
                 }}
               >
                 <BookOpen size={16} />
               </div>
-              <div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Passions</div>
-                <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>Voracious Reader & Conversationalist</div>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Passions</div>
+                <div style={{ fontSize: 'clamp(0.76rem, 1.8vw, 0.85rem)', fontWeight: 700, color: 'var(--text-primary)', wordBreak: 'break-word' }}>Voracious Reader & Conversationalist</div>
               </div>
             </div>
           </div>
@@ -250,7 +255,7 @@ export default function AboutShivangi({ onOpenBooking }) {
             </div>
 
             {/* Action Buttons */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+            <div className="about-actions-row" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <button
                 onClick={() => onOpenBooking('About Section Consultation')}
                 className="btn btn-primary"
@@ -288,6 +293,24 @@ export default function AboutShivangi({ onOpenBooking }) {
           .about-grid {
             grid-template-columns: 1fr !important;
             gap: 40px !important;
+          }
+        }
+        @media (max-width: 640px) {
+          .about-bg-frame {
+            top: -6px !important;
+            left: -6px !important;
+            border-radius: 20px !important;
+          }
+          .about-persona-pill {
+            right: 8px !important;
+            top: 14px !important;
+          }
+          .about-actions-row {
+            flex-direction: column;
+            width: 100%;
+          }
+          .about-actions-row .btn {
+            width: 100%;
           }
         }
       `}</style>

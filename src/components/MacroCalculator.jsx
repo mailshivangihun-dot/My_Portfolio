@@ -1,5 +1,5 @@
 import React, { useState, useId } from 'react';
-import { Calculator, Activity, Droplets, Flame, Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Calculator, Droplets, ArrowRight } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollAnimations';
 
 export default function MacroCalculator({ onOpenBooking }) {

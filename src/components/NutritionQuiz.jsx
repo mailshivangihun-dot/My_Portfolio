@@ -75,10 +75,11 @@ export default function NutritionQuiz({ onOpenBooking }) {
 
         {/* Quiz Card */}
         <div 
+          className="quiz-card"
           style={{
             maxWidth: '780px',
             margin: '0 auto',
-            padding: '44px',
+            padding: 'clamp(20px, 4.5vw, 44px)',
             borderRadius: '26px',
             background: '#FFFFFF',
             border: '1px solid var(--card-border)',
@@ -88,7 +89,7 @@ export default function NutritionQuiz({ onOpenBooking }) {
           {!isCompleted ? (
             <div>
               {/* Progress bar */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', flexWrap: 'wrap', gap: '8px' }}>
                 <span style={{ fontSize: '0.8rem', color: 'var(--color-forest)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                   Question {currentStep + 1} of {quizQuestions.length}
                 </span>
@@ -97,7 +98,7 @@ export default function NutritionQuiz({ onOpenBooking }) {
                     <div 
                       key={i}
                       style={{
-                        width: '32px',
+                        width: 'clamp(24px, 5vw, 32px)',
                         height: '6px',
                         borderRadius: '4px',
                         background: i <= currentStep ? 'var(--color-leaf)' : 'var(--bg-secondary)',
@@ -109,7 +110,7 @@ export default function NutritionQuiz({ onOpenBooking }) {
               </div>
 
               {/* Question Title */}
-              <h3 style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '26px', fontFamily: 'var(--font-heading)' }}>
+              <h3 style={{ fontSize: 'clamp(1.2rem, 3vw, 1.5rem)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '22px', fontFamily: 'var(--font-heading)' }}>
                 {quizQuestions[currentStep].question}
               </h3>
 
@@ -123,16 +124,17 @@ export default function NutritionQuiz({ onOpenBooking }) {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      padding: '16px 22px',
+                      padding: 'clamp(13px, 2.5vw, 16px) clamp(14px, 3vw, 22px)',
                       borderRadius: '14px',
                       background: 'var(--bg-primary)',
                       border: '1px solid var(--card-border)',
                       color: 'var(--text-primary)',
-                      fontSize: '0.98rem',
+                      fontSize: 'clamp(0.88rem, 2vw, 0.98rem)',
                       fontWeight: 500,
                       textAlign: 'left',
                       transition: 'all 0.2s ease',
                       cursor: 'pointer',
+                      gap: '10px',
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.background = 'var(--color-leaf-soft)';
@@ -146,7 +148,7 @@ export default function NutritionQuiz({ onOpenBooking }) {
                     }}
                   >
                     <span>{option.text}</span>
-                    <ArrowRight size={18} color="var(--color-leaf)" />
+                    <ArrowRight size={18} color="var(--color-leaf)" style={{ flexShrink: 0 }} />
                   </button>
                 ))}
               </div>
@@ -185,7 +187,7 @@ export default function NutritionQuiz({ onOpenBooking }) {
                 >
                   {recommendation.badge}
                 </span>
-                <h3 style={{ fontSize: '1.85rem', color: 'var(--text-primary)', fontWeight: 600, marginTop: '14px', fontFamily: 'var(--font-heading)' }}>
+                <h3 style={{ fontSize: 'clamp(1.35rem, 3.5vw, 1.85rem)', color: 'var(--text-primary)', fontWeight: 600, marginTop: '14px', fontFamily: 'var(--font-heading)' }}>
                   {recommendation.title}
                 </h3>
               </div>
@@ -195,7 +197,7 @@ export default function NutritionQuiz({ onOpenBooking }) {
                   background: 'var(--bg-primary)',
                   border: '1px solid var(--card-border)',
                   borderRadius: '16px',
-                  padding: '22px 26px',
+                  padding: 'clamp(16px, 3vw, 22px) clamp(18px, 3.5vw, 26px)',
                   marginBottom: '26px',
                 }}
               >
@@ -215,7 +217,7 @@ export default function NutritionQuiz({ onOpenBooking }) {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   {recommendation.focus.map((item, idx) => (
                     <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.92rem', color: 'var(--text-primary)' }}>
-                      <Check size={16} color="var(--color-forest)" />
+                      <Check size={16} color="var(--color-forest)" style={{ flexShrink: 0 }} />
                       <span>{item}</span>
                     </div>
                   ))}
@@ -223,11 +225,11 @@ export default function NutritionQuiz({ onOpenBooking }) {
               </div>
 
               {/* Result CTAs */}
-              <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+              <div className="quiz-results-actions" style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
                 <button
                   onClick={() => onOpenBooking(`Quiz Result: ${recommendation.title}`)}
                   className="btn btn-primary"
-                  style={{ flex: 1, minWidth: '220px', padding: '15px' }}
+                  style={{ flex: '1 1 240px', padding: '15px' }}
                 >
                   <span>Book Consultation for this Protocol</span>
                   <ArrowRight size={18} />
@@ -246,6 +248,15 @@ export default function NutritionQuiz({ onOpenBooking }) {
           )}
         </div>
       </div>
+
+      <style>{`
+        @media (max-width: 540px) {
+          .quiz-results-actions button {
+            width: 100% !important;
+            flex: 1 1 100% !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }

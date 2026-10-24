@@ -154,12 +154,12 @@ img {
   max-width: 1240px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 24px;
-  padding-right: 24px;
+  padding-left: clamp(16px, 4vw, 32px);
+  padding-right: clamp(16px, 4vw, 32px);
 }
 
 .section {
-  padding: 110px 0;
+  padding: clamp(60px, 8vw, 110px) 0;
   position: relative;
   background-color: var(--bg-primary);
 }
@@ -174,21 +174,25 @@ img {
 .section-header {
   text-align: center;
   max-width: 780px;
-  margin: 0 auto 60px;
+  margin: 0 auto clamp(36px, 6vw, 60px);
 }
 
 .pill-badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 18px;
+  padding: 6px 16px;
   border-radius: var(--radius-full);
   font-family: var(--font-body);
-  font-size: 0.78rem;
+  font-size: clamp(0.72rem, 1.8vw, 0.78rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.4;
   transition: all 0.25s ease;
 }
 
@@ -223,14 +227,16 @@ img {
 }
 
 .section-title {
-  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-size: clamp(1.85rem, 4.2vw, 3.2rem);
   letter-spacing: -0.02em;
   margin-bottom: 18px;
   font-weight: 600;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .section-subtitle {
-  font-size: 1.1rem;
+  font-size: clamp(0.96rem, 2vw, 1.1rem);
   line-height: 1.65;
   color: var(--text-secondary);
 }
@@ -241,13 +247,16 @@ img {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 15px 30px;
+  padding: clamp(12px, 2.5vw, 15px) clamp(18px, 3.5vw, 30px);
   border-radius: var(--radius-full);
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: clamp(0.88rem, 2vw, 0.95rem);
+  min-height: 44px;
   transition: all var(--transition-smooth);
   position: relative;
   letter-spacing: 0.01em;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .btn-primary {
@@ -306,7 +315,7 @@ img {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
-  padding: 36px;
+  padding: clamp(20px, 4vw, 36px);
   box-shadow: var(--shadow-sm);
   transition: all var(--transition-smooth);
 }
@@ -341,19 +350,26 @@ img {
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 32px;
+  gap: clamp(20px, 3vw, 32px);
 }
 
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
+  gap: clamp(18px, 2.5vw, 28px);
 }
 
 .grid-4 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
+  gap: clamp(16px, 2vw, 24px);
+}
+
+/* Responsive Table Wrapper */
+.responsive-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
 }
 
 @media (max-width: 1024px) {
@@ -367,11 +383,15 @@ img {
 
 @media (max-width: 768px) {
   .section {
-    padding: 70px 0;
+    padding: clamp(50px, 8vw, 75px) 0;
+  }
+  .section-header {
+    margin-bottom: 36px;
   }
   .grid-2,
   .grid-3,
   .grid-4 {
     grid-template-columns: 1fr;
+    gap: 20px;
   }
 }

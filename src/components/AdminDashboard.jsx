@@ -1,10 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   Lock, 
-  Unlock, 
   ShieldCheck, 
   RefreshCw, 
-  Download, 
   Search, 
   Filter, 
   Phone, 
@@ -19,12 +17,9 @@ import {
   Leaf, 
   Eye, 
   EyeOff, 
-  ExternalLink,
   MessageCircle,
   FileSpreadsheet,
-  Activity,
   Zap,
-  TrendingUp,
   X
 } from 'lucide-react';
 import './AdminDashboard.css';
@@ -819,7 +814,7 @@ export default function AdminDashboard({ onExit }) {
                       <span className="detail-label">Contact Details</span>
                       <div className="contact-actions-row">
                         <a
-                          href={`mailto:${app.email}`}
+                          href={mailtoUrl}
                           className="contact-pill contact-email"
                           title="Send Email"
                         >

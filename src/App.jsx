@@ -13,7 +13,9 @@ import Footer from './components/Footer';
 import BookingModal from './components/BookingModal';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
 import FloatingNutritionBg from './components/FloatingNutritionBg';
-import AdminDashboard from './components/AdminDashboard';
+
+// Lazy-load AdminDashboard so regular visitors don't load admin portal chunks upfront
+const AdminDashboard = React.lazy(() => import('./components/AdminDashboard'));
 
 export default function App() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
@@ -56,7 +58,28 @@ export default function App() {
 
   // If in dashboard view, render full-screen Admin Dashboard (with 6-digit PIN lock)
   if (currentView === 'dashboard') {
-    return <AdminDashboard onExit={handleExitDashboard} />;
+    return (
+      <React.Suspense
+        fallback={
+          <div
+            style={{
+              minHeight: '100vh',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: '#0E261C',
+              color: '#DEC89A',
+              fontFamily: 'system-ui, sans-serif',
+              fontWeight: 600,
+            }}
+          >
+            Loading Practitioner Portal...
+          </div>
+        }
+      >
+        <AdminDashboard onExit={handleExitDashboard} />
+      </React.Suspense>
+    );
   }
 
   return (

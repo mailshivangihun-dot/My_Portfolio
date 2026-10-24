@@ -26,8 +26,8 @@ export default function Footer({ onOpenBooking, onOpenDashboard }) {
             background: 'linear-gradient(135deg, rgba(42, 126, 75, 0.15) 0%, rgba(194, 120, 3, 0.12) 100%)',
             border: '1px solid rgba(42, 126, 75, 0.35)',
             borderRadius: '24px',
-            padding: '44px 48px',
-            marginBottom: '64px',
+            padding: 'clamp(24px, 4vw, 44px) clamp(20px, 4vw, 48px)',
+            marginBottom: 'clamp(36px, 6vw, 64px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -40,10 +40,10 @@ export default function Footer({ onOpenBooking, onOpenDashboard }) {
             <span style={{ fontSize: '0.78rem', color: '#FAD02C', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               READY TO ELEVATE YOUR FUELING?
             </span>
-            <h3 style={{ fontSize: '2.1rem', fontWeight: 600, color: '#FAF8F5', marginTop: '6px', marginBottom: '8px', fontFamily: 'var(--font-heading)' }}>
+            <h3 style={{ fontSize: 'clamp(1.5rem, 3.5vw, 2.1rem)', fontWeight: 600, color: '#FAF8F5', marginTop: '6px', marginBottom: '8px', fontFamily: 'var(--font-heading)', wordWrap: 'break-word' }}>
               Start Your Bio-Individual Nutrition Protocol
             </h3>
-            <p style={{ color: '#D5DDD8', fontSize: '0.98rem', margin: 0, maxWidth: '580px' }}>
+            <p style={{ color: '#D5DDD8', fontSize: 'clamp(0.9rem, 2vw, 0.98rem)', margin: 0, maxWidth: '580px' }}>
               Whether you need race-day glycogen optimization, body recomposition, or clinical gut therapy.
             </p>
           </div>
@@ -54,8 +54,8 @@ export default function Footer({ onOpenBooking, onOpenDashboard }) {
             style={{ 
               background: 'linear-gradient(135deg, var(--color-leaf) 0%, #1B6339 100%)', 
               color: '#FFFFFF',
-              padding: '16px 36px', 
-              fontSize: '1rem',
+              padding: 'clamp(12px, 3vw, 16px) clamp(20px, 4vw, 36px)', 
+              fontSize: 'clamp(0.9rem, 2vw, 1rem)',
               fontWeight: 700,
               border: 'none',
               borderRadius: '999px',

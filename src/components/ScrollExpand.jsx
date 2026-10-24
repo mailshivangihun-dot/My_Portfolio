@@ -66,8 +66,12 @@ const ScrollExpand = ({
 
     const e = smoothstep(0, 1, p);
 
-    const w = c.startWidth + (100 - c.startWidth) * e;
-    const h = c.startHeight + (100 - c.startHeight) * e;
+    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 640;
+    const baseW = isMobile ? Math.max(c.startWidth, 76) : c.startWidth;
+    const baseH = isMobile ? Math.max(c.startHeight, 68) : c.startHeight;
+
+    const w = baseW + (100 - baseW) * e;
+    const h = baseH + (100 - baseH) * e;
     const ix = Math.max(0, (100 - w) / 2);
     const iy = Math.max(0, (100 - h) / 2);
     const r = c.startRadius + (c.endRadius - c.startRadius) * e;

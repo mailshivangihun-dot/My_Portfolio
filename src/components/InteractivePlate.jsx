@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { interactivePlates } from '../data/nutritionData';
-import { Utensils, Sparkles, Check, Info, Flame, Heart, Zap, Shield } from 'lucide-react';
+import { Utensils, Sparkles, Info, Flame, Heart, Zap, Shield } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollAnimations';
 
 export default function InteractivePlate() {
