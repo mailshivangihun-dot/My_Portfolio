@@ -19,8 +19,9 @@ export default function Footer({ onOpenBooking }) {
         position: 'relative',
       }}
     >
+
       <div className="container">
-        {/* Top Call to Action Bannner */}
+        {/* Top Call to Action Banner */}
         <div
           style={{
             background: 'linear-gradient(135deg, rgba(42, 126, 75, 0.15) 0%, rgba(194, 120, 3, 0.12) 100%)',
