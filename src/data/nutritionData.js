@@ -12,7 +12,7 @@ export const nutritionistProfile = {
   phone: "+44 7469 267162",
   whatsappNumber: "+44 7469 267162",
   whatsappRaw: "447469267162",
-  whatsappUrl: "https://wa.me/447469267162?text=Hi%20Shivangi,%20I%20would%20like%20to%20inquire%20about%20a%20nutrition%20consultation",
+  whatsappUrl: "https://wa.me/447469267162?text=Hi%20Shivangi,%20I%20would%20like%20to%20make%20an%20enquiry%20about%20your%20nutrition%20programs",
   stats: [
     { label: "Elite Athletes & Clients Coached", value: "1,200+", icon: "Trophy" },
     { label: "Loughborough Univ. MSc", value: "Global #1", icon: "GraduationCap" },

@@ -129,14 +129,14 @@ export default function Hero({ onOpenBooking }) {
                 marginBottom: '46px',
               }}
             >
-              <button
-                onClick={() => onOpenBooking('Hero Consultation')}
+              <a
+                href="#services"
                 className="btn btn-primary"
                 style={{ padding: '16px 34px', fontSize: '1rem' }}
               >
-                <span>Book 1-on-1 Consultation</span>
+                <span>Explore Programs</span>
                 <ArrowRight size={18} />
-              </button>
+              </a>
 
 
 

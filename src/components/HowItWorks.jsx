@@ -324,13 +324,13 @@ export default function HowItWorks({ onOpenBooking }) {
                 margin: 0,
               }}
             >
-              Book your comprehensive nutrition assessment and receive a personalized evidence-based protocol.
+              Get started with your comprehensive nutrition assessment and receive a personalized evidence-based protocol.
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', width: '100%' }}>
-            <button
-              onClick={() => onOpenBooking ? onOpenBooking('How It Works Section') : null}
+          <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+            <a
+              href="#services"
               className="btn btn-primary"
               style={{
                 background: '#FAF8F5',
@@ -340,21 +340,8 @@ export default function HowItWorks({ onOpenBooking }) {
                 padding: 'clamp(12px, 3vw, 16px) clamp(20px, 4vw, 32px)',
               }}
             >
-              <Calendar size={18} />
-              <span>Book Your Assessment</span>
+              <span>Explore Programs & Plans</span>
               <ArrowRight size={16} />
-            </button>
-            <a
-              href="#services"
-              className="btn btn-secondary"
-              style={{
-                background: 'rgba(255, 255, 255, 0.1)',
-                color: '#FAF8F5',
-                border: '1px solid rgba(255, 255, 255, 0.25)',
-                padding: 'clamp(12px, 3vw, 16px) clamp(18px, 4vw, 26px)',
-              }}
-            >
-              <span>Explore Programs</span>
             </a>
           </div>
         </div>

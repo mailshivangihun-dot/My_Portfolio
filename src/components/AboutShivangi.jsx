@@ -255,13 +255,13 @@ export default function AboutShivangi({ onOpenBooking }) {
 
             {/* Action Buttons */}
             <div className="about-actions-row" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-              <button
-                onClick={() => onOpenBooking('About Section Consultation')}
+              <a
+                href="#services"
                 className="btn btn-primary"
               >
-                <span>Book 1-on-1 Consultation</span>
+                <span>Explore Programs</span>
                 <ArrowUpRight size={18} />
-              </button>
+              </a>
 
               <a
                 href={nutritionistProfile.linkedinUrl}

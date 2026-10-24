@@ -155,8 +155,8 @@ export default function ScrollExpandSection({ onOpenBooking }) {
 
           {/* Action CTAs */}
           <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap', width: '100%' }}>
-            <button
-              onClick={() => onOpenBooking('ScrollExpand Section')}
+            <a
+              href="#services"
               className="btn btn-primary"
               style={{
                 background: '#FAF8F5',
@@ -166,9 +166,9 @@ export default function ScrollExpandSection({ onOpenBooking }) {
                 fontSize: 'clamp(0.88rem, 2vw, 1rem)',
               }}
             >
-              <span>Book 1-on-1 Consultation</span>
+              <span>Explore Programs</span>
               <ArrowRight size={18} />
-            </button>
+            </a>
 
             <a
               href="#how-it-works"

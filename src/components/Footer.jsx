@@ -48,8 +48,8 @@ export default function Footer({ onOpenBooking }) {
             </p>
           </div>
 
-          <button
-            onClick={() => onOpenBooking('Footer CTA')}
+          <a
+            href="#services"
             className="btn"
             style={{ 
               background: 'linear-gradient(135deg, var(--color-leaf) 0%, #1B6339 100%)', 
@@ -61,11 +61,15 @@ export default function Footer({ onOpenBooking }) {
               borderRadius: '999px',
               boxShadow: '0 8px 24px rgba(42, 126, 75, 0.4)',
               cursor: 'pointer',
+              textDecoration: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               transition: 'all 0.3s ease',
             }}
           >
-            <span>Book Consultation Today</span>
-          </button>
+            <span>Explore Programs</span>
+          </a>
         </div>
 
         {/* 4 Column Footer Grid */}
@@ -193,26 +197,6 @@ export default function Footer({ onOpenBooking }) {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ color: '#DEC89A', fontWeight: 700 }}>🌐 Virtual:</span>
                 <span>Worldwide via Encrypted HD Video</span>
-              </div>
-              <div>
-                <button
-                  onClick={() => onOpenBooking && onOpenBooking('Footer Inquiries')}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#DEC89A',
-                    fontSize: '0.88rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    padding: 0,
-                    textDecoration: 'underline',
-                    transition: 'color 0.2s ease',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#FFFFFF')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#DEC89A')}
-                >
-                  Book Confidential Consultation Intake →
-                </button>
               </div>
             </div>
           </div>

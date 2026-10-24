@@ -127,7 +127,7 @@ export default function Navbar({ onOpenBooking }) {
           >
             <span className="nav-cta-beam" />
             <Calendar size={16} className="nav-cta-cal-icon" />
-            <span className="nav-cta-text">Book Consultation</span>
+            <span className="nav-cta-text">Enquiry</span>
             <ArrowUpRight size={14} className="nav-cta-arrow-icon" />
           </button>
 
@@ -170,7 +170,7 @@ export default function Navbar({ onOpenBooking }) {
             style={{ marginTop: '12px', width: '100%', padding: '14px', minHeight: '46px' }}
           >
             <Calendar size={18} />
-            <span>Book 1-on-1 Consultation</span>
+            <span>Enquiry</span>
           </button>
         </div>
       )}

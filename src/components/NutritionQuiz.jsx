@@ -231,7 +231,7 @@ export default function NutritionQuiz({ onOpenBooking }) {
                   className="btn btn-primary"
                   style={{ flex: '1 1 240px', padding: '15px' }}
                 >
-                  <span>Book Consultation for this Protocol</span>
+                  <span>Get This Protocol</span>
                   <ArrowRight size={18} />
                 </button>
 

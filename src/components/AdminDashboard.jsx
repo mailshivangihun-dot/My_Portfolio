@@ -169,7 +169,7 @@ export default function AdminDashboard({ onExit }) {
         program: item.program || 'Elite Athlete High-Performance Fueling',
         diet_preference: item.dietPreference || 'Vegetarian / Eggetarian',
         preferred_date: item.preferredDate || null,
-        time_slot: item.timeSlot || 'Morning (09:00 AM - 12:00 PM)',
+        time_slot: item.timeSlot || null,
         notes: item.notes || '',
         status: item.status || 'pending',
       }));
@@ -312,7 +312,7 @@ export default function AdminDashboard({ onExit }) {
       console.error('Authentication error:', err);
       let msg = err.message || 'Authentication failed. Please check your credentials.';
       if (msg.includes('Invalid login credentials')) {
-        msg = 'Invalid email or password. If you haven’t created your account yet, switch to "Create Account" above.';
+        msg = 'Invalid email or password. Please verify your practitioner credentials.';
       } else if (msg.includes('Email not confirmed')) {
         msg = 'Email address not yet confirmed. Please verify your email or disable "Confirm email" in Supabase Auth settings.';
       }
@@ -406,7 +406,6 @@ export default function AdminDashboard({ onExit }) {
       'Program',
       'Dietary Preference',
       'Preferred Date',
-      'Time Slot',
       'Notes/Goals',
       'Status',
       'Received At'
@@ -420,7 +419,6 @@ export default function AdminDashboard({ onExit }) {
       `"${(a.program || '').replace(/"/g, '""')}"`,
       `"${a.dietPreference || ''}"`,
       `"${a.preferredDate || ''}"`,
-      `"${(a.timeSlot || '').replace(/"/g, '""')}"`,
       `"${(a.notes || '').replace(/"/g, '""')}"`,
       `"${a.status || 'pending'}"`,
       `"${a.createdAt ? new Date(a.createdAt).toLocaleString() : ''}"`
@@ -517,41 +515,11 @@ export default function AdminDashboard({ onExit }) {
           </div>
 
           <h2 className="auth-prompt-title">
-            {authMode === 'signin' ? 'Practitioner Sign In' : 'Create Practitioner Account'}
+            Practitioner Sign In
           </h2>
           <p className="auth-prompt-desc">
-            {authMode === 'signin'
-              ? 'Sign in with your verified clinic credentials to securely access consultation enquiries and intake records.'
-              : 'Register your nutritionist administrator account to start managing consultation bookings in real time.'}
+            Sign in with your verified clinic credentials to securely access client enquiries and intake records.
           </p>
-
-          {/* Mode Switch Tabs */}
-          <div className="auth-mode-tabs">
-            <button
-              type="button"
-              className={`auth-mode-tab ${authMode === 'signin' ? 'active' : ''}`}
-              onClick={() => {
-                setAuthMode('signin');
-                setAuthError('');
-                setAuthSuccess('');
-              }}
-            >
-              <LogIn size={15} />
-              <span>Sign In</span>
-            </button>
-            <button
-              type="button"
-              className={`auth-mode-tab ${authMode === 'signup' ? 'active' : ''}`}
-              onClick={() => {
-                setAuthMode('signup');
-                setAuthError('');
-                setAuthSuccess('');
-              }}
-            >
-              <UserCheck size={15} />
-              <span>Create Account</span>
-            </button>
-          </div>
 
           {/* Error & Success Alerts */}
           {authError && (
@@ -626,12 +594,12 @@ export default function AdminDashboard({ onExit }) {
               {authLoading ? (
                 <>
                   <RefreshCw size={17} className="animate-spin" />
-                  <span>{authMode === 'signin' ? 'Signing In...' : 'Registering Account...'}</span>
+                  <span>Signing In...</span>
                 </>
               ) : (
                 <>
-                  {authMode === 'signin' ? <LogIn size={17} /> : <UserCheck size={17} />}
-                  <span>{authMode === 'signin' ? 'Sign In to Portal' : 'Register Account'}</span>
+                  <LogIn size={17} />
+                  <span>Sign In to Portal</span>
                 </>
               )}
             </button>
@@ -778,9 +746,9 @@ export default function AdminDashboard({ onExit }) {
         {/* Dashboard Title & Overview Banner */}
         <div className="dashboard-banner">
           <div>
-            <h1 className="dashboard-title">Consultation Enquiries & Intakes</h1>
+            <h1 className="dashboard-title">Client Enquiries & Intakes</h1>
             <p className="dashboard-subtitle">
-              Review and manage high-performance fueling consultations submitted through the website.
+              Review and manage high-performance fueling enquiries submitted through the website.
             </p>
           </div>
 
@@ -828,7 +796,7 @@ export default function AdminDashboard({ onExit }) {
               <CheckCircle size={22} />
             </div>
             <div>
-              <div className="metric-label">Confirmed Slots</div>
+              <div className="metric-label">Confirmed Enquiries</div>
               <div className="metric-number">{confirmedCount}</div>
             </div>
           </div>
@@ -925,7 +893,7 @@ export default function AdminDashboard({ onExit }) {
             <p>
               {searchQuery || statusFilter !== 'all' || programFilter !== 'all'
                 ? 'No appointments matched your search filters. Try resetting the filters.'
-                : 'No consultation bookings have been submitted yet. They will appear here immediately once a client fills the booking form.'}
+                : 'No enquiries have been submitted yet. They will appear here immediately once a client fills the enquiry form.'}
             </p>
             {(searchQuery || statusFilter !== 'all' || programFilter !== 'all') && (
               <button
@@ -947,10 +915,10 @@ export default function AdminDashboard({ onExit }) {
               // Sanitize phone for WhatsApp
               const cleanPhone = (app.phone || '').replace(/[^\d]/g, '');
               const waUrl = cleanPhone
-                ? `https://wa.me/${cleanPhone}?text=Hi%20${encodeURIComponent(app.fullName || '')},%20this%20is%20Shivangi%20Hun's%20clinical%20team%20regarding%20your%20consultation%20request.`
+                ? `https://wa.me/${cleanPhone}?text=Hi%20${encodeURIComponent(app.fullName || '')},%20this%20is%20Shivangi%20Hun's%20clinical%20team%20regarding%20your%20enquiry.`
                 : null;
 
-              const mailtoUrl = `mailto:${app.email}?subject=Consultation%20Booking%20-%20Shivangi%20Hun%20Nutrition&body=Dear%20${encodeURIComponent(app.fullName || 'Athlete')},%0A%0AThank%20you%20for%20reaching%20out%20to%20Shivangi%20Hun%20Nutrition.%0A%0AWe%20have%20received%20your%20inquiry%20for%20the%20${encodeURIComponent(app.program || 'Consultation')}%20program.`;
+              const mailtoUrl = `mailto:${app.email}?subject=Nutrition%20Enquiry%20-%20Shivangi%20Hun%20Nutrition&body=Dear%20${encodeURIComponent(app.fullName || 'Athlete')},%0A%0AThank%20you%20for%20reaching%20out%20to%20Shivangi%20Hun%20Nutrition.%0A%0AWe%20have%20received%20your%20inquiry%20for%20the%20${encodeURIComponent(app.program || 'Nutrition')}%20program.`;
 
               const status = app.status || 'pending';
 
@@ -1042,7 +1010,7 @@ export default function AdminDashboard({ onExit }) {
                       <div className="chips-row">
                         <span className="info-chip program-chip">
                           <Zap size={14} color="#DEC89A" />
-                          <span>{app.program || 'General Consultation'}</span>
+                          <span>{app.program || 'General Enquiry'}</span>
                         </span>
                         <span className="info-chip diet-chip">
                           <Leaf size={14} color="#4ade80" />
@@ -1051,20 +1019,18 @@ export default function AdminDashboard({ onExit }) {
                       </div>
                     </div>
 
-                    {/* Preferred Timing */}
-                    <div className="detail-item">
-                      <span className="detail-label">Requested Timing</span>
-                      <div className="timing-row">
-                        <div className="timing-chip">
-                          <Calendar size={14} color="#60a5fa" />
-                          <span>{formatDate(app.preferredDate)}</span>
-                        </div>
-                        <div className="timing-chip">
-                          <Clock size={14} color="#f59e0b" />
-                          <span>{app.timeSlot || 'Anytime'}</span>
+                    {/* Preferred Date */}
+                    {app.preferredDate && (
+                      <div className="detail-item">
+                        <span className="detail-label">Preferred Date</span>
+                        <div className="timing-row">
+                          <div className="timing-chip">
+                            <Calendar size={14} color="#60a5fa" />
+                            <span>{formatDate(app.preferredDate)}</span>
+                          </div>
                         </div>
                       </div>
-                    </div>
+                    )}
 
                     {/* Client Notes / Goals */}
                     {app.notes && (

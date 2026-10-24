@@ -12,7 +12,6 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
     program: preselectedProgram || 'Elite Athlete High-Performance Fueling',
     dietPreference: 'Vegetarian / Eggetarian',
     preferredDate: '',
-    timeSlot: 'Morning (09:00 AM - 12:00 PM)',
     notes: '',
   });
 
@@ -22,7 +21,6 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
   const programSelectId = useId();
   const dietSelectId = useId();
   const dateInputId = useId();
-  const timeSelectId = useId();
   const notesTextareaId = useId();
 
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -64,7 +62,6 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
         program: formData.program || 'Elite Athlete High-Performance Fueling',
         dietPreference: formData.dietPreference || 'Vegetarian / Eggetarian',
         preferredDate: formData.preferredDate || null,
-        timeSlot: formData.timeSlot || 'Morning (09:00 AM - 12:00 PM)',
         notes: formData.notes ? String(formData.notes).trim() : '',
         status: 'pending',
         createdAt: new Date().toISOString(),
@@ -79,7 +76,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
             program: newAppointment.program,
             diet_preference: newAppointment.dietPreference,
             preferred_date: newAppointment.preferredDate,
-            time_slot: newAppointment.timeSlot,
+            time_slot: null,
             notes: newAppointment.notes,
             status: 'pending',
           }
@@ -186,7 +183,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
         {/* Close Button */}
         <button
           onClick={onClose}
-          aria-label="Close Booking Modal"
+          aria-label="Close Enquiry Modal"
           style={{
             position: 'absolute',
             top: '16px',
@@ -229,13 +226,13 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                 }}
               >
                 <Sparkles size={14} />
-                <span>CONFIDENTIAL 1-ON-1 INTAKE</span>
+                <span>CONFIDENTIAL 1-ON-1 ENQUIRY</span>
               </div>
               <h2 style={{ fontSize: 'clamp(1.3rem, 3.8vw, 1.75rem)', fontWeight: 800, color: '#0f1f17', marginBottom: '6px', lineHeight: 1.25 }}>
-                Book Your Consultation with Shivangi Hun
+                Enquiry with Shivangi Hun
               </h2>
               <p style={{ fontSize: '0.9rem', color: '#64748b', margin: 0, marginBottom: '6px', lineHeight: 1.5 }}>
-                Sports Nutritionist at CSS Sree Kanteerava. Virtual & in-person consultations available.
+                Sports Nutritionist at CSS Sree Kanteerava. Virtual & in-person sessions available.
               </p>
             </div>
 
@@ -385,30 +382,6 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
               </div>
 
               <div>
-                <label htmlFor={timeSelectId} style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
-                  Preferred Consultation Slot
-                </label>
-                <select
-                  id={timeSelectId}
-                  value={formData.timeSlot}
-                  onChange={(e) => setFormData({ ...formData, timeSlot: e.target.value })}
-                  style={{
-                    width: '100%',
-                    padding: '12px 14px',
-                    borderRadius: '10px',
-                    border: '1px solid #cbd5e1',
-                    fontSize: '0.92rem',
-                    outline: 'none',
-                    background: '#ffffff',
-                  }}
-                >
-                  <option value="Morning (09:00 AM - 12:00 PM)">Morning (09:00 AM - 12:00 PM IST / UK Slot)</option>
-                  <option value="Afternoon (01:00 PM - 04:00 PM)">Afternoon (01:00 PM - 04:00 PM IST)</option>
-                  <option value="Evening (05:00 PM - 08:30 PM)">Evening (05:00 PM - 08:30 PM IST)</option>
-                </select>
-              </div>
-
-              <div>
                 <label htmlFor={notesTextareaId} style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
                   Current Sport, Training Goal or Health Roadblocks (Optional)
                 </label>
@@ -468,10 +441,10 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                 {isSubmitting ? (
                   <>
                     <Loader2 size={18} className="animate-spin" style={{ animation: 'spin 1s linear infinite' }} />
-                    <span>Securing Consultation Slot...</span>
+                    <span>Submitting Enquiry...</span>
                   </>
                 ) : (
-                  <span>Confirm & Request Consultation Slot</span>
+                  <span>Submit Enquiry</span>
                 )}
               </button>
             </form>
@@ -507,7 +480,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                 borderRadius: '999px',
               }}
             >
-              APPOINTMENT REQUEST CONFIRMED
+              ENQUIRY SUBMITTED SUCCESSFULLY
             </span>
 
             <h3 style={{ fontSize: '1.8rem', fontWeight: 800, color: '#0f1f17', marginTop: '12px', marginBottom: '10px' }}>
@@ -538,10 +511,12 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                 <span style={{ color: '#64748b' }}>Selected Program:</span>
                 <span style={{ fontWeight: 700, color: '#0f1f17', textAlign: 'right' }}>{formData.program}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px' }}>
-                <span style={{ color: '#64748b' }}>Preferred Slot:</span>
-                <span style={{ fontWeight: 700, color: '#0f1f17', textAlign: 'right' }}>{formData.timeSlot}</span>
-              </div>
+              {formData.preferredDate && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px' }}>
+                  <span style={{ color: '#64748b' }}>Preferred Date:</span>
+                  <span style={{ fontWeight: 700, color: '#0f1f17', textAlign: 'right' }}>{formData.preferredDate}</span>
+                </div>
+              )}
               <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px' }}>
                 <span style={{ color: '#64748b' }}>Dietary Baseline:</span>
                 <span style={{ fontWeight: 700, color: '#0f1f17', textAlign: 'right' }}>{formData.dietPreference}</span>
