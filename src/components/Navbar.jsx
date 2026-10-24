@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Leaf, Calendar, Menu, X, ArrowUpRight, Lock } from 'lucide-react';
+import { Leaf, Calendar, Menu, X, ArrowUpRight } from 'lucide-react';
 import { useScrollProgress, useSmartNavigation } from '../hooks/useScrollAnimations';
 import './Navbar.css';
 
-export default function Navbar({ onOpenBooking, onOpenDashboard }) {
+export default function Navbar({ onOpenBooking }) {
   const { visible: navVisible, isScrolled } = useSmartNavigation();
   const scrollProgress = useScrollProgress();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -131,39 +131,6 @@ export default function Navbar({ onOpenBooking, onOpenDashboard }) {
             <ArrowUpRight size={14} className="nav-cta-arrow-icon" />
           </button>
 
-          {/* Discreet Nutritionist Portal Lock Button */}
-          <button
-            onClick={onOpenDashboard}
-            className="nav-portal-icon-btn"
-            title="Nutritionist Dashboard (PIN Protected)"
-            aria-label="Practitioner Portal"
-            style={{
-              background: 'rgba(20, 56, 43, 0.08)',
-              border: '1px solid rgba(20, 56, 43, 0.15)',
-              borderRadius: '50%',
-              width: '40px',
-              height: '40px',
-              minWidth: '40px',
-              minHeight: '40px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--color-forest)',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'var(--color-forest)';
-              e.currentTarget.style.color = '#DEC89A';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'rgba(20, 56, 43, 0.08)';
-              e.currentTarget.style.color = 'var(--color-forest)';
-            }}
-          >
-            <Lock size={15} />
-          </button>
-
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -193,35 +160,6 @@ export default function Navbar({ onOpenBooking, onOpenDashboard }) {
               </a>
             );
           })}
-          
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              onOpenDashboard();
-            }}
-            className="nav-mobile-portal-link"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '12px 6px',
-              background: 'none',
-              border: 'none',
-              borderBottom: '1px solid var(--card-border)',
-              color: 'var(--color-forest)',
-              fontSize: '0.96rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              width: '100%',
-              textAlign: 'left',
-            }}
-          >
-            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Lock size={15} />
-              <span>Practitioner Portal (PIN)</span>
-            </span>
-            <ArrowUpRight size={16} style={{ opacity: 0.5 }} />
-          </button>
 
           <button
             onClick={() => {

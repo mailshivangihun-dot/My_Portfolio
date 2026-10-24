@@ -7,6 +7,7 @@ export const nutritionistProfile = {
   philosophy: "Nutrition isn't about restriction; it's about intelligent bio-fueling. When you align macronutrient timing, metabolic biochemistry, and behavioral sustainability, your body becomes an unstoppable engine—whether you're breaking personal records on the track or seeking boundless everyday vitality.",
   location: "Centre for Sports Science, Bengaluru, India & Global Virtual Consultations",
   linkedinUrl: "https://www.linkedin.com/in/shivangi-hun-77a061353/",
+  instagramUrl: "https://www.instagram.com/curlygirlinsports?dlrf=Z2hmMTA0ajljYzVt",
   email: "mailshivangihun@gmail.com",
   phone: "+44 7469 267162",
   whatsappNumber: "+44 7469 267162",
@@ -226,7 +227,7 @@ export const services = [
       "Hydration & Sweat Sodium Rate Calculation",
       "Informed-Sport Certified Supplement Audit & Protocol",
       "Weekly Body Composition & DEXA/Skinfold Tracking",
-      "Direct WhatsApp Voice & Chat Access with Shivangi"
+      "Direct 1-on-1 Voice & Chat Consultation Access"
     ],
     idealFor: "Competitive sprinters, endurance runners, badminton/tennis athletes & powerlifters."
   },

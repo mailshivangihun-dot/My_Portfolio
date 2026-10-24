@@ -5,10 +5,9 @@ import {
   BookOpen, 
   ArrowUpRight, 
   MapPin, 
-  Heart,
-  Mail
+  Heart
 } from 'lucide-react';
-import { LinkedinIcon } from './SocialIcons';
+import { LinkedinIcon, InstagramIcon } from './SocialIcons';
 import { nutritionistProfile } from '../data/nutritionData';
 import { useScrollReveal, useParallax } from '../hooks/useScrollAnimations';
 
@@ -276,12 +275,14 @@ export default function AboutShivangi({ onOpenBooking }) {
               </a>
 
               <a
-                href={`mailto:${nutritionistProfile.email}`}
+                href={nutritionistProfile.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn btn-secondary"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
               >
-                <Mail size={18} color="#15803d" />
-                <span>{nutritionistProfile.email}</span>
+                <InstagramIcon size={18} color="#E1306C" />
+                <span>Instagram @curlygirlinsports</span>
               </a>
             </div>
           </div>

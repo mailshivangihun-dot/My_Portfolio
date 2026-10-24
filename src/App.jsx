@@ -11,7 +11,6 @@ import Testimonials from './components/Testimonials';
 import FAQSection from './components/FAQSection';
 import Footer from './components/Footer';
 import BookingModal from './components/BookingModal';
-import FloatingWhatsApp from './components/FloatingWhatsApp';
 import FloatingNutritionBg from './components/FloatingNutritionBg';
 
 // Lazy-load AdminDashboard so regular visitors don't load admin portal chunks upfront
@@ -88,7 +87,7 @@ export default function App() {
       <FloatingNutritionBg />
 
       {/* Top Sticky Navigation */}
-      <Navbar onOpenBooking={handleOpenBooking} onOpenDashboard={handleOpenDashboard} />
+      <Navbar onOpenBooking={handleOpenBooking} />
 
       {/* Main Content Sections */}
       <main>
@@ -121,7 +120,7 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <Footer onOpenBooking={handleOpenBooking} onOpenDashboard={handleOpenDashboard} />
+      <Footer onOpenBooking={handleOpenBooking} />
 
       {/* Interactive Booking / Discovery Consultation Modal */}
       <BookingModal
@@ -129,9 +128,6 @@ export default function App() {
         onClose={handleCloseBooking}
         preselectedProgram={selectedProgram}
       />
-
-      {/* Floating Direct WhatsApp Access */}
-      <FloatingWhatsApp />
     </div>
   );
 }
