@@ -112,7 +112,7 @@ export default function FloatingWhatsApp() {
         }}
       >
         <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#25D366' }} />
-        <span>Chat on WhatsApp: <strong>{nutritionistProfile.whatsappNumber}</strong></span>
+        <span>Chat on WhatsApp</span>
       </a>
 
       <style>{`

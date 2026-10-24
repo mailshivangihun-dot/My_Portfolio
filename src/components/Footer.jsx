@@ -1,9 +1,9 @@
 import React from 'react';
-import { Leaf, MapPin, Mail, Phone, ArrowUp, Heart } from 'lucide-react';
-import { LinkedinIcon, InstagramIcon, WhatsAppIcon } from './SocialIcons';
+import { Leaf, MapPin, ArrowUp, Heart } from 'lucide-react';
+import { LinkedinIcon, InstagramIcon } from './SocialIcons';
 import { nutritionistProfile } from '../data/nutritionData';
 
-export default function Footer({ onOpenBooking, onOpenDashboard }) {
+export default function Footer({ onOpenBooking }) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -130,59 +130,26 @@ export default function Footer({ onOpenBooking, onOpenDashboard }) {
               </a>
 
               <a
-                href={nutritionistProfile.whatsappUrl}
+                href={nutritionistProfile.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
                   width: '38px',
                   height: '38px',
                   borderRadius: '10px',
-                  background: 'rgba(37, 211, 102, 0.15)',
+                  background: 'rgba(255, 255, 255, 0.08)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#25D366',
-                  border: '1px solid rgba(37, 211, 102, 0.35)',
+                  color: '#FAF8F5',
+                  border: '1px solid rgba(255, 255, 255, 0.15)',
                   transition: 'all 0.2s ease',
                 }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = '#25D366';
-                  e.currentTarget.style.color = '#FFFFFF';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'rgba(37, 211, 102, 0.15)';
-                  e.currentTarget.style.color = '#25D366';
-                }}
-                aria-label={`Chat on WhatsApp: ${nutritionistProfile.whatsappNumber}`}
+                onMouseEnter={(e) => (e.currentTarget.style.background = '#E1306C')}
+                onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)')}
+                aria-label="Instagram Profile @curlygirlinsports"
               >
-                <WhatsAppIcon size={18} />
-              </a>
-
-              <a
-                href={`mailto:${nutritionistProfile.email}`}
-                style={{
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '10px',
-                  background: 'rgba(222, 200, 154, 0.15)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#DEC89A',
-                  border: '1px solid rgba(222, 200, 154, 0.35)',
-                  transition: 'all 0.2s ease',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = '#DEC89A';
-                  e.currentTarget.style.color = '#0b1912';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'rgba(222, 200, 154, 0.15)';
-                  e.currentTarget.style.color = '#DEC89A';
-                }}
-                aria-label={`Email Shivangi Hun: ${nutritionistProfile.email}`}
-              >
-                <Mail size={18} />
+                <InstagramIcon size={18} />
               </a>
             </div>
           </div>
@@ -197,15 +164,6 @@ export default function Footer({ onOpenBooking, onOpenDashboard }) {
               <a href="#how-it-works" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>How It Works</a>
               <a href="#superfoods" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>Whole Food Vault</a>
               <a href="#faq" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>FAQ</a>
-              <a 
-                href="#dashboard" 
-                onClick={(e) => { e.preventDefault(); if (onOpenDashboard) onOpenDashboard(); else window.location.hash = '#dashboard'; }}
-                style={{ color: '#DEC89A', fontSize: '0.88rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px', transition: 'color 0.2s ease', marginTop: '6px' }}
-                onMouseEnter={(e) => e.target.style.color = '#FFFFFF'}
-                onMouseLeave={(e) => e.target.style.color = '#DEC89A'}
-              >
-                🔒 Practitioner Portal (PIN)
-              </a>
             </div>
           </div>
 
@@ -222,10 +180,10 @@ export default function Footer({ onOpenBooking, onOpenDashboard }) {
             </div>
           </div>
 
-          {/* Col 4: Location & Contact */}
+          {/* Col 4: Location & Practice */}
           <div>
             <h4 style={{ fontSize: '0.88rem', fontWeight: 700, color: '#DEC89A', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              Clinical Practice & Contact
+              Clinical Practice & Inquiries
             </h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.88rem', color: '#D5DDD8' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
@@ -236,49 +194,25 @@ export default function Footer({ onOpenBooking, onOpenDashboard }) {
                 <span style={{ color: '#DEC89A', fontWeight: 700 }}>🌐 Virtual:</span>
                 <span>Worldwide via Encrypted HD Video</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Mail size={18} color="#DEC89A" style={{ flexShrink: 0 }} />
-                <a
-                  href={`mailto:${nutritionistProfile.email}`}
-                  style={{ color: '#D5DDD8', textDecoration: 'none', transition: 'color 0.2s ease' }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#FFFFFF')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#D5DDD8')}
-                >
-                  {nutritionistProfile.email}
-                </a>
-              </div>
               <div>
-                <a
-                  href={nutritionistProfile.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  onClick={() => onOpenBooking && onOpenBooking('Footer Inquiries')}
                   style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    padding: '9px 16px',
-                    borderRadius: '12px',
-                    background: 'rgba(37, 211, 102, 0.14)',
-                    border: '1px solid rgba(37, 211, 102, 0.35)',
-                    color: '#25D366',
-                    fontWeight: 600,
+                    background: 'none',
+                    border: 'none',
+                    color: '#DEC89A',
                     fontSize: '0.88rem',
-                    textDecoration: 'none',
-                    transition: 'all 0.2s ease',
-                    marginTop: '4px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    padding: 0,
+                    textDecoration: 'underline',
+                    transition: 'color 0.2s ease',
                   }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = '#25D366';
-                    e.currentTarget.style.color = '#FFFFFF';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'rgba(37, 211, 102, 0.14)';
-                    e.currentTarget.style.color = '#25D366';
-                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = '#FFFFFF')}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = '#DEC89A')}
                 >
-                  <WhatsAppIcon size={18} />
-                  <span>WhatsApp: {nutritionistProfile.whatsappNumber}</span>
-                </a>
+                  Book Confidential Consultation Intake →
+                </button>
               </div>
             </div>
           </div>
