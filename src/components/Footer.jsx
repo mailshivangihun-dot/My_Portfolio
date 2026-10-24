@@ -9,7 +9,7 @@ export default function Footer({ onOpenBooking }) {
   };
 
   return (
-    <footer 
+    <footer
       style={{
         background: '#0E261D',
         color: '#FAF8F5',
@@ -19,9 +19,10 @@ export default function Footer({ onOpenBooking }) {
         position: 'relative',
       }}
     >
+
       <div className="container">
         {/* Top Call to Action Banner */}
-        <div 
+        <div
           style={{
             background: 'linear-gradient(135deg, rgba(42, 126, 75, 0.15) 0%, rgba(194, 120, 3, 0.12) 100%)',
             border: '1px solid rgba(42, 126, 75, 0.35)',
@@ -51,10 +52,10 @@ export default function Footer({ onOpenBooking }) {
           <a
             href="#services"
             className="btn"
-            style={{ 
-              background: 'linear-gradient(135deg, var(--color-leaf) 0%, #1B6339 100%)', 
+            style={{
+              background: 'linear-gradient(135deg, var(--color-leaf) 0%, #1B6339 100%)',
               color: '#FFFFFF',
-              padding: 'clamp(12px, 3vw, 16px) clamp(20px, 4vw, 36px)', 
+              padding: 'clamp(12px, 3vw, 16px) clamp(20px, 4vw, 36px)',
               fontSize: 'clamp(0.9rem, 2vw, 1rem)',
               fontWeight: 700,
               border: 'none',
@@ -73,7 +74,7 @@ export default function Footer({ onOpenBooking }) {
         </div>
 
         {/* 4 Column Footer Grid */}
-        <div 
+        <div
           style={{
             display: 'grid',
             gridTemplateColumns: '1.4fr 1fr 1fr 1fr',
@@ -85,7 +86,7 @@ export default function Footer({ onOpenBooking }) {
           {/* Col 1: Brand & Bio */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '18px' }}>
-              <div 
+              <div
                 style={{
                   width: '38px',
                   height: '38px',
@@ -105,7 +106,7 @@ export default function Footer({ onOpenBooking }) {
               </span>
             </div>
             <p style={{ color: '#D5DDD8', fontSize: '0.9rem', lineHeight: 1.65, marginBottom: '22px' }}>
-              Lead Sports Nutritionist at Centre for Sports Science (CSS), Sree Kanteerava Stadium. 
+              Lead Sports Nutritionist at Centre for Sports Science (CSS), Sree Kanteerava Stadium.
               MSc Sports & Clinical Nutrition (Loughborough University, UK). Empowering peak physical vitality through nutritional biochemistry.
             </p>
 
@@ -203,7 +204,7 @@ export default function Footer({ onOpenBooking }) {
         </div>
 
         {/* Bottom Bar & Disclaimer */}
-        <div 
+        <div
           style={{
             borderTop: '1px solid rgba(255, 255, 255, 0.1)',
             paddingTop: '28px',
