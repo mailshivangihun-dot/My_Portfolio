@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Lock, 
   ShieldCheck, 
@@ -20,18 +20,28 @@ import {
   MessageCircle,
   FileSpreadsheet,
   Zap,
-  X
+  X,
+  LogIn,
+  LogOut,
+  UserCheck,
+  UploadCloud,
+  Sparkles
 } from 'lucide-react';
 import './AdminDashboard.css';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 export default function AdminDashboard({ onExit }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [pin, setPin] = useState(['', '', '', '', '', '']);
-  const [showPin, setShowPin] = useState(false);
-  const [pinError, setPinError] = useState('');
-  const [isVerifying, setIsVerifying] = useState(false);
-  const [shake, setShake] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
+
+  // Authentication form state
+  const [authMode, setAuthMode] = useState('signin'); // 'signin' | 'signup'
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [authSuccess, setAuthSuccess] = useState('');
 
   // Appointments state
   const [appointments, setAppointments] = useState([]);
@@ -42,18 +52,81 @@ export default function AdminDashboard({ onExit }) {
   const [programFilter, setProgramFilter] = useState('all');
   const [actionMessage, setActionMessage] = useState('');
 
-  const inputRefs = useRef([]);
+  // Unsynced local enquiries check
+  const [unsyncedCount, setUnsyncedCount] = useState(0);
+  const [isSyncing, setIsSyncing] = useState(false);
 
-  // Check if session token already exists in sessionStorage
+  // Single authorized practitioner email
+  const authorizedPractitionerEmail = (
+    import.meta.env.VITE_PRACTITIONER_EMAIL || 'mailshivangihun@gmail.com'
+  ).toLowerCase().trim();
+
+  // Check Supabase session or active local practitioner session on mount
   useEffect(() => {
-    const savedToken = sessionStorage.getItem('shivangi_dashboard_auth');
-    if (savedToken) {
-      setIsAuthenticated(true);
-      fetchAppointments();
+    let subscription = null;
+
+    if (isSupabaseConfigured() && supabase) {
+      // Fetch current session from Supabase
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session?.user) {
+          const userEmail = (session.user.email || '').toLowerCase().trim();
+          if (authorizedPractitionerEmail && userEmail !== authorizedPractitionerEmail) {
+            supabase.auth.signOut();
+            setCurrentUser(null);
+            setIsAuthenticated(false);
+            return;
+          }
+          setCurrentUser(session.user);
+          setIsAuthenticated(true);
+        }
+      });
+
+      // Listen for auth state changes (login, logout, token refresh)
+      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (session?.user) {
+          const userEmail = (session.user.email || '').toLowerCase().trim();
+          if (authorizedPractitionerEmail && userEmail !== authorizedPractitionerEmail) {
+            supabase.auth.signOut();
+            setCurrentUser(null);
+            setIsAuthenticated(false);
+            return;
+          }
+          setCurrentUser(session.user);
+          setIsAuthenticated(true);
+        } else {
+          setCurrentUser(null);
+          setIsAuthenticated(false);
+        }
+      });
+      subscription = data.subscription;
+    } else {
+      // Local fallback session check if Supabase is offline/not configured
+      const localSession = sessionStorage.getItem('shivangi_practitioner_auth');
+      if (localSession) {
+        try {
+          const user = JSON.parse(localSession);
+          setCurrentUser(user);
+          setIsAuthenticated(true);
+        } catch {
+          // ignore
+        }
+      }
     }
+
+    return () => {
+      subscription?.unsubscribe();
+    };
   }, []);
 
-  // Real-time Supabase listener
+  // Fetch enquiries & inspect local storage whenever authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchAppointments();
+      checkUnsyncedItems();
+    }
+  }, [isAuthenticated]);
+
+  // Real-time Supabase database listener
   useEffect(() => {
     if (isAuthenticated && isSupabaseConfigured() && supabase) {
       const channel = supabase
@@ -68,6 +141,54 @@ export default function AdminDashboard({ onExit }) {
       };
     }
   }, [isAuthenticated]);
+
+  // Inspect local storage for offline records
+  const checkUnsyncedItems = () => {
+    try {
+      const stored = localStorage.getItem('shivangi_appointments');
+      const list = stored ? JSON.parse(stored) : [];
+      setUnsyncedCount(list.length);
+    } catch {
+      setUnsyncedCount(0);
+    }
+  };
+
+  // Sync local offline enquiries to Supabase Cloud
+  const handleSyncLocalToSupabase = async () => {
+    if (!isSupabaseConfigured() || !supabase) return;
+    setIsSyncing(true);
+    try {
+      const stored = localStorage.getItem('shivangi_appointments');
+      const list = stored ? JSON.parse(stored) : [];
+      if (list.length === 0) return;
+
+      const rowsToInsert = list.map((item) => ({
+        full_name: item.fullName || 'Anonymous Client',
+        email: item.email || 'client@example.com',
+        phone: item.phone || '',
+        program: item.program || 'Elite Athlete High-Performance Fueling',
+        diet_preference: item.dietPreference || 'Vegetarian / Eggetarian',
+        preferred_date: item.preferredDate || null,
+        time_slot: item.timeSlot || 'Morning (09:00 AM - 12:00 PM)',
+        notes: item.notes || '',
+        status: item.status || 'pending',
+      }));
+
+      const { error } = await supabase.from('appointments').insert(rowsToInsert);
+      if (error) throw error;
+
+      localStorage.removeItem('shivangi_appointments');
+      setUnsyncedCount(0);
+      setActionMessage(`Successfully synced ${rowsToInsert.length} enquiry record(s) to Supabase Cloud!`);
+      setTimeout(() => setActionMessage(''), 4000);
+      fetchAppointments();
+    } catch (err) {
+      console.error('Error syncing local items:', err);
+      alert('Error syncing local items to Supabase: ' + err.message);
+    } finally {
+      setIsSyncing(false);
+    }
+  };
 
   // Load enquiries from Supabase or fallback client storage
   const fetchAppointments = async () => {
@@ -109,112 +230,113 @@ export default function AdminDashboard({ onExit }) {
     }
   };
 
-  // Focus first input on mount
-  useEffect(() => {
-    if (!isAuthenticated && inputRefs.current[0]) {
-      inputRefs.current[0].focus();
-    }
-  }, [isAuthenticated]);
-
-  // Handle individual PIN digit change
-  const handlePinChange = (idx, value) => {
-    const digit = value.replace(/\D/g, '').slice(-1);
-    const newPin = [...pin];
-    newPin[idx] = digit;
-    setPin(newPin);
-    setPinError('');
-
-    // Advance to next input
-    if (digit && idx < 5) {
-      inputRefs.current[idx + 1]?.focus();
-    }
-
-    // Auto-verify if all 6 digits are filled
-    const fullPin = newPin.join('');
-    if (fullPin.length === 6) {
-      verifyPin(fullPin);
-    }
-  };
-
-  // Handle backspace navigation
-  const handleKeyDown = (idx, e) => {
-    if (e.key === 'Backspace' && !pin[idx] && idx > 0) {
-      inputRefs.current[idx - 1]?.focus();
-    }
-  };
-
-  // Handle paste full 6-digit PIN
-  const handlePaste = (e) => {
+  // Practitioner Sign In / Registration Handler
+  const handleAuthSubmit = async (e) => {
     e.preventDefault();
-    const pastedData = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
-    if (pastedData.length > 0) {
-      const newPin = [...pin];
-      for (let i = 0; i < 6; i++) {
-        newPin[i] = pastedData[i] || '';
-      }
-      setPin(newPin);
-      if (pastedData.length === 6) {
-        verifyPin(pastedData);
-      } else {
-        inputRefs.current[pastedData.length]?.focus();
-      }
+    setAuthLoading(true);
+    setAuthError('');
+    setAuthSuccess('');
+
+    const email = authEmail.trim();
+    const password = authPassword;
+
+    if (!email || !password) {
+      setAuthError('Please enter both email and password.');
+      setAuthLoading(false);
+      return;
     }
-  };
 
-  // Verify PIN with configured code
-  const verifyPin = (fullPin) => {
-    setIsVerifying(true);
-    setPinError('');
+    try {
+      if (isSupabaseConfigured() && supabase) {
+        if (authMode === 'signin') {
+          const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
 
-    const targetPin = String(import.meta.env.VITE_DASHBOARD_PIN || '123456').trim();
+          if (error) throw error;
 
-    setTimeout(() => {
-      if (String(fullPin).trim() === targetPin) {
-        sessionStorage.setItem('shivangi_dashboard_auth', 'authenticated');
+          if (data?.user) {
+            const userEmail = (data.user.email || '').toLowerCase().trim();
+            if (authorizedPractitionerEmail && userEmail !== authorizedPractitionerEmail) {
+              await supabase.auth.signOut();
+              throw new Error(
+                `Access Denied: This portal is exclusively reserved for practitioner ${authorizedPractitionerEmail}. Other accounts cannot access client intake data.`
+              );
+            }
+            setCurrentUser(data.user);
+            setIsAuthenticated(true);
+          }
+        } else {
+          // Sign Up: strictly restrict registration to the authorized practitioner email only
+          if (authorizedPractitionerEmail && email.toLowerCase() !== authorizedPractitionerEmail) {
+            throw new Error(
+              `Registration Restricted: Only the designated practitioner (${authorizedPractitionerEmail}) can register an account for this portal.`
+            );
+          }
+
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                full_name: 'Shivangi Hun',
+                role: 'practitioner',
+              },
+            },
+          });
+
+          if (error) throw error;
+
+          if (data?.session) {
+            setCurrentUser(data.user);
+            setIsAuthenticated(true);
+          } else if (data?.user) {
+            setAuthSuccess(
+              `Practitioner account registered! If email confirmation is required by Supabase, please verify ${email} before signing in.`
+            );
+            setAuthMode('signin');
+          }
+        }
+      } else {
+        // Local mode fallback when Supabase keys are not set in .env
+        const localUser = {
+          email,
+          user_metadata: { full_name: 'Shivangi Hun (Local Mode)' },
+        };
+        sessionStorage.setItem('shivangi_practitioner_auth', JSON.stringify(localUser));
+        setCurrentUser(localUser);
         setIsAuthenticated(true);
-        setIsVerifying(false);
-        fetchAppointments();
-      } else {
-        setIsVerifying(false);
-        setPinError('Incorrect 6-digit PIN. Please try again.');
-        setShake(true);
-        setTimeout(() => setShake(false), 600);
-        setPin(['', '', '', '', '', '']);
-        inputRefs.current[0]?.focus();
       }
-    }, 200);
-  };
-
-  // Keypad click for touch/mouse users
-  const handleKeypadClick = (val) => {
-    if (val === 'clear') {
-      setPin(['', '', '', '', '', '']);
-      setPinError('');
-      inputRefs.current[0]?.focus();
-      return;
-    }
-    if (val === 'back') {
-      const lastFilledIdx = pin.findLastIndex((d) => d !== '');
-      if (lastFilledIdx >= 0) {
-        const newPin = [...pin];
-        newPin[lastFilledIdx] = '';
-        setPin(newPin);
-        inputRefs.current[lastFilledIdx]?.focus();
+    } catch (err) {
+      console.error('Authentication error:', err);
+      let msg = err.message || 'Authentication failed. Please check your credentials.';
+      if (msg.includes('Invalid login credentials')) {
+        msg = 'Invalid email or password. If you haven’t created your account yet, switch to "Create Account" above.';
+      } else if (msg.includes('Email not confirmed')) {
+        msg = 'Email address not yet confirmed. Please verify your email or disable "Confirm email" in Supabase Auth settings.';
       }
-      return;
-    }
-
-    const firstEmptyIdx = pin.findIndex((d) => d === '');
-    if (firstEmptyIdx !== -1) {
-      handlePinChange(firstEmptyIdx, val);
+      setAuthError(msg);
+    } finally {
+      setAuthLoading(false);
     }
   };
 
-  // Lock dashboard / Logout
-  const handleLock = () => {
-    sessionStorage.removeItem('shivangi_dashboard_auth');
-    setIsAuthenticated(false);
-    setPin(['', '', '', '', '', '']);
+  // Practitioner Sign Out Handler
+  const handleSignOut = async () => {
+    try {
+      if (isSupabaseConfigured() && supabase) {
+        await supabase.auth.signOut();
+      }
+    } catch (err) {
+      console.warn('Sign out warning:', err);
+    } finally {
+      sessionStorage.removeItem('shivangi_practitioner_auth');
+      sessionStorage.removeItem('shivangi_dashboard_auth');
+      setCurrentUser(null);
+      setIsAuthenticated(false);
+      setAuthPassword('');
+    }
   };
 
   // Update appointment status
@@ -366,134 +488,178 @@ export default function AdminDashboard({ onExit }) {
   };
 
   // ==========================================
-  // RENDER: PIN LOCK SCREEN
+  // RENDER: PRACTITIONER SIGN IN SCREEN
   // ==========================================
   if (!isAuthenticated) {
     return (
-      <div className="pin-lock-container">
-        <div className="pin-ambient-glow" />
+      <div className="auth-container">
+        <div className="auth-ambient-glow" />
 
-        <div className={`pin-lock-card ${shake ? 'shake' : ''}`}>
+        <div className="auth-card">
           
-          {/* Top Brand Header */}
-          <div className="pin-brand-header">
-            <div className="pin-brand-icon">
+          {/* Brand Header */}
+          <div className="auth-brand-header">
+            <div className="auth-brand-icon">
               <Leaf size={24} />
             </div>
             <div>
-              <h1 className="pin-brand-title">Shivangi Hun</h1>
-              <p className="pin-brand-subtitle">Sports Nutritionist & Clinical Dietitian</p>
+              <h1 className="auth-brand-title">Shivangi Hun</h1>
+              <p className="auth-brand-subtitle">Sports Nutritionist & Clinical Dietitian</p>
             </div>
           </div>
 
-          <div className="pin-divider" />
+          <div className="auth-divider" />
 
           {/* Security Badge */}
-          <div className="pin-security-badge">
-            <Lock size={16} />
+          <div className="auth-security-badge">
+            <ShieldCheck size={15} />
             <span>CLINIC PRACTITIONER PORTAL</span>
           </div>
 
-          <h2 className="pin-prompt-title">Enter 6-Digit Security PIN</h2>
-          <p className="pin-prompt-desc">
-            Please enter your 6-digit confidential PIN to decrypt and access client consultation records.
+          <h2 className="auth-prompt-title">
+            {authMode === 'signin' ? 'Practitioner Sign In' : 'Create Practitioner Account'}
+          </h2>
+          <p className="auth-prompt-desc">
+            {authMode === 'signin'
+              ? 'Sign in with your verified clinic credentials to securely access consultation enquiries and intake records.'
+              : 'Register your nutritionist administrator account to start managing consultation bookings in real time.'}
           </p>
 
-          {/* 6 Digit Input Boxes */}
-          <div className="pin-inputs-row" onPaste={handlePaste}>
-            {pin.map((digit, idx) => (
-              <input
-                key={idx}
-                ref={(el) => (inputRefs.current[idx] = el)}
-                type={showPin ? 'text' : 'password'}
-                inputMode="numeric"
-                maxLength={1}
-                value={digit}
-                onChange={(e) => handlePinChange(idx, e.target.value)}
-                onKeyDown={(e) => handleKeyDown(idx, e)}
-                className={`pin-digit-box ${digit ? 'filled' : ''}`}
-                autoFocus={idx === 0}
-                aria-label={`PIN Digit ${idx + 1}`}
-              />
-            ))}
-          </div>
-
-          {/* Show / Hide Toggle */}
-          <div className="pin-toggle-row">
+          {/* Mode Switch Tabs */}
+          <div className="auth-mode-tabs">
             <button
               type="button"
-              className="pin-toggle-btn"
-              onClick={() => setShowPin(!showPin)}
+              className={`auth-mode-tab ${authMode === 'signin' ? 'active' : ''}`}
+              onClick={() => {
+                setAuthMode('signin');
+                setAuthError('');
+                setAuthSuccess('');
+              }}
             >
-              {showPin ? <EyeOff size={16} /> : <Eye size={16} />}
-              <span>{showPin ? 'Hide PIN' : 'Show PIN'}</span>
+              <LogIn size={15} />
+              <span>Sign In</span>
+            </button>
+            <button
+              type="button"
+              className={`auth-mode-tab ${authMode === 'signup' ? 'active' : ''}`}
+              onClick={() => {
+                setAuthMode('signup');
+                setAuthError('');
+                setAuthSuccess('');
+              }}
+            >
+              <UserCheck size={15} />
+              <span>Create Account</span>
             </button>
           </div>
 
-          {/* Error Message */}
-          {pinError && (
-            <div className="pin-error-banner">
+          {/* Error & Success Alerts */}
+          {authError && (
+            <div className="auth-alert auth-alert-error">
               <AlertCircle size={16} />
-              <span>{pinError}</span>
+              <span>{authError}</span>
             </div>
           )}
 
-          {/* Verifying Indicator */}
-          {isVerifying && (
-            <div className="pin-verifying-text">
-              <RefreshCw size={16} className="animate-spin" />
-              <span>Verifying 6-digit PIN...</span>
+          {authSuccess && (
+            <div className="auth-alert auth-alert-success">
+              <CheckCircle size={16} />
+              <span>{authSuccess}</span>
             </div>
           )}
 
-          {/* Virtual On-Screen Keypad */}
-          <div className="pin-keypad">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
-              <button
-                key={num}
-                type="button"
-                className="pin-key-btn"
-                onClick={() => handleKeypadClick(String(num))}
-              >
-                {num}
-              </button>
-            ))}
+          {/* Auth Form */}
+          <form onSubmit={handleAuthSubmit} className="auth-form">
+            <div className="auth-field-group">
+              <label className="auth-label" htmlFor="practitioner-email">
+                Practitioner Email
+              </label>
+              <div className="auth-input-wrapper">
+                <Mail size={17} className="auth-input-icon" />
+                <input
+                  id="practitioner-email"
+                  type="email"
+                  required
+                  placeholder="e.g. shivangi@nutritionist.com"
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  className="auth-input"
+                  autoComplete="email"
+                />
+              </div>
+            </div>
+
+            <div className="auth-field-group">
+              <div className="auth-label-row">
+                <label className="auth-label" htmlFor="practitioner-password">
+                  Password
+                </label>
+              </div>
+              <div className="auth-input-wrapper">
+                <Lock size={17} className="auth-input-icon" />
+                <input
+                  id="practitioner-password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  placeholder="••••••••••••"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  className="auth-input"
+                  autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'}
+                />
+                <button
+                  type="button"
+                  className="auth-password-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
+
             <button
-              type="button"
-              className="pin-key-btn pin-key-action"
-              onClick={() => handleKeypadClick('clear')}
+              type="submit"
+              className="auth-submit-btn"
+              disabled={authLoading}
             >
-              Clear
+              {authLoading ? (
+                <>
+                  <RefreshCw size={17} className="animate-spin" />
+                  <span>{authMode === 'signin' ? 'Signing In...' : 'Registering Account...'}</span>
+                </>
+              ) : (
+                <>
+                  {authMode === 'signin' ? <LogIn size={17} /> : <UserCheck size={17} />}
+                  <span>{authMode === 'signin' ? 'Sign In to Portal' : 'Register Account'}</span>
+                </>
+              )}
             </button>
-            <button
-              type="button"
-              className="pin-key-btn"
-              onClick={() => handleKeypadClick('0')}
-            >
-              0
-            </button>
-            <button
-              type="button"
-              className="pin-key-btn pin-key-action"
-              onClick={() => handleKeypadClick('back')}
-            >
-              ⌫
-            </button>
+          </form>
+
+          {/* Supabase status indicator */}
+          <div className="auth-status-pill">
+            <span
+              className="live-pulse-dot"
+              style={{ backgroundColor: isSupabaseConfigured() ? '#10b981' : '#f59e0b' }}
+            />
+            <span>
+              {isSupabaseConfigured()
+                ? 'Supabase Cloud Auth Active • Shared Database'
+                : 'Local Mode Active • Configure .env for Cloud Sync'}
+            </span>
           </div>
 
           {/* Footer Back Button */}
-          <div className="pin-footer-actions">
+          <div className="auth-footer-actions">
             <button
               type="button"
-              className="pin-back-btn"
+              className="auth-back-btn"
               onClick={onExit}
             >
               <ArrowLeft size={16} />
               <span>Return to Website</span>
             </button>
-            <span className="pin-hint-text">
-              Default PIN: <code>123456</code> (Configurable in .env)
-            </span>
           </div>
 
         </div>
@@ -531,6 +697,32 @@ export default function AdminDashboard({ onExit }) {
           </div>
 
           <div className="dashboard-top-actions">
+            {/* Authenticated user badge */}
+            <div className="dash-user-badge">
+              <div className="dash-user-avatar">
+                {currentUser?.email ? currentUser.email.charAt(0).toUpperCase() : 'S'}
+              </div>
+              <div className="dash-user-info">
+                <span className="dash-user-role">Practitioner</span>
+                <span className="dash-user-email" title={currentUser?.email || ''}>
+                  {currentUser?.email || 'Shivangi Hun'}
+                </span>
+              </div>
+            </div>
+
+            {/* If local storage has items not yet on cloud, offer one-click sync */}
+            {isSupabaseConfigured() && unsyncedCount > 0 && (
+              <button
+                onClick={handleSyncLocalToSupabase}
+                className="dash-btn dash-btn-sync"
+                title={`Push ${unsyncedCount} local enquiry to Supabase Cloud so all team members can see it`}
+                disabled={isSyncing}
+              >
+                <UploadCloud size={16} className={isSyncing ? 'animate-spin' : ''} />
+                <span>Sync {unsyncedCount} to Cloud</span>
+              </button>
+            )}
+
             <button
               onClick={fetchAppointments}
               className="dash-btn dash-btn-secondary"
@@ -551,12 +743,12 @@ export default function AdminDashboard({ onExit }) {
             </button>
 
             <button
-              onClick={handleLock}
-              className="dash-btn dash-btn-lock"
-              title="Lock Dashboard Session"
+              onClick={handleSignOut}
+              className="dash-btn dash-btn-signout"
+              title="Sign Out of Practitioner Portal"
             >
-              <Lock size={16} />
-              <span>Lock</span>
+              <LogOut size={16} />
+              <span>Sign Out</span>
             </button>
 
             <button

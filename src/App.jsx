@@ -56,7 +56,7 @@ export default function App() {
     setCurrentView('site');
   };
 
-  // If in dashboard view, render full-screen Admin Dashboard (with 6-digit PIN lock)
+  // If in dashboard view, render full-screen Admin Dashboard (with Practitioner Authentication)
   if (currentView === 'dashboard') {
     return (
       <React.Suspense

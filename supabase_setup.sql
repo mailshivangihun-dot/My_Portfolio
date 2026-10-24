@@ -1,6 +1,7 @@
 -- =========================================================
 -- Supabase Schema for Shivangi Hun Nutritionist Portfolio
 -- Copy and run this in your Supabase Dashboard -> SQL Editor
+-- (Make sure both developers connect to the same Supabase project URL & Anon Key in .env)
 -- =========================================================
 
 -- 1. Create the appointments table
@@ -22,30 +23,47 @@ create table if not exists public.appointments (
 -- 2. Enable Row Level Security (RLS)
 alter table public.appointments enable row level security;
 
--- 3. Policies for consultation submissions and dashboard
--- Allow public booking requests
+-- 3. Policies for consultation submissions and practitioner dashboard
+-- Allow public booking requests from website visitors (anyone can submit an enquiry)
+drop policy if exists "Allow public consultation submissions" on public.appointments;
 create policy "Allow public consultation submissions"
   on public.appointments
   for insert
   with check (true);
 
--- Allow reading enquiries on dashboard
+-- Allow ONLY authenticated practitioners to read enquiries
+drop policy if exists "Allow reading appointments" on public.appointments;
 create policy "Allow reading appointments"
   on public.appointments
   for select
+  to authenticated
   using (true);
 
--- Allow updating status from dashboard
+-- Allow ONLY authenticated practitioners to update appointment status
+drop policy if exists "Allow updating appointment status" on public.appointments;
 create policy "Allow updating appointment status"
   on public.appointments
   for update
+  to authenticated
   using (true);
 
--- Allow deleting appointments from dashboard
+-- Allow ONLY authenticated practitioners to delete appointments
+drop policy if exists "Allow deleting appointments" on public.appointments;
 create policy "Allow deleting appointments"
   on public.appointments
   for delete
+  to authenticated
   using (true);
 
+
 -- 4. Enable Realtime updates so the dashboard updates live without refreshing
-alter publication supabase_realtime add table public.appointments;
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables 
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'appointments'
+  ) then
+    alter publication supabase_realtime add table public.appointments;
+  end if;
+end $$;
+
