@@ -15,7 +15,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
       <ScrollExpand
         src="/shivangi-hun.jpg"
         alt="Shivangi Hun preparing whole food meals in kitchen"
-        title="WHERE BIOCHEMISTRY MEETS BEHAVIOR"
+        title="WHERE NUTRITION MEETS BEHAVIOR"
         scrollHint="SCROLL TO EXPAND THE STORY ↓"
         startWidth={46}
         startHeight={62}
