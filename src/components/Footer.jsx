@@ -166,8 +166,9 @@ export default function Footer({ onOpenBooking }) {
             </h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <a href="#about" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>About Shivangi</a>
+              <a href="#my-stories" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>My Stories</a>
               <a href="#how-it-works" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>How It Works</a>
-              <a href="#superfoods" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>Whole Food Vault</a>
+              <a href="#testimonials" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>Review</a>
               <a href="#faq" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>FAQ</a>
             </div>
           </div>

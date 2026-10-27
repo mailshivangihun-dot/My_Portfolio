@@ -12,13 +12,13 @@ export default function Navbar({ onOpenBooking }) {
   const navLinks = [
     { name: 'About', href: '#about' },
     { name: 'How It Works', href: '#how-it-works' },
-    { name: 'Whole Foods', href: '#superfoods' },
+    { name: 'My Stories', href: '#my-stories' },
     { name: 'Programs', href: '#services' },
-    { name: 'Stories', href: '#testimonials' },
+    { name: 'Review', href: '#testimonials' },
   ];
 
   useEffect(() => {
-    const sectionIds = ['how-it-works', 'about', 'superfoods', 'services', 'testimonials'];
+    const sectionIds = ['how-it-works', 'about', 'my-stories', 'services', 'testimonials'];
 
     const handleScroll = () => {
       const scrollY = window.scrollY;

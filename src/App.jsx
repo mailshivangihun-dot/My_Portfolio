@@ -3,7 +3,7 @@ import Navbar from './components/Navbar';
 import ScrollExpandSection from './components/ScrollExpandSection';
 import HowItWorks from './components/HowItWorks';
 import AboutShivangi from './components/AboutShivangi';
-import SuperfoodVault from './components/SuperfoodVault';
+import MyStories from './components/MyStories';
 import ServicesSection from './components/ServicesSection';
 import NutritionQuiz from './components/NutritionQuiz';
 import Testimonials from './components/Testimonials';
@@ -100,8 +100,8 @@ export default function App() {
         {/* In-depth About Shivangi section & Educational Timeline */}
         <AboutShivangi onOpenBooking={handleOpenBooking} />
 
-        {/* Whole Food Micronutrient Vault (featuring ingredients on her counter) */}
-        <SuperfoodVault />
+        {/* Dynamic Practitioner Stories & Athlete Case Studies */}
+        <MyStories onOpenBooking={handleOpenBooking} />
 
         {/* Consultation Programs & High-Performance Tiers */}
         <ServicesSection onOpenBooking={handleOpenBooking} />

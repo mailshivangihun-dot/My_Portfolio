@@ -25,10 +25,19 @@ import {
   LogOut,
   UserCheck,
   UploadCloud,
-  Sparkles
+  Sparkles,
+  BookOpen,
+  Images,
+  Star,
+  Plus,
+  Edit3,
+  ImageIcon,
+  ExternalLink,
+  Globe
 } from 'lucide-react';
 import './AdminDashboard.css';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { getStoredStories, saveStoredStories, compressImage, syncStoriesWithSupabase } from '../lib/storiesService';
 
 export default function AdminDashboard({ onExit }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -55,6 +64,29 @@ export default function AdminDashboard({ onExit }) {
   // Unsynced local enquiries check
   const [unsyncedCount, setUnsyncedCount] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
+
+  // Tab navigation state: 'enquiries' | 'stories'
+  const [activeTab, setActiveTab] = useState('enquiries');
+
+  // Stories management state
+  const [storiesList, setStoriesList] = useState([]);
+  const [isStoryModalOpen, setIsStoryModalOpen] = useState(false);
+  const [editingStoryId, setEditingStoryId] = useState(null);
+  const [storyFormData, setStoryFormData] = useState({
+    title: '',
+    category: 'Sports Performance',
+    tag: '',
+    date: '',
+    readTime: '4 min read',
+    excerpt: '',
+    content: '',
+    imageUrl: '',
+    published: true,
+  });
+  const [storyImageUploading, setStoryImageUploading] = useState(false);
+  const [storyUrlInput, setStoryUrlInput] = useState('');
+  const [storySearchQuery, setStorySearchQuery] = useState('');
+  const [storyCategoryFilter, setStoryCategoryFilter] = useState('all');
 
   // Single authorized practitioner email
   const authorizedPractitionerEmail = (
@@ -123,6 +155,11 @@ export default function AdminDashboard({ onExit }) {
     if (isAuthenticated) {
       fetchAppointments();
       checkUnsyncedItems();
+      const currentStories = getStoredStories();
+      setStoriesList(currentStories);
+      syncStoriesWithSupabase().then((res) => {
+        if (res) setStoriesList(res);
+      });
     }
   }, [isAuthenticated]);
 
@@ -390,6 +427,209 @@ export default function AdminDashboard({ onExit }) {
       alert('Error deleting enquiry: ' + (err.message || ''));
     }
   };
+
+  // Listen to external stories update
+  useEffect(() => {
+    const handleSync = (e) => {
+      if (e.detail) {
+        setStoriesList(e.detail);
+      } else {
+        setStoriesList(getStoredStories());
+      }
+    };
+    window.addEventListener('stories_updated', handleSync);
+    return () => window.removeEventListener('stories_updated', handleSync);
+  }, []);
+
+  const handleOpenNewStory = () => {
+    setEditingStoryId(null);
+    setStoryUrlInput('');
+    setStoryFormData({
+      title: '',
+      category: 'Sports Performance',
+      tag: '',
+      date: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+      readTime: '4 min read',
+      excerpt: '',
+      content: '',
+      imageUrl: '',
+      images: [],
+      published: true,
+    });
+    setIsStoryModalOpen(true);
+  };
+
+  const handleOpenEditStory = (story) => {
+    setEditingStoryId(story.id);
+    setStoryUrlInput('');
+    const storyImages = Array.isArray(story.images) && story.images.length > 0
+      ? story.images
+      : (story.imageUrl ? [story.imageUrl] : []);
+
+    setStoryFormData({
+      title: story.title || '',
+      category: story.category || 'Sports Performance',
+      tag: story.tag || '',
+      date: story.date || '',
+      readTime: story.readTime || '4 min read',
+      excerpt: story.excerpt || '',
+      content: story.content || '',
+      imageUrl: storyImages[0] || story.imageUrl || '',
+      images: storyImages,
+      published: story.published !== false,
+    });
+    setIsStoryModalOpen(true);
+  };
+
+  const handleStoryImagesUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setStoryImageUploading(true);
+    try {
+      const compressedImages = await Promise.all(
+        files.map((file) => compressImage(file, 1200, 900, 0.82))
+      );
+      setStoryFormData((prev) => {
+        const updated = [...(prev.images || []), ...compressedImages];
+        return {
+          ...prev,
+          images: updated,
+          imageUrl: updated[0] || '',
+        };
+      });
+    } catch (err) {
+      alert('Error processing images: ' + err.message);
+    } finally {
+      setStoryImageUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleAddPhotoUrl = () => {
+    const trimmed = storyUrlInput.trim();
+    if (!trimmed) return;
+    setStoryFormData((prev) => {
+      const updated = [...(prev.images || []), trimmed];
+      return {
+        ...prev,
+        images: updated,
+        imageUrl: updated[0] || '',
+      };
+    });
+    setStoryUrlInput('');
+  };
+
+  const handleRemovePhoto = (indexToRemove) => {
+    setStoryFormData((prev) => {
+      const updated = (prev.images || []).filter((_, idx) => idx !== indexToRemove);
+      return {
+        ...prev,
+        images: updated,
+        imageUrl: updated[0] || '',
+      };
+    });
+  };
+
+  const handleSetCoverPhoto = (indexToCover) => {
+    setStoryFormData((prev) => {
+      const current = [...(prev.images || [])];
+      if (indexToCover <= 0 || indexToCover >= current.length) return prev;
+      const [item] = current.splice(indexToCover, 1);
+      current.unshift(item);
+      return {
+        ...prev,
+        images: current,
+        imageUrl: current[0] || '',
+      };
+    });
+  };
+
+  const handleSaveStory = (e) => {
+    e.preventDefault();
+    if (!storyFormData.title.trim()) {
+      alert('Please enter a story title.');
+      return;
+    }
+    if (!storyFormData.content.trim()) {
+      alert('Please type the story content.');
+      return;
+    }
+
+    const current = getStoredStories();
+    const primaryImg = storyFormData.images?.[0] || storyFormData.imageUrl || '';
+    const storyDataToSave = {
+      ...storyFormData,
+      imageUrl: primaryImg,
+      images: storyFormData.images?.length > 0 ? storyFormData.images : (primaryImg ? [primaryImg] : []),
+    };
+
+    let updated;
+    if (editingStoryId) {
+      updated = current.map((s) => {
+        if (s.id === editingStoryId) {
+          return {
+            ...s,
+            ...storyDataToSave,
+            updatedAt: new Date().toISOString(),
+          };
+        }
+        return s;
+      });
+      setActionMessage('Story updated successfully!');
+    } else {
+      const newStory = {
+        id: 'story-' + Date.now(),
+        ...storyDataToSave,
+        createdAt: new Date().toISOString(),
+      };
+      updated = [newStory, ...current];
+      setActionMessage('New story published to website!');
+    }
+
+    saveStoredStories(updated);
+    setStoriesList(updated);
+    setIsStoryModalOpen(false);
+    setTimeout(() => setActionMessage(''), 4000);
+  };
+
+  const handleDeleteStory = (storyId, storyTitle) => {
+    if (!window.confirm(`Are you sure you want to delete "${storyTitle}"?`)) {
+      return;
+    }
+    const current = getStoredStories();
+    const updated = current.filter((s) => s.id !== storyId);
+    saveStoredStories(updated);
+    setStoriesList(updated);
+    setActionMessage('Story deleted.');
+    setTimeout(() => setActionMessage(''), 4000);
+  };
+
+  const handleToggleStoryPublish = (storyId) => {
+    const current = getStoredStories();
+    const updated = current.map((s) => {
+      if (s.id === storyId) {
+        const nextState = !s.published;
+        setActionMessage(nextState ? 'Story published to website!' : 'Story moved to drafts.');
+        return { ...s, published: nextState };
+      }
+      return s;
+    });
+    saveStoredStories(updated);
+    setStoriesList(updated);
+    setTimeout(() => setActionMessage(''), 4000);
+  };
+
+  // Filtered stories for dashboard
+  const storyCategories = ['all', ...Array.from(new Set((storiesList || []).map((s) => s.category).filter(Boolean)))];
+  const filteredStoriesList = (storiesList || []).filter((s) => {
+    const matchesSearch = 
+      (s.title || '').toLowerCase().includes((storySearchQuery || '').toLowerCase()) ||
+      (s.excerpt || '').toLowerCase().includes((storySearchQuery || '').toLowerCase()) ||
+      (s.category || '').toLowerCase().includes((storySearchQuery || '').toLowerCase()) ||
+      (s.content || '').toLowerCase().includes((storySearchQuery || '').toLowerCase());
+    const matchesCat = storyCategoryFilter === 'all' || s.category === storyCategoryFilter;
+    return matchesSearch && matchesCat;
+  });
 
   // Export to CSV
   const handleExportCSV = () => {
@@ -743,6 +983,31 @@ export default function AdminDashboard({ onExit }) {
           </div>
         )}
 
+        {/* Practitioner Portal Navigation Tabs */}
+        <div className="dash-tabs-bar">
+          <button 
+            className={`dash-tab-btn ${activeTab === 'enquiries' ? 'active' : ''}`}
+            onClick={() => setActiveTab('enquiries')}
+          >
+            <UserCheck size={18} />
+            <span>Client Enquiries</span>
+            <span className="dash-tab-count">{appointments.length}</span>
+          </button>
+
+          <button 
+            className={`dash-tab-btn ${activeTab === 'stories' ? 'active' : ''}`}
+            onClick={() => setActiveTab('stories')}
+          >
+            <BookOpen size={18} />
+            <span>My Stories Management</span>
+            <span className="dash-tab-count">{storiesList.length}</span>
+          </button>
+        </div>
+
+        {/* Client Enquiries View */}
+        {activeTab === 'enquiries' && (
+          <div className="dash-enquiries-view">
+
         {/* Dashboard Title & Overview Banner */}
         <div className="dashboard-banner">
           <div>
@@ -1050,6 +1315,465 @@ export default function AdminDashboard({ onExit }) {
           </div>
         )}
 
+          </div>
+        )}
+
+        {/* My Stories Section */}
+        {activeTab === 'stories' && (
+          <div className="dash-stories-view">
+            {/* Header Banner */}
+            <div className="dashboard-banner">
+              <div>
+                <h1 className="dashboard-title">My Stories & Athlete Case Studies</h1>
+                <p className="dashboard-subtitle">
+                  Create, update, and publish athlete stories and clinical insights to the "My Stories" section on your website.
+                </p>
+              </div>
+
+              <div className="stories-dash-actions">
+                <button
+                  onClick={handleOpenNewStory}
+                  className="dash-btn-primary"
+                >
+                  <Plus size={18} />
+                  <span>Write New Story</span>
+                </button>
+
+                <button
+                  onClick={onExit}
+                  className="dash-btn dash-btn-secondary"
+                  title="View My Stories on website"
+                >
+                  <Globe size={16} />
+                  <span>View On Site</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Stories KPI Metrics */}
+            <div className="metrics-grid">
+              <div className="metric-card metric-card-total">
+                <div className="metric-icon-box">
+                  <BookOpen size={22} color="#DEC89A" />
+                </div>
+                <div>
+                  <div className="metric-label">Total Stories</div>
+                  <div className="metric-number">{storiesList.length}</div>
+                </div>
+              </div>
+
+              <div className="metric-card metric-card-confirmed">
+                <div className="metric-icon-box" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
+                  <CheckCircle size={22} />
+                </div>
+                <div>
+                  <div className="metric-label">Published on Site</div>
+                  <div className="metric-number">{storiesList.filter((s) => s.published !== false).length}</div>
+                </div>
+              </div>
+
+              <div className="metric-card metric-card-pending">
+                <div className="metric-icon-box">
+                  <Clock size={22} />
+                </div>
+                <div>
+                  <div className="metric-label">Saved Drafts</div>
+                  <div className="metric-number">{storiesList.filter((s) => s.published === false).length}</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Filter and Search Bar for Stories */}
+            <div className="filter-toolbar">
+              <div className="search-box">
+                <Search size={18} className="search-icon" />
+                <input
+                  type="text"
+                  placeholder="Search stories by title, content, or category..."
+                  value={storySearchQuery}
+                  onChange={(e) => setStorySearchQuery(e.target.value)}
+                  className="search-input"
+                />
+                {storySearchQuery && (
+                  <button
+                    className="search-clear-btn"
+                    onClick={() => setStorySearchQuery('')}
+                    title="Clear search"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+
+              <div className="status-filter-pills">
+                {storyCategories.map((cat) => (
+                  <button
+                    key={cat}
+                    className={`filter-pill ${storyCategoryFilter === cat ? 'active' : ''}`}
+                    onClick={() => setStoryCategoryFilter(cat)}
+                  >
+                    {cat === 'all' ? 'All Categories' : cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Stories Grid */}
+            {filteredStoriesList.length === 0 ? (
+              <div className="empty-state-box" style={{ marginTop: '30px' }}>
+                <BookOpen size={48} color="#DEC89A" />
+                <h3 className="empty-state-title">No Stories Found</h3>
+                <p className="empty-state-desc">
+                  {storySearchQuery ? 'No stories match your search query.' : 'Click "Write New Story" to publish your first athlete case study or article.'}
+                </p>
+                <button onClick={handleOpenNewStory} className="dash-btn-primary" style={{ marginTop: '16px' }}>
+                  <Plus size={16} />
+                  <span>Create First Story</span>
+                </button>
+              </div>
+            ) : (
+              <div className="dash-stories-grid">
+                {filteredStoriesList.map((story) => (
+                  <div key={story.id} className="dash-story-card">
+                    <div className="dash-story-card-thumb">
+                      {story.images?.[0] || story.imageUrl ? (
+                        <img src={story.images?.[0] || story.imageUrl} alt={story.title} />
+                      ) : (
+                        <div className="dash-story-card-thumb-placeholder">
+                          <BookOpen size={36} />
+                        </div>
+                      )}
+                      {(story.images?.length > 1) && (
+                        <span className="dash-story-photo-pill">
+                          <Images size={11} />
+                          <span>{story.images.length} photos</span>
+                        </span>
+                      )}
+                      <span className={`dash-story-status-badge ${story.published !== false ? 'published' : 'draft'}`}>
+                        {story.published !== false ? '● Published' : '○ Draft'}
+                      </span>
+                    </div>
+
+                    <div className="dash-story-card-body">
+                      <div className="dash-story-meta-row">
+                        <span className="dash-story-cat-badge">{story.category || 'General'}</span>
+                        <span>{story.date || 'Recent'}</span>
+                      </div>
+
+                      <h3 className="dash-story-title">{story.title}</h3>
+                      <p className="dash-story-excerpt">{story.excerpt || story.content?.slice(0, 120) + '...'}</p>
+
+                      <div className="dash-story-actions-row">
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <button
+                            onClick={() => handleOpenEditStory(story)}
+                            className="dash-story-btn"
+                            title="Edit story content & image"
+                          >
+                            <Edit3 size={14} />
+                            <span>Edit</span>
+                          </button>
+
+                          <button
+                            onClick={() => handleToggleStoryPublish(story.id)}
+                            className="dash-story-btn"
+                            title={story.published !== false ? 'Unpublish (move to drafts)' : 'Publish to live website'}
+                          >
+                            {story.published !== false ? <EyeOff size={14} /> : <Eye size={14} />}
+                            <span>{story.published !== false ? 'Draft' : 'Publish'}</span>
+                          </button>
+                        </div>
+
+                        <button
+                          onClick={() => handleDeleteStory(story.id, story.title)}
+                          className="dash-story-btn dash-story-btn-delete"
+                          title="Delete this story"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Story Editor & Manual Content Modal */}
+        {isStoryModalOpen && (
+          <div className="story-editor-modal-overlay" onClick={() => setIsStoryModalOpen(false)}>
+            <div className="story-editor-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="story-editor-header">
+                <div>
+                  <h3>{editingStoryId ? 'Edit Story' : 'Write New Story'}</h3>
+                  <p style={{ margin: '3px 0 0', fontSize: '0.8rem', color: '#72847A' }}>
+                    Type content manually and upload an image to showcase on the website.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setIsStoryModalOpen(false)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: '#72847A',
+                    padding: '6px',
+                    borderRadius: '8px',
+                  }}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveStory}>
+                <div className="story-editor-body">
+                  {/* Story Title */}
+                  <div className="story-form-group">
+                    <label className="story-form-label">
+                      <span>Story Title *</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="story-form-input"
+                      placeholder="e.g. Sub-3 Marathon Fueling Breakthrough: Overcoming GI Distress"
+                      value={storyFormData.title}
+                      onChange={(e) => setStoryFormData({ ...storyFormData, title: e.target.value })}
+                      required
+                    />
+                  </div>
+
+                  {/* Category and Sub-Tag Row */}
+                  <div className="story-form-row-2">
+                    <div className="story-form-group">
+                      <label className="story-form-label">
+                        <span>Category / Theme *</span>
+                      </label>
+                      <select
+                        className="story-form-select"
+                        value={storyFormData.category}
+                        onChange={(e) => setStoryFormData({ ...storyFormData, category: e.target.value })}
+                      >
+                        <option value="Sports Performance">Sports Performance</option>
+                        <option value="Endurance Fueling">Endurance Fueling</option>
+                        <option value="Gut & Clinical">Gut & Clinical</option>
+                        <option value="Body Composition">Body Composition</option>
+                        <option value="Injury Rehabilitation">Injury Rehabilitation</option>
+                        <option value="Client Journey">Client Journey</option>
+                      </select>
+                    </div>
+
+                    <div className="story-form-group">
+                      <label className="story-form-label">
+                        <span>Tag / Sub-Label</span>
+                      </label>
+                      <input
+                        type="text"
+                        className="story-form-input"
+                        placeholder="e.g. Marathon & Running"
+                        value={storyFormData.tag}
+                        onChange={(e) => setStoryFormData({ ...storyFormData, tag: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Date & Read Time Row */}
+                  <div className="story-form-row-2">
+                    <div className="story-form-group">
+                      <label className="story-form-label">
+                        <span>Publication Date</span>
+                      </label>
+                      <input
+                        type="text"
+                        className="story-form-input"
+                        placeholder="e.g. October 2026"
+                        value={storyFormData.date}
+                        onChange={(e) => setStoryFormData({ ...storyFormData, date: e.target.value })}
+                      />
+                    </div>
+
+                    <div className="story-form-group">
+                      <label className="story-form-label">
+                        <span>Estimated Read Time</span>
+                      </label>
+                      <input
+                        type="text"
+                        className="story-form-input"
+                        placeholder="e.g. 4 min read"
+                        value={storyFormData.readTime}
+                        onChange={(e) => setStoryFormData({ ...storyFormData, readTime: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Multi-Photo Upload & Gallery Section */}
+                  <div className="story-form-group">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                      <label className="story-form-label">
+                        <Images size={16} />
+                        <span>Story Photos & Gallery ({storyFormData.images?.length || 0} attached)</span>
+                      </label>
+                      {storyFormData.images?.length > 0 && (
+                        <span style={{ fontSize: '0.78rem', color: '#1E4633', fontWeight: 600 }}>
+                          ★ First photo is the main Cover Photo
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="story-image-uploader-box">
+                      {/* Action Bar: Upload File + Add URL */}
+                      <div className="image-uploader-actions-bar">
+                        <label className="image-upload-btn-label">
+                          <UploadCloud size={16} />
+                          <span>{storyImageUploading ? 'Processing & Optimizing...' : '+ Add Photos from Device'}</span>
+                          <input
+                            type="file"
+                            multiple
+                            accept="image/*"
+                            onChange={handleStoryImagesUpload}
+                            style={{ display: 'none' }}
+                          />
+                        </label>
+
+                        <span style={{ fontSize: '0.8rem', color: '#72847A' }}>or enter photo URL:</span>
+
+                        <div className="image-url-inline-row">
+                          <input
+                            type="url"
+                            placeholder="https://example.com/photo.jpg"
+                            value={storyUrlInput}
+                            onChange={(e) => setStoryUrlInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                handleAddPhotoUrl();
+                              }
+                            }}
+                            className="story-form-input"
+                            style={{ padding: '6px 10px', fontSize: '0.84rem' }}
+                          />
+                          <button
+                            type="button"
+                            onClick={handleAddPhotoUrl}
+                            className="dash-btn dash-btn-secondary"
+                            style={{ padding: '6px 12px', fontSize: '0.82rem' }}
+                          >
+                            + Add URL
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Photo Thumbnails Grid */}
+                      {storyFormData.images && storyFormData.images.length > 0 ? (
+                        <div className="story-photos-manage-grid">
+                          {storyFormData.images.map((imgUrl, idx) => (
+                            <div key={idx} className={`story-photo-item ${idx === 0 ? 'is-cover' : ''}`}>
+                              <img src={imgUrl} alt={`Photo ${idx + 1}`} className="story-photo-thumb" />
+                              
+                              <div className="story-photo-badge-row">
+                                {idx === 0 ? (
+                                  <span className="cover-photo-badge">★ Cover</span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSetCoverPhoto(idx)}
+                                    className="make-cover-btn"
+                                    title="Set as main cover photo"
+                                  >
+                                    Make Cover
+                                  </button>
+                                )}
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemovePhoto(idx)}
+                                  className="delete-photo-btn"
+                                  title="Remove photo from story"
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="image-empty-gallery-hint">
+                          <Images size={28} color="#DEC89A" />
+                          <p>No photos attached yet. You can attach multiple photos to showcase athlete progress, food plates, or clinical protocols.</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Excerpt / Summary */}
+                  <div className="story-form-group">
+                    <label className="story-form-label">
+                      <span>Short Summary / Excerpt *</span>
+                    </label>
+                    <textarea
+                      rows={2}
+                      className="story-form-textarea"
+                      placeholder="A short 1-2 sentence overview shown on the story card on the website..."
+                      value={storyFormData.excerpt}
+                      onChange={(e) => setStoryFormData({ ...storyFormData, excerpt: e.target.value })}
+                      required
+                    />
+                  </div>
+
+                  {/* Manual Story Content */}
+                  <div className="story-form-group">
+                    <label className="story-form-label">
+                      <span>Full Story Content (Type manually) *</span>
+                    </label>
+                    <textarea
+                      rows={12}
+                      className="story-form-textarea large"
+                      placeholder="Type the full story here...&#10;&#10;Use blank lines for paragraphs.&#10;Use '## Section Title' or '### Subsection' for headings.&#10;Use '- Bullet point' or '1. Numbered point' for lists.&#10;Use '**bold text**' to highlight key words."
+                      value={storyFormData.content}
+                      onChange={(e) => setStoryFormData({ ...storyFormData, content: e.target.value })}
+                      required
+                    />
+                    <span style={{ fontSize: '0.78rem', color: '#72847A', marginTop: '2px' }}>
+                      Formatting tip: Blank lines separate paragraphs; '## ' creates headings; '- ' creates bullet points.
+                    </span>
+                  </div>
+
+                  {/* Publish Status Toggle */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '6px 0' }}>
+                    <input
+                      type="checkbox"
+                      id="publish-toggle"
+                      checked={storyFormData.published}
+                      onChange={(e) => setStoryFormData({ ...storyFormData, published: e.target.checked })}
+                      style={{ width: '18px', height: '18px', accentColor: '#1E4633', cursor: 'pointer' }}
+                    />
+                    <label htmlFor="publish-toggle" style={{ fontSize: '0.9rem', fontWeight: 600, color: '#0E261C', cursor: 'pointer' }}>
+                      Publish immediately on website (uncheck to save as draft)
+                    </label>
+                  </div>
+                </div>
+
+                <div className="story-editor-footer">
+                  <button
+                    type="button"
+                    onClick={() => setIsStoryModalOpen(false)}
+                    className="dash-btn dash-btn-secondary"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="dash-btn-primary"
+                    disabled={storyImageUploading}
+                  >
+                    <CheckCircle size={16} />
+                    <span>{editingStoryId ? 'Save Changes' : 'Publish Story'}</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </main>
 
     </div>
