@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import Navbar from './components/Navbar';
-import CredentialsBar from './components/CredentialsBar';
 import ScrollExpandSection from './components/ScrollExpandSection';
 import HowItWorks from './components/HowItWorks';
 import AboutShivangi from './components/AboutShivangi';
@@ -94,8 +93,6 @@ export default function App() {
         {/* Cinematic ScrollExpand Showcase - comes in first as the hero experience */}
         <ScrollExpandSection onOpenBooking={handleOpenBooking} />
 
-        {/* Credentials & Institutional Affiliations Bar */}
-        <CredentialsBar />
 
         {/* Clinical Framework & Journey: How It Works */}
         <HowItWorks onOpenBooking={handleOpenBooking} />

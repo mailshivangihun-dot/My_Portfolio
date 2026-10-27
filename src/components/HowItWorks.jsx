@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
-import { 
-  ClipboardCheck, 
-  Sliders, 
-  HeartHandshake, 
-  TrendingUp, 
-  MessageSquareHeart, 
-  ShieldCheck, 
-  ArrowRight, 
+import {
+  ClipboardCheck,
+  Sliders,
+  HeartHandshake,
+  TrendingUp,
+  MessageSquareHeart,
+  ShieldCheck,
+  ArrowRight,
   Calendar,
-  Sparkles,
   CheckCircle2
 } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollAnimations';
@@ -34,38 +33,38 @@ export default function HowItWorks({ onOpenBooking }) {
     },
     {
       number: '03',
-      title: 'Support',
-      description: 'Our team provides continuous support and guidance throughout your journey.',
-      icon: HeartHandshake,
-      details: 'Direct messaging, weekly habit check-ins & real-time answers.',
-    },
-    {
-      number: '04',
       title: 'Progress Tracking',
       description: 'We monitor your progress and adjust the plan as needed to ensure success.',
       icon: TrendingUp,
       details: 'Energy levels, recovery speed, body composition & stamina metrics.',
     },
     {
-      number: '05',
-      title: 'Feedback',
-      description: 'Your feedback is crucial. We listen and adapt to make sure you\'re on the right track.',
-      icon: MessageSquareHeart,
-      details: 'Collaborative adjustments based on your schedule, cravings & social life.',
+      number: '04',
+      title: 'Support',
+      description: 'Our team provides continuous support and guidance throughout your journey.',
+      icon: HeartHandshake,
+      details: 'Direct messaging, weekly habit check-ins & real-time answers.',
     },
     {
-      number: '06',
+      number: '05',
       title: 'Maintenance',
       description: 'Once you achieve your goals, we help you maintain a healthy lifestyle for the long term.',
       icon: ShieldCheck,
       details: 'Permanent lifestyle strategies, intuitive fueling & sustainable vitality.',
     },
+    {
+      number: '06',
+      title: 'Feedback',
+      description: 'Your feedback is crucial. We listen and adapt to make sure you\'re on the right track.',
+      icon: MessageSquareHeart,
+      details: 'Collaborative adjustments based on your schedule, cravings & social life.',
+    },
   ];
 
   return (
-    <section 
-      id="how-it-works" 
-      ref={sectionRef} 
+    <section
+      id="how-it-works"
+      ref={sectionRef}
       style={{
         position: 'relative',
         background: 'linear-gradient(168deg, #376648 0%, #2E5A3D 50%, #244931 100%)',
@@ -75,7 +74,7 @@ export default function HowItWorks({ onOpenBooking }) {
       }}
     >
       {/* Ambient Botanical Glows */}
-      <div 
+      <div
         style={{
           position: 'absolute',
           top: '-15%',
@@ -87,7 +86,7 @@ export default function HowItWorks({ onOpenBooking }) {
           pointerEvents: 'none',
         }}
       />
-      <div 
+      <div
         style={{
           position: 'absolute',
           bottom: '-10%',
@@ -102,35 +101,12 @@ export default function HowItWorks({ onOpenBooking }) {
 
       <div className="container" style={{ position: 'relative', zIndex: 2 }}>
         {/* Section Header */}
-        <div 
+        <div
           className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}
           style={{ marginBottom: 'clamp(36px, 6vw, 64px)', textAlign: 'center' }}
         >
-          <div 
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '6px 18px',
-              borderRadius: '999px',
-              background: 'rgba(255, 255, 255, 0.12)',
-              border: '1px solid rgba(255, 255, 255, 0.22)',
-              color: '#DEC89A',
-              fontSize: '0.8rem',
-              fontWeight: 700,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              marginBottom: '20px',
-              backdropFilter: 'blur(8px)',
-              maxWidth: '100%',
-              boxSizing: 'border-box',
-            }}
-          >
-            <Sparkles size={14} style={{ flexShrink: 0 }} />
-            <span>The Clinical Methodology</span>
-          </div>
 
-          <h2 
+          <h2
             style={{
               fontFamily: 'var(--font-heading)',
               fontSize: 'clamp(2rem, 5vw, 4.2rem)',
@@ -145,7 +121,7 @@ export default function HowItWorks({ onOpenBooking }) {
             How It Works
           </h2>
 
-          <p 
+          <p
             style={{
               fontSize: 'clamp(0.98rem, 2vw, 1.15rem)',
               color: 'rgba(250, 248, 245, 0.88)',
@@ -154,13 +130,13 @@ export default function HowItWorks({ onOpenBooking }) {
               lineHeight: 1.7,
             }}
           >
-            A high-touch, science-backed framework designed to transform your relationship with food, 
-            optimize performance, and build lifelong metabolic vitality.
+            A science-backed framework designed to transform your relationship with food,
+            optimize performance and build lifelong metabolic vitality.
           </p>
         </div>
 
         {/* 6 Steps Grid (2 rows x 3 columns on desktop) */}
-        <div 
+        <div
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
@@ -181,42 +157,42 @@ export default function HowItWorks({ onOpenBooking }) {
                 className={`reveal-init stagger-${(index % 3) + 1} ${isRevealed ? 'revealed' : ''}`}
                 style={{
                   position: 'relative',
-                  background: isHovered 
-                    ? 'rgba(255, 255, 255, 0.12)' 
+                  background: isHovered
+                    ? 'rgba(255, 255, 255, 0.12)'
                     : 'rgba(255, 255, 255, 0.07)',
                   backdropFilter: 'blur(16px)',
                   WebkitBackdropFilter: 'blur(16px)',
                   borderRadius: '24px',
-                  border: isHovered 
-                    ? '1px solid rgba(222, 200, 154, 0.55)' 
+                  border: isHovered
+                    ? '1px solid rgba(222, 200, 154, 0.55)'
                     : '1px solid rgba(255, 255, 255, 0.14)',
                   padding: 'clamp(24px, 4vw, 36px) clamp(18px, 4vw, 32px)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '16px',
                   transform: isHovered ? 'translateY(-6px)' : 'translateY(0)',
-                  boxShadow: isHovered 
-                    ? '0 20px 40px rgba(0, 0, 0, 0.25), 0 0 24px rgba(222, 200, 154, 0.15)' 
+                  boxShadow: isHovered
+                    ? '0 20px 40px rgba(0, 0, 0, 0.25), 0 0 24px rgba(222, 200, 154, 0.15)'
                     : '0 8px 24px rgba(0, 0, 0, 0.12)',
                   transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
                   cursor: 'default',
                 }}
               >
                 {/* Card Header: Number Badge & Icon */}
-                <div 
+                <div
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                   }}
                 >
-                  <div 
+                  <div
                     style={{
                       width: '48px',
                       height: '48px',
                       borderRadius: '14px',
-                      background: isHovered 
-                        ? 'rgba(222, 200, 154, 0.22)' 
+                      background: isHovered
+                        ? 'rgba(222, 200, 154, 0.22)'
                         : 'rgba(255, 255, 255, 0.12)',
                       border: '1px solid rgba(255, 255, 255, 0.2)',
                       display: 'flex',
@@ -229,7 +205,7 @@ export default function HowItWorks({ onOpenBooking }) {
                     <Icon size={22} />
                   </div>
 
-                  <span 
+                  <span
                     style={{
                       fontFamily: 'var(--font-heading)',
                       fontSize: '1.4rem',
@@ -243,7 +219,7 @@ export default function HowItWorks({ onOpenBooking }) {
                 </div>
 
                 {/* Title */}
-                <h3 
+                <h3
                   style={{
                     fontSize: '1.4rem',
                     fontWeight: 600,
@@ -257,7 +233,7 @@ export default function HowItWorks({ onOpenBooking }) {
                 </h3>
 
                 {/* Primary Description from Slide */}
-                <p 
+                <p
                   style={{
                     fontSize: '1.02rem',
                     lineHeight: 1.68,
@@ -269,7 +245,7 @@ export default function HowItWorks({ onOpenBooking }) {
                 </p>
 
                 {/* Subtle Clinical Detail Tag */}
-                <div 
+                <div
                   style={{
                     marginTop: 'auto',
                     paddingTop: '16px',
@@ -291,7 +267,7 @@ export default function HowItWorks({ onOpenBooking }) {
         </div>
 
         {/* Bottom CTA Card */}
-        <div 
+        <div
           className={`reveal-init ${isRevealed ? 'revealed' : ''}`}
           style={{
             background: 'rgba(0, 0, 0, 0.22)',
@@ -307,7 +283,7 @@ export default function HowItWorks({ onOpenBooking }) {
           }}
         >
           <div>
-            <h4 
+            <h4
               style={{
                 fontSize: 'clamp(1.15rem, 3vw, 1.35rem)',
                 fontWeight: 600,
@@ -315,9 +291,9 @@ export default function HowItWorks({ onOpenBooking }) {
                 marginBottom: '6px',
               }}
             >
-              Ready to take the first step with Shivangi Hun?
+              Ready to take the first step ?
             </h4>
-            <p 
+            <p
               style={{
                 color: 'rgba(250, 248, 245, 0.82)',
                 fontSize: 'clamp(0.88rem, 1.8vw, 0.98rem)',

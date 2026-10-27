@@ -91,7 +91,6 @@ export default function Navbar({ onOpenBooking }) {
           <div className="nav-brand-text">
             <div className="nav-brand-name-row">
               <span className="nav-brand-name">Shivangi Hun</span>
-              <span className="nav-badge-uk">MSc UK</span>
             </div>
             <div className="nav-brand-subtitle">
               Sports Nutritionist & Dietitian

@@ -1,6 +1,6 @@
 import React from 'react';
 import ScrollExpand from './ScrollExpand';
-import { ArrowRight, Trophy, Sparkles, CheckCircle, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Trophy, CheckCircle } from 'lucide-react';
 
 export default function ScrollExpandSection({ onOpenBooking }) {
   return (
@@ -15,7 +15,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
       <ScrollExpand
         src="/shivangi-hun.jpg"
         alt="Shivangi Hun preparing whole food meals in kitchen"
-        title="WHERE NUTRITION MEETS BEHAVIOR"
+        title="WHERE NUTRITION MEETS BEHAVIOUR"
         scrollHint="SCROLL TO EXPAND THE STORY ↓"
         startWidth={46}
         startHeight={62}
@@ -43,31 +43,6 @@ export default function ScrollExpandSection({ onOpenBooking }) {
             boxSizing: 'border-box',
           }}
         >
-          {/* Top Tag */}
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '6px clamp(12px, 3vw, 18px)',
-              borderRadius: '999px',
-              background: 'rgba(250, 248, 245, 0.15)',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(250, 248, 245, 0.3)',
-              color: '#FAF8F5',
-              fontSize: 'clamp(0.7rem, 2vw, 0.8rem)',
-              fontWeight: 700,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              marginBottom: 'clamp(14px, 3vw, 20px)',
-              textAlign: 'center',
-              maxWidth: '100%',
-              lineHeight: 1.4,
-            }}
-          >
-            <Sparkles size={14} color="#D4AF37" style={{ flexShrink: 0 }} />
-            <span>CENTRE FOR SPORTS SCIENCE & LOUGHBOROUGH ALUMNI</span>
-          </div>
 
           {/* Main Title in Serif */}
           <h2
@@ -84,7 +59,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
               wordWrap: 'break-word',
             }}
           >
-            "Nutrition is not about restriction. It is about <span style={{ fontStyle: 'italic', color: '#DEC89A' }}>bio-individual fuel</span>."
+            "Nutrition is not <span style={{ fontStyle: 'italic', color: '#DEC89A' }}>restriction.</span>"
           </h2>
 
           <p
@@ -98,7 +73,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
               textAlign: 'center',
             }}
           >
-            A space for unlearning diet myths, rebuilding your relationship with food and finally feeling good in your body— unapologetically
+            A space for unlearning diet myths, rebuilding your relationship with food and finally feeling good in your body— unapologetically.
           </p>
 
           {/* Highlights in expanded overlay */}
@@ -128,8 +103,8 @@ export default function ScrollExpandSection({ onOpenBooking }) {
                 lineHeight: 1.35,
               }}
             >
-              <CheckCircle size={16} color="#34d399" style={{ flexShrink: 0 }} />
-              <span>MSc Loughborough Univ. UK (#1 World Sports Science)</span>
+              <Trophy size={16} color="#fbbf24" style={{ flexShrink: 0 }} />
+              <span>Lead Sports Nutritionist, CSS Sree Kanteerava</span>
             </div>
 
             <div
@@ -148,8 +123,8 @@ export default function ScrollExpandSection({ onOpenBooking }) {
                 lineHeight: 1.35,
               }}
             >
-              <Trophy size={16} color="#fbbf24" style={{ flexShrink: 0 }} />
-              <span>Lead Nutritionist, CSS Sree Kanteerava</span>
+              <CheckCircle size={16} color="#34d399" style={{ flexShrink: 0 }} />
+              <span>MSc Loughborough Uni, UK (#1 World Sports Science)</span>
             </div>
           </div>
 

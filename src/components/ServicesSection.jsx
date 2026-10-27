@@ -13,7 +13,7 @@ export default function ServicesSection({ onOpenBooking }) {
         <div className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}>
           <div className="pill-badge pill-badge-forest">
             <Trophy size={14} />
-            <span>CLINICAL & SPORTS NUTRITION PROGRAMS</span>
+            <span>OUR PROGRAMS</span>
           </div>
           <h2 className="section-title">
             Transform Your Fueling With <span style={{ fontStyle: 'italic', color: 'var(--color-leaf)' }}>Shivangi</span>
