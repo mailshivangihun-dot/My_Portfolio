@@ -1,9 +1,24 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Leaf, MapPin, ArrowUp, Heart } from 'lucide-react';
 import { LinkedinIcon, InstagramIcon } from './SocialIcons';
 import { nutritionistProfile } from '../data/nutritionData';
+import { getStoredPrograms } from '../lib/programsService';
 
 export default function Footer({ onOpenBooking }) {
+  const [footerPrograms, setFooterPrograms] = useState(() => getStoredPrograms());
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      setFooterPrograms(getStoredPrograms());
+    };
+    window.addEventListener('programs_updated', handleUpdate);
+    window.addEventListener('storage', handleUpdate);
+    return () => {
+      window.removeEventListener('programs_updated', handleUpdate);
+      window.removeEventListener('storage', handleUpdate);
+    };
+  }, []);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -179,10 +194,17 @@ export default function Footer({ onOpenBooking }) {
               Programs
             </h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <span style={{ color: '#D5DDD8', fontSize: '0.9rem' }}>Elite Athlete Fueling</span>
-              <span style={{ color: '#D5DDD8', fontSize: '0.9rem' }}>Metabolic & Fat Loss Recomp</span>
-              <span style={{ color: '#D5DDD8', fontSize: '0.9rem' }}>Clinical & Gut Restoration</span>
-              <span style={{ color: '#D5DDD8', fontSize: '0.9rem' }}>60-Min Strategy Deep Dive</span>
+              {(footerPrograms || []).filter(p => p.published !== false).slice(0, 5).map((p) => (
+                <a
+                  key={p.id}
+                  href="#services"
+                  style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }}
+                  onMouseEnter={e => e.currentTarget.style.color = '#DEC89A'}
+                  onMouseLeave={e => e.currentTarget.style.color = '#D5DDD8'}
+                >
+                  {p.title}
+                </a>
+              ))}
             </div>
           </div>
 

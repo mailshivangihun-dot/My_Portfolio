@@ -3,13 +3,15 @@ import { X, Calendar, Clock, CheckCircle, Sparkles, User, Mail, Phone, MessageSq
 import confetti from 'canvas-confetti';
 import { nutritionistProfile } from '../data/nutritionData';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { getStoredPrograms } from '../lib/programsService';
 
 export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
+  const [programsList, setProgramsList] = useState(() => getStoredPrograms());
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     phone: '',
-    program: preselectedProgram || 'Elite Athlete High-Performance Fueling',
+    program: preselectedProgram || programsList[0]?.title || 'Elite Athlete: Performance & Recovery',
     dietPreference: 'Vegetarian / Eggetarian',
     preferredDate: '',
     notes: '',
@@ -32,6 +34,18 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
       setFormData((prev) => ({ ...prev, program: preselectedProgram }));
     }
   }, [preselectedProgram]);
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      setProgramsList(getStoredPrograms());
+    };
+    window.addEventListener('programs_updated', handleUpdate);
+    window.addEventListener('storage', handleUpdate);
+    return () => {
+      window.removeEventListener('programs_updated', handleUpdate);
+      window.removeEventListener('storage', handleUpdate);
+    };
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -59,7 +73,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
         fullName: String(formData.fullName).trim(),
         email: String(formData.email).trim().toLowerCase(),
         phone: formData.phone ? String(formData.phone).trim() : '',
-        program: formData.program || 'Elite Athlete High-Performance Fueling',
+        program: formData.program || 'Elite Athlete: Performance & Recovery',
         dietPreference: formData.dietPreference || 'Vegetarian / Eggetarian',
         preferredDate: formData.preferredDate || null,
         notes: formData.notes ? String(formData.notes).trim() : '',
@@ -325,10 +339,12 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                       background: '#ffffff',
                     }}
                   >
-                    <option value="Elite Athlete High-Performance Fueling">Elite Athlete High-Performance Fueling</option>
-                    <option value="Metabolic Reset & Body Composition">Metabolic Reset & Body Composition</option>
-                    <option value="Clinical Nutrition & Gut Health Therapy">Clinical Nutrition & Gut Health Therapy</option>
-                    <option value="1-on-1 Strategic Deep Dive">1-on-1 Strategic Deep Dive (60 Min)</option>
+                    {programsList.map((p) => (
+                      <option key={p.id} value={p.title}>
+                        {p.title} {p.price ? `(${p.price} ${p.period})` : ''}
+                      </option>
+                    ))}
+                    <option value="Custom Nutritional Coaching">Custom Nutritional Coaching</option>
                   </select>
                 </div>
               </div>

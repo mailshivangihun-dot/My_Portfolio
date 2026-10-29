@@ -33,11 +33,14 @@ import {
   Edit3,
   ImageIcon,
   ExternalLink,
-  Globe
+  Globe,
+  Package,
+  RotateCcw
 } from 'lucide-react';
 import './AdminDashboard.css';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { getStoredStories, saveStoredStories, compressImage, syncStoriesWithSupabase } from '../lib/storiesService';
+import { getStoredPrograms, saveStoredPrograms, resetToDefaultPrograms } from '../lib/programsService';
 
 export default function AdminDashboard({ onExit }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -88,6 +91,25 @@ export default function AdminDashboard({ onExit }) {
   const [storySearchQuery, setStorySearchQuery] = useState('');
   const [storyCategoryFilter, setStoryCategoryFilter] = useState('all');
 
+  // Programs & Packages management state
+  const [programsList, setProgramsList] = useState(() => getStoredPrograms());
+  const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
+  const [editingProgramId, setEditingProgramId] = useState(null);
+  const [programSearchQuery, setProgramSearchQuery] = useState('');
+  const [programFormData, setProgramFormData] = useState({
+    title: '',
+    badge: 'SPECIALIZED FOR ATHLETES',
+    featured: false,
+    price: '₹2,999',
+    period: '/ month',
+    subtitle: '',
+    description: '',
+    featuresText: '',
+    idealFor: '',
+    cta: 'Select Program',
+    published: true,
+  });
+
   // Single authorized practitioner email
   const authorizedPractitionerEmail = (
     import.meta.env.VITE_PRACTITIONER_EMAIL || 'mailshivangihun@gmail.com'
@@ -126,11 +148,34 @@ export default function AdminDashboard({ onExit }) {
           setCurrentUser(session.user);
           setIsAuthenticated(true);
         } else {
+          const localSession = sessionStorage.getItem('shivangi_practitioner_auth');
+          if (localSession) {
+            try {
+              const user = JSON.parse(localSession);
+              setCurrentUser(user);
+              setIsAuthenticated(true);
+              return;
+            } catch {
+              // ignore
+            }
+          }
           setCurrentUser(null);
           setIsAuthenticated(false);
         }
       });
       subscription = data.subscription;
+
+      // Also check local session on mount if Supabase session hasn't returned one yet
+      const localSession = sessionStorage.getItem('shivangi_practitioner_auth');
+      if (localSession) {
+        try {
+          const user = JSON.parse(localSession);
+          setCurrentUser(user);
+          setIsAuthenticated(true);
+        } catch {
+          // ignore
+        }
+      }
     } else {
       // Local fallback session check if Supabase is offline/not configured
       const localSession = sessionStorage.getItem('shivangi_practitioner_auth');
@@ -203,7 +248,7 @@ export default function AdminDashboard({ onExit }) {
         full_name: item.fullName || 'Anonymous Client',
         email: item.email || 'client@example.com',
         phone: item.phone || '',
-        program: item.program || 'Elite Athlete High-Performance Fueling',
+        program: item.program || 'Elite Athlete: Performance & Recovery',
         diet_preference: item.dietPreference || 'Vegetarian / Eggetarian',
         preferred_date: item.preferredDate || null,
         time_slot: item.timeSlot || null,
@@ -441,6 +486,23 @@ export default function AdminDashboard({ onExit }) {
     return () => window.removeEventListener('stories_updated', handleSync);
   }, []);
 
+  // Listen to external programs update
+  useEffect(() => {
+    const handleProgramsSync = (e) => {
+      if (e.detail) {
+        setProgramsList(e.detail);
+      } else {
+        setProgramsList(getStoredPrograms());
+      }
+    };
+    window.addEventListener('programs_updated', handleProgramsSync);
+    window.addEventListener('storage', handleProgramsSync);
+    return () => {
+      window.removeEventListener('programs_updated', handleProgramsSync);
+      window.removeEventListener('storage', handleProgramsSync);
+    };
+  }, []);
+
   const handleOpenNewStory = () => {
     setEditingStoryId(null);
     setStoryUrlInput('');
@@ -629,6 +691,169 @@ export default function AdminDashboard({ onExit }) {
       (s.content || '').toLowerCase().includes((storySearchQuery || '').toLowerCase());
     const matchesCat = storyCategoryFilter === 'all' || s.category === storyCategoryFilter;
     return matchesSearch && matchesCat;
+  });
+
+  // Programs & Packages CRUD Handlers
+  const handleOpenNewProgram = () => {
+    setEditingProgramId(null);
+    setProgramFormData({
+      title: '',
+      badge: 'SPECIALIZED FOR ATHLETES',
+      featured: false,
+      price: '₹2,999',
+      period: '/ month',
+      subtitle: 'Custom Coaching (1 month · 4 sessions · 30 min each)',
+      description: 'Comprehensive sports nutrition and metabolic fueling strategy tailored to your athletic calendar and routine.',
+      featuresText: '4 one-on-one sessions (30 minutes each) over the month\nPerformance nutrition plan matched to your training phase\nRecovery nutrition protocol for post-training and post-competition\nHydration and sweat-loss guidance\nSupplement review and safe-use guidance\nBody composition check-ins\nChat support between sessions',
+      idealFor: 'Athletes, competitive runners, and fitness enthusiasts aiming for peak performance.',
+      cta: 'Select Program',
+      published: true,
+    });
+    setIsProgramModalOpen(true);
+  };
+
+  const handleOpenEditProgram = (program) => {
+    setEditingProgramId(program.id);
+    setProgramFormData({
+      title: program.title || '',
+      badge: program.badge || '',
+      featured: Boolean(program.featured),
+      price: program.price || '',
+      period: program.period || '/ month',
+      subtitle: program.subtitle || '',
+      description: program.description || '',
+      featuresText: Array.isArray(program.features) ? program.features.join('\n') : '',
+      idealFor: program.idealFor || '',
+      cta: program.cta || `Select ${program.title?.split(' ')[0] || 'Program'}`,
+      published: program.published !== false,
+    });
+    setIsProgramModalOpen(true);
+  };
+
+  const handleSaveProgram = (e) => {
+    e.preventDefault();
+    if (!programFormData.title.trim()) {
+      alert('Please enter a package title.');
+      return;
+    }
+    if (!programFormData.price.trim()) {
+      alert('Please enter a package price.');
+      return;
+    }
+
+    const current = getStoredPrograms();
+    const parsedFeatures = (programFormData.featuresText || '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+
+    const programDataToSave = {
+      title: programFormData.title.trim(),
+      badge: programFormData.badge.trim(),
+      featured: Boolean(programFormData.featured),
+      price: programFormData.price.trim(),
+      period: programFormData.period.trim() || '/ month',
+      subtitle: programFormData.subtitle.trim(),
+      description: programFormData.description.trim(),
+      features: parsedFeatures,
+      idealFor: programFormData.idealFor.trim(),
+      cta: programFormData.cta.trim() || `Select ${programFormData.title.trim().split(' ')[0]} Program`,
+      published: programFormData.published !== false,
+    };
+
+    let updated;
+    if (editingProgramId) {
+      updated = current.map((p) => {
+        if (p.id === editingProgramId) {
+          return {
+            ...p,
+            ...programDataToSave,
+            updatedAt: new Date().toISOString(),
+          };
+        }
+        return p;
+      });
+      setActionMessage('Package updated successfully!');
+    } else {
+      const newProgram = {
+        id: 'program-' + Date.now(),
+        ...programDataToSave,
+        createdAt: new Date().toISOString(),
+      };
+      updated = [...current, newProgram];
+      setActionMessage('New package added to live website!');
+    }
+
+    saveStoredPrograms(updated);
+    setProgramsList(updated);
+    setIsProgramModalOpen(false);
+    setTimeout(() => setActionMessage(''), 4000);
+  };
+
+  const handleDeleteProgram = (programId, programTitle) => {
+    if (!window.confirm(`Are you sure you want to delete the package "${programTitle}"? It will be removed from the website.`)) {
+      return;
+    }
+    const current = getStoredPrograms();
+    const updated = current.filter((p) => p.id !== programId);
+    saveStoredPrograms(updated);
+    setProgramsList(updated);
+    setActionMessage('Package removed from website.');
+    setTimeout(() => setActionMessage(''), 4000);
+  };
+
+  const handleToggleProgramPublish = (programId) => {
+    const current = getStoredPrograms();
+    const updated = current.map((p) => {
+      if (p.id === programId) {
+        const nextState = !p.published;
+        setActionMessage(nextState ? 'Package published to live site!' : 'Package hidden from site (draft).');
+        return { ...p, published: nextState };
+      }
+      return p;
+    });
+    saveStoredPrograms(updated);
+    setProgramsList(updated);
+    setTimeout(() => setActionMessage(''), 4000);
+  };
+
+  const handleToggleProgramFeatured = (programId) => {
+    const current = getStoredPrograms();
+    const updated = current.map((p) => {
+      if (p.id === programId) {
+        const nextState = !p.featured;
+        setActionMessage(nextState ? 'Package highlighted as Lead Featured program!' : 'Featured status removed.');
+        return { ...p, featured: nextState };
+      }
+      return p;
+    });
+    saveStoredPrograms(updated);
+    setProgramsList(updated);
+    setTimeout(() => setActionMessage(''), 4000);
+  };
+
+  const handleResetDefaultPrograms = () => {
+    if (!window.confirm('Reset packages to the 3 standard sports nutrition programs? Any custom packages will be replaced by the defaults.')) {
+      return;
+    }
+    resetToDefaultPrograms();
+    const defaults = getStoredPrograms();
+    setProgramsList(defaults);
+    setActionMessage('Programs reset to original defaults.');
+    setTimeout(() => setActionMessage(''), 4000);
+  };
+
+  // Filtered programs for dashboard
+  const filteredProgramsList = (programsList || []).filter((p) => {
+    const q = (programSearchQuery || '').toLowerCase();
+    return (
+      (p.title || '').toLowerCase().includes(q) ||
+      (p.badge || '').toLowerCase().includes(q) ||
+      (p.subtitle || '').toLowerCase().includes(q) ||
+      (p.description || '').toLowerCase().includes(q) ||
+      (p.idealFor || '').toLowerCase().includes(q) ||
+      (p.price || '').toLowerCase().includes(q)
+    );
   });
 
   // Export to CSV
@@ -1001,6 +1226,15 @@ export default function AdminDashboard({ onExit }) {
             <BookOpen size={18} />
             <span>My Stories Management</span>
             <span className="dash-tab-count">{storiesList.length}</span>
+          </button>
+
+          <button 
+            className={`dash-tab-btn ${activeTab === 'programs' ? 'active' : ''}`}
+            onClick={() => setActiveTab('programs')}
+          >
+            <Sparkles size={18} />
+            <span>Packages & Programs</span>
+            <span className="dash-tab-count">{programsList.length}</span>
           </button>
         </div>
 
@@ -1500,6 +1734,210 @@ export default function AdminDashboard({ onExit }) {
           </div>
         )}
 
+        {/* Packages & Programs View */}
+        {activeTab === 'programs' && (
+          <div className="dash-programs-view">
+            {/* Header & Actions Banner */}
+            <div className="dashboard-banner">
+              <div>
+                <h1 className="dashboard-title">Packages & Consultation Programs</h1>
+                <p className="dashboard-subtitle">
+                  Add, edit, or remove nutrition packages, pricing tiers, and session perks displayed in the Programs section on the live website.
+                </p>
+              </div>
+
+              <div className="stories-dash-actions">
+                <button onClick={handleOpenNewProgram} className="dash-btn-primary">
+                  <Plus size={16} />
+                  <span>Add New Package</span>
+                </button>
+                <button 
+                  onClick={handleResetDefaultPrograms} 
+                  className="dash-btn"
+                  style={{ background: '#FAF8F5', color: '#16462E', borderColor: 'rgba(22, 70, 46, 0.2)' }}
+                  title="Reset to default 3 sports nutrition programs"
+                >
+                  <RotateCcw size={15} />
+                  <span>Reset Defaults</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Metrics */}
+            <div className="metrics-grid">
+              <div className="metric-card metric-card-total">
+                <div className="metric-icon-box">
+                  <Package size={22} color="#DEC89A" />
+                </div>
+                <div>
+                  <div className="metric-label">Total Packages</div>
+                  <div className="metric-number">{programsList.length}</div>
+                </div>
+              </div>
+
+              <div className="metric-card metric-card-confirmed">
+                <div className="metric-icon-box" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
+                  <CheckCircle size={22} />
+                </div>
+                <div>
+                  <div className="metric-label">Live on Website</div>
+                  <div className="metric-number">{programsList.filter((p) => p.published !== false).length}</div>
+                </div>
+              </div>
+
+              <div className="metric-card metric-card-pending">
+                <div className="metric-icon-box" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b' }}>
+                  <Star size={22} />
+                </div>
+                <div>
+                  <div className="metric-label">Featured Lead Tier</div>
+                  <div className="metric-number" style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: '4px' }}>
+                    {programsList.find((p) => p.featured)?.title ? 'Active' : 'None'}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Filter toolbar */}
+            <div className="filter-toolbar">
+              <div className="search-box">
+                <Search size={18} className="search-icon" />
+                <input
+                  type="text"
+                  placeholder="Search packages by title, price, or target athlete..."
+                  value={programSearchQuery}
+                  onChange={(e) => setProgramSearchQuery(e.target.value)}
+                  className="search-input"
+                />
+                {programSearchQuery && (
+                  <button
+                    className="search-clear-btn"
+                    onClick={() => setProgramSearchQuery('')}
+                    title="Clear search"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Programs List / Grid */}
+            {filteredProgramsList.length === 0 ? (
+              <div className="empty-state-box" style={{ marginTop: '30px' }}>
+                <Package size={48} color="#DEC89A" />
+                <h3 className="empty-state-title">No Packages Found</h3>
+                <p className="empty-state-desc">
+                  {programSearchQuery ? 'No packages match your search query.' : 'Click "Add New Package" to create your first consultation tier.'}
+                </p>
+                <button onClick={handleOpenNewProgram} className="dash-btn-primary" style={{ marginTop: '16px' }}>
+                  <Plus size={16} />
+                  <span>Create First Package</span>
+                </button>
+              </div>
+            ) : (
+              <div className="dash-programs-grid">
+                {filteredProgramsList.map((program) => (
+                  <div 
+                    key={program.id} 
+                    className={`dash-program-card ${program.featured ? 'is-featured' : ''}`}
+                  >
+                    <div className="dash-program-card-header">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        {program.badge && (
+                          <span className="dash-program-badge">
+                            {program.badge}
+                          </span>
+                        )}
+                        {program.featured && (
+                          <span className="dash-program-lead-badge">
+                            <Star size={12} fill="#FAD02C" />
+                            <span>Featured Lead</span>
+                          </span>
+                        )}
+                      </div>
+                      <span className={`dash-story-status-badge ${program.published !== false ? 'published' : 'draft'}`}>
+                        {program.published !== false ? '● Live on Site' : '○ Draft Hidden'}
+                      </span>
+                    </div>
+
+                    <div className="dash-program-card-body">
+                      <h3 className="dash-program-title">{program.title}</h3>
+                      <div className="dash-program-price-row">
+                        <span className="dash-program-price">{program.price}</span>
+                        <span className="dash-program-period">{program.period}</span>
+                      </div>
+                      {program.subtitle && (
+                        <div className="dash-program-subtitle">{program.subtitle}</div>
+                      )}
+                      <p className="dash-program-desc">{program.description}</p>
+
+                      <div className="dash-program-inclusions-box">
+                        <strong>Inclusions ({program.features?.length || 0}):</strong>
+                        <ul className="dash-program-features-list">
+                          {(program.features || []).slice(0, 3).map((feat, fIdx) => (
+                            <li key={fIdx}>{feat}</li>
+                          ))}
+                          {(program.features || []).length > 3 && (
+                            <li style={{ color: 'var(--color-leaf)', fontStyle: 'italic', listStyle: 'none' }}>
+                              + {(program.features || []).length - 3} more items included
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+
+                      {program.idealFor && (
+                        <div className="dash-program-ideal">
+                          <strong>Ideal for:</strong> {program.idealFor}
+                        </div>
+                      )}
+
+                      <div className="dash-program-actions-row">
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                          <button
+                            onClick={() => handleOpenEditProgram(program)}
+                            className="dash-story-btn"
+                            title="Edit package content and pricing"
+                          >
+                            <Edit3 size={14} />
+                            <span>Edit</span>
+                          </button>
+
+                          <button
+                            onClick={() => handleToggleProgramPublish(program.id)}
+                            className="dash-story-btn"
+                            title={program.published !== false ? 'Hide package from website' : 'Publish package to live site'}
+                          >
+                            {program.published !== false ? <EyeOff size={14} /> : <Eye size={14} />}
+                            <span>{program.published !== false ? 'Hide' : 'Show'}</span>
+                          </button>
+
+                          <button
+                            onClick={() => handleToggleProgramFeatured(program.id)}
+                            className="dash-story-btn"
+                            title="Toggle featured dark green luxury highlight"
+                            style={program.featured ? { color: '#B45309', borderColor: 'rgba(245, 158, 11, 0.4)', background: '#FEF3C7' } : {}}
+                          >
+                            <Star size={14} fill={program.featured ? '#F59E0B' : 'none'} />
+                            <span>{program.featured ? 'Featured' : 'Feature'}</span>
+                          </button>
+                        </div>
+
+                        <button
+                          onClick={() => handleDeleteProgram(program.id, program.title)}
+                          className="dash-story-btn dash-story-btn-delete"
+                          title="Delete this package"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Story Editor & Manual Content Modal */}
         {isStoryModalOpen && (
           <div className="story-editor-modal-overlay" onClick={() => setIsStoryModalOpen(false)}>
@@ -1768,6 +2206,218 @@ export default function AdminDashboard({ onExit }) {
                   >
                     <CheckCircle size={16} />
                     <span>{editingStoryId ? 'Save Changes' : 'Publish Story'}</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* Package / Program Editor Modal */}
+        {isProgramModalOpen && (
+          <div className="story-editor-modal-overlay" onClick={() => setIsProgramModalOpen(false)}>
+            <div className="story-editor-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '820px' }}>
+              <div className="story-editor-header">
+                <div>
+                  <h3>{editingProgramId ? 'Modify Package' : 'Add New Consultation Package'}</h3>
+                  <p style={{ margin: '3px 0 0', fontSize: '0.8rem', color: '#72847A' }}>
+                    Configure the title, badge, pricing, inclusions, and CTA button displayed on the live website.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setIsProgramModalOpen(false)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: '#72847A',
+                    padding: '6px',
+                    borderRadius: '8px',
+                  }}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveProgram}>
+                <div className="story-editor-body">
+                  {/* Title & Badge */}
+                  <div className="story-form-row-2">
+                    <div className="story-form-group">
+                      <label className="story-form-label">
+                        <span>Package Title *</span>
+                      </label>
+                      <input
+                        type="text"
+                        className="story-form-input"
+                        placeholder="e.g. Elite Athlete: Performance & Recovery"
+                        value={programFormData.title}
+                        onChange={(e) => setProgramFormData({ ...programFormData, title: e.target.value })}
+                        required
+                      />
+                    </div>
+
+                    <div className="story-form-group">
+                      <label className="story-form-label">
+                        <span>Badge / Tag</span>
+                      </label>
+                      <input
+                        type="text"
+                        className="story-form-input"
+                        placeholder="e.g. SPECIALIZED FOR ATHLETES, MOST POPULAR, AGES 5–15"
+                        value={programFormData.badge}
+                        onChange={(e) => setProgramFormData({ ...programFormData, badge: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Price & Period */}
+                  <div className="story-form-row-2">
+                    <div className="story-form-group">
+                      <label className="story-form-label">
+                        <span>Price *</span>
+                      </label>
+                      <input
+                        type="text"
+                        className="story-form-input"
+                        placeholder="e.g. ₹4,999"
+                        value={programFormData.price}
+                        onChange={(e) => setProgramFormData({ ...programFormData, price: e.target.value })}
+                        required
+                      />
+                    </div>
+
+                    <div className="story-form-group">
+                      <label className="story-form-label">
+                        <span>Billing Period / Unit</span>
+                      </label>
+                      <input
+                        type="text"
+                        className="story-form-input"
+                        placeholder="e.g. / month, / 8 weeks, / session"
+                        value={programFormData.period}
+                        onChange={(e) => setProgramFormData({ ...programFormData, period: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Subtitle */}
+                  <div className="story-form-group">
+                    <label className="story-form-label">
+                      <span>Subtitle / Session Schedule</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="story-form-input"
+                      placeholder="e.g. Custom Monthly Coaching (1 month · 4 sessions · 30 min each)"
+                      value={programFormData.subtitle}
+                      onChange={(e) => setProgramFormData({ ...programFormData, subtitle: e.target.value })}
+                    />
+                  </div>
+
+                  {/* Description */}
+                  <div className="story-form-group">
+                    <label className="story-form-label">
+                      <span>Program Description *</span>
+                    </label>
+                    <textarea
+                      className="story-form-textarea"
+                      placeholder="Detailed explanation of what this sports nutrition program achieves and how it is planned around training..."
+                      value={programFormData.description}
+                      onChange={(e) => setProgramFormData({ ...programFormData, description: e.target.value })}
+                      rows={3}
+                      required
+                    />
+                  </div>
+
+                  {/* What's included / Inclusions */}
+                  <div className="story-form-group">
+                    <label className="story-form-label" style={{ justifyContent: 'space-between' }}>
+                      <span>What&rsquo;s Included (Session Perks & Inclusions)</span>
+                      <span style={{ fontSize: '0.74rem', fontWeight: 500, color: '#72847A' }}>1 per line</span>
+                    </label>
+                    <textarea
+                      className="story-form-textarea large"
+                      placeholder={`4 one-on-one sessions (30 minutes each) over the month\nPerformance nutrition plan matched to your training phase\nRecovery nutrition protocol for post-training and post-competition\nHydration and sweat-loss guidance\nSupplement review and safe-use guidance`}
+                      value={programFormData.featuresText}
+                      onChange={(e) => setProgramFormData({ ...programFormData, featuresText: e.target.value })}
+                      rows={6}
+                    />
+                  </div>
+
+                  {/* Ideal For and CTA Button */}
+                  <div className="story-form-row-2">
+                    <div className="story-form-group">
+                      <label className="story-form-label">
+                        <span>Ideal For (Target Audience)</span>
+                      </label>
+                      <input
+                        type="text"
+                        className="story-form-input"
+                        placeholder="e.g. State and national-level athletes, sprinters, runners..."
+                        value={programFormData.idealFor}
+                        onChange={(e) => setProgramFormData({ ...programFormData, idealFor: e.target.value })}
+                      />
+                    </div>
+
+                    <div className="story-form-group">
+                      <label className="story-form-label">
+                        <span>CTA Button Text</span>
+                      </label>
+                      <input
+                        type="text"
+                        className="story-form-input"
+                        placeholder="e.g. Select Elite Program"
+                        value={programFormData.cta}
+                        onChange={(e) => setProgramFormData({ ...programFormData, cta: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Toggles */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', background: '#F8FAF7', padding: '16px 20px', borderRadius: '14px', border: '1px solid rgba(14, 38, 28, 0.08)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <input
+                        type="checkbox"
+                        id="featured-toggle"
+                        checked={programFormData.featured}
+                        onChange={(e) => setProgramFormData({ ...programFormData, featured: e.target.checked })}
+                        style={{ width: '18px', height: '18px', accentColor: '#16462E', cursor: 'pointer' }}
+                      />
+                      <label htmlFor="featured-toggle" style={{ fontSize: '0.9rem', fontWeight: 600, color: '#0E261C', cursor: 'pointer' }}>
+                        Highlight as Featured Card (Dark botanical kale gradient with gold accents)
+                      </label>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <input
+                        type="checkbox"
+                        id="package-publish-toggle"
+                        checked={programFormData.published}
+                        onChange={(e) => setProgramFormData({ ...programFormData, published: e.target.checked })}
+                        style={{ width: '18px', height: '18px', accentColor: '#16462E', cursor: 'pointer' }}
+                      />
+                      <label htmlFor="package-publish-toggle" style={{ fontSize: '0.9rem', fontWeight: 600, color: '#0E261C', cursor: 'pointer' }}>
+                        Publish live on website immediately (uncheck to save as draft)
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="story-editor-footer">
+                  <button
+                    type="button"
+                    onClick={() => setIsProgramModalOpen(false)}
+                    className="dash-btn dash-btn-secondary"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="dash-btn-primary"
+                  >
+                    <CheckCircle size={16} />
+                    <span>{editingProgramId ? 'Save Changes' : 'Add Package to Website'}</span>
                   </button>
                 </div>
               </form>

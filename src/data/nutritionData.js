@@ -214,75 +214,67 @@ export const superfoods = [
 
 export const services = [
   {
-    id: "elite-sports",
-    title: "Elite Athlete High-Performance Fueling",
-    badge: "Specialized for Athletes",
+    id: "elite-athlete",
+    title: "Elite Athlete: Performance & Recovery",
+    badge: "SPECIALIZED FOR ATHLETES",
     featured: true,
-    price: "Custom Monthly Coaching",
-    period: "for Track, Marathoners, Swimmers & Pro Competitors",
-    description: "The gold standard sports science nutrition program tailored specifically for competitive athletes preparing for national trials, meets, or marathons.",
+    price: "₹4,999",
+    period: "/ month",
+    subtitle: "Custom Monthly Coaching (1 month · 4 sessions · 30 min each)",
+    description: "A sports nutrition program for competitive athletes who want to perform at their peak and recover faster. Your fueling, hydration, and recovery are planned around your training load and competition calendar.",
     features: [
-      "Full Metabolic Energy & Glycogen Periodization Blueprint",
-      "Competition Day Timing (Pre-race, Intra-race & Recovery Fuel)",
-      "Hydration & Sweat Sodium Rate Calculation",
-      "Informed-Sport Certified Supplement Audit & Protocol",
-      "Weekly Body Composition & DEXA/Skinfold Tracking",
-      "Direct 1-on-1 Voice & Chat Consultation Access"
+      "4 one-on-one sessions (30 minutes each) over the month",
+      "Performance nutrition plan matched to your training phase",
+      "Recovery nutrition protocol for post-training and post-competition",
+      "Competition-day timing (pre-event, during-event, and recovery fuel)",
+      "Hydration and sweat-loss guidance",
+      "Supplement review and safe-use guidance",
+      "Body composition check-ins",
+      "Chat support between sessions"
     ],
-    idealFor: "Competitive sprinters, endurance runners, badminton/tennis athletes & powerlifters."
+    idealFor: "State and national-level athletes, sprinters, endurance runners, swimmers, and team-sport players training at a competitive level.",
+    cta: "Select Elite Program"
   },
   {
-    id: "metabolic-reset",
-    title: "Metabolic Reset & Body Composition",
-    badge: "Most Popular",
+    id: "young-athlete",
+    title: "Young Athlete Program",
+    badge: "AGES 5–15",
     featured: false,
-    price: "12-Week Intensive Program",
-    period: "Sustainable Fat Loss & Muscle Tone",
-    description: "Reverse metabolic slowdown, banish constant hunger, and build lean functional muscle without resorting to starvation or boring boiled food.",
+    price: "₹2,999",
+    period: "/ month",
+    subtitle: "Performance + Habit Building (1 month · 4 sessions · 30 min each)",
+    description: "Young athletes need nutrition that supports growth, energy, and sport, without restriction or fad diets. This program builds lasting healthy eating habits while fueling training and school life.",
     features: [
-      "Custom Macro & Caloric Prescription for Your Routine",
-      "Insulin Sensitivity & Hormonal Balance Protocol (PCOS / Thyroid)",
-      "Dynamic Weekly Meal Plans Featuring Local & Home-Cooked Dishes",
-      "Dining Out & Social Travel Survival Guide",
-      "Bi-Weekly Video Consultations & Habit Strategy Adjustments",
-      "Exclusive High-Protein Recipe & Meal Prep Guides"
+      "4 sessions (30 minutes each) with the athlete and parents",
+      "Age-appropriate fueling plan for training, school, and match days",
+      "Healthy habit building: meals, snacks, hydration, and sleep routines",
+      "Simple, kid-friendly meal ideas using home-cooked foods",
+      "Guidance for parents on tiffin boxes, tournament days, and travel",
+      "Growth and energy tracking",
+      "Chat support for parents between sessions"
     ],
-    idealFor: "Busy professionals, corporate leaders, and individuals seeking permanent body recomposition."
+    idealFor: "School-going athletes (5–15 years) in academies, school teams, or district and state-level training, and parents who want to build the right food habits early.",
+    cta: "Select Young Athlete Program"
   },
   {
-    id: "clinical-wellness",
-    title: "Clinical Nutrition & Gut Health Therapy",
-    badge: "Medical & Gut Health",
+    id: "weight-management",
+    title: "Weight Management & Body Composition",
+    badge: "MOST POPULAR",
     featured: false,
-    price: "Comprehensive 8-Week Protocol",
-    period: "Restorative Cellular Health",
-    description: "Address chronic inflammation, IBS, bloating, high cholesterol, pre-diabetes, and hormonal imbalances with evidence-based clinical dietetics.",
+    price: "₹1,499",
+    period: "/ month",
+    subtitle: "Sustainable Fat Loss & Muscle Tone (1 month · 2 sessions · 30 min each)",
+    description: "A practical, no-crash-diet program to help you lose fat, build lean muscle, and improve body composition using the food you already eat. Sessions are spaced every 14 days so you have time to apply the plan and see progress.",
     features: [
-      "In-Depth Blood Chemistry & Biomarker Review",
-      "Anti-Inflammatory & Gut Microbiome Restoration Protocol",
-      "Food Intolerance & Elimination-Reintroduction Strategy",
-      "Therapeutic Micronutrient Balancing (Iron, Vit D3, B12, Zinc)",
-      "Weekly Check-ins & Symptom Severity Tracking",
-      "Personalized Grocery Basket & Smart Ingredient Swaps"
+      "2 one-on-one sessions (30 minutes each), once every 14 days",
+      "Personalised calorie and macro targets",
+      "Meal plan built around local, home-cooked food",
+      "Guidance on hunger, cravings, and eating out",
+      "Progress review and plan adjustment at the second session",
+      "Simple habit goals to follow between sessions"
     ],
-    idealFor: "Those dealing with gut distress, chronic fatigue, hormonal irregularities, or metabolic markers."
-  },
-  {
-    id: "discovery-consult",
-    title: "1-on-1 Deep-Dive Strategic Consultation",
-    badge: "Single Session",
-    featured: false,
-    price: "60-Minute Comprehensive Audit",
-    period: "Immediate Action Plan",
-    description: "A focused, intensive 60-minute deep dive into your current diet, athletic routine, biomarkers, and health roadblocks with a clear 30-day roadmap.",
-    features: [
-      "60-Minute Video Consultation directly with Shivangi Hun",
-      "Full Current Dietary Intake & Macro Audit",
-      "Personalized 30-Day Fueling & Supplement Guideline PDF",
-      "Targeted Hydration & Nutrient Timing Recommendations",
-      "Q&A session on popular myths, supplements & workout nutrition"
-    ],
-    idealFor: "Anyone needing an expert second opinion or a structured kick-start to their fueling journey."
+    idealFor: "Busy professionals, students, and anyone who wants steady fat loss or muscle gain without extreme diets.",
+    cta: "Select Weight Management Program"
   }
 ];
 
