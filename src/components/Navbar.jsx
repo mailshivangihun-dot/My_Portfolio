@@ -63,9 +63,9 @@ export default function Navbar({ onOpenBooking }) {
 
   return (
     <>
-      {/* 2. Scroll-Linked Progressive Reading Progress Bar */}
-      <div 
-        className="reading-progress-bar" 
+      {/* 2. Scroll-Linked Progressive Readingg Progress Bar */}
+      <div
+        className="reading-progress-bar"
         style={{ width: `${scrollProgress}%` }}
         role="progressbar"
         aria-valuenow={Math.round(scrollProgress)}
@@ -74,33 +74,77 @@ export default function Navbar({ onOpenBooking }) {
       />
 
       {/* 4. Sticky Magnetic Smart Navigation */}
-      <header 
+      <header
         className={`nav-header ${isScrolled ? 'nav-header-scrolled' : 'nav-header-top'} ${navVisible ? 'nav-visible' : 'nav-hidden'}`}
       >
-      <div className="nav-container">
-        {/* Brand Identity */}
-        <a 
-          href="#" 
-          onClick={(e) => handleNavClick(e, '#')}
-          className="nav-brand"
-        >
-          <div className="nav-brand-logo">
-            <Leaf size={21} className="nav-leaf-icon" />
-            <span className="nav-gold-dot" />
-          </div>
-          <div className="nav-brand-text">
-            <div className="nav-brand-name-row">
-              <span className="nav-brand-name">Shivangi Hun</span>
+        <div className="nav-container">
+          {/* Brand Identity */}
+          <a
+            href="#"
+            onClick={(e) => handleNavClick(e, '#')}
+            className="nav-brand"
+          >
+            <div className="nav-brand-logo">
+              <Leaf size={21} className="nav-leaf-icon" />
+              <span className="nav-gold-dot" />
             </div>
-            <div className="nav-brand-subtitle">
-              Sports Nutritionist & Dietitian
+            <div className="nav-brand-text">
+              <div className="nav-brand-name-row">
+                <span className="nav-brand-name">Shivangi Hun</span>
+              </div>
+              <div className="nav-brand-subtitle">
+                Sports Nutritionist & Dietitian
+              </div>
             </div>
-          </div>
-        </a>
+          </a>
 
-        {/* Centered Floating Nav Dock with Spaced Words */}
-        <div className="nav-dock-container">
-          <nav className="nav-dock" aria-label="Main Navigation">
+          {/* Centered Floating Nav Dock with Spaced Words */}
+          <div className="nav-dock-container">
+            <nav className="nav-dock" aria-label="Main Navigation">
+              {navLinks.map((link) => {
+                const isActive = activeSection === link.href;
+                return (
+                  <a
+                    key={link.name}
+                    href={link.href}
+                    onClick={(e) => handleNavClick(e, link.href)}
+                    className={`nav-link-pill ${isActive ? 'active' : ''}`}
+                  >
+                    {isActive && <span className="nav-link-dot" />}
+                    <span>{link.name}</span>
+                  </a>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Action CTAs */}
+          <div className="nav-cta-wrapper">
+            <button
+              onClick={() => onOpenBooking('Navbar Header')}
+              className="nav-cta-btn"
+            >
+              <span className="nav-cta-beam" />
+              <Calendar size={16} className="nav-cta-cal-icon" />
+              <span className="nav-cta-text">Enquiry</span>
+              <ArrowUpRight size={14} className="nav-cta-arrow-icon" />
+            </button>
+
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="nav-mobile-toggle"
+              aria-label="Toggle mobile menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div className="nav-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation Menu">
             {navLinks.map((link) => {
               const isActive = activeSection === link.href;
               return (
@@ -108,72 +152,28 @@ export default function Navbar({ onOpenBooking }) {
                   key={link.name}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className={`nav-link-pill ${isActive ? 'active' : ''}`}
+                  className={`nav-mobile-link ${isActive ? 'active' : ''}`}
                 >
-                  {isActive && <span className="nav-link-dot" />}
                   <span>{link.name}</span>
+                  <ArrowUpRight size={16} style={{ opacity: 0.5 }} />
                 </a>
               );
             })}
-          </nav>
-        </div>
 
-        {/* Action CTAs */}
-        <div className="nav-cta-wrapper">
-          <button
-            onClick={() => onOpenBooking('Navbar Header')}
-            className="nav-cta-btn"
-          >
-            <span className="nav-cta-beam" />
-            <Calendar size={16} className="nav-cta-cal-icon" />
-            <span className="nav-cta-text">Enquiry</span>
-            <ArrowUpRight size={14} className="nav-cta-arrow-icon" />
-          </button>
-
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="nav-mobile-toggle"
-            aria-label="Toggle mobile menu"
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="nav-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation Menu">
-          {navLinks.map((link) => {
-            const isActive = activeSection === link.href;
-            return (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
-                className={`nav-mobile-link ${isActive ? 'active' : ''}`}
-              >
-                <span>{link.name}</span>
-                <ArrowUpRight size={16} style={{ opacity: 0.5 }} />
-              </a>
-            );
-          })}
-
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              onOpenBooking('Mobile Menu');
-            }}
-            className="btn btn-primary"
-            style={{ marginTop: '12px', width: '100%', padding: '14px', minHeight: '46px' }}
-          >
-            <Calendar size={18} />
-            <span>Enquiry</span>
-          </button>
-        </div>
-      )}
-    </header>
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenBooking('Mobile Menu');
+              }}
+              className="btn btn-primary"
+              style={{ marginTop: '12px', width: '100%', padding: '14px', minHeight: '46px' }}
+            >
+              <Calendar size={18} />
+              <span>Enquiry</span>
+            </button>
+          </div>
+        )}
+      </header>
     </>
   );
 }
