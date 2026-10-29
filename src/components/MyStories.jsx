@@ -394,7 +394,14 @@ export default function MyStories({ onOpenBooking }) {
 
       {/* Interactive Story Reading Modal */}
       {activeStory && (
-        <div className="story-modal-overlay">
+        <div 
+          className="story-modal-overlay"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              handleCloseStory();
+            }
+          }}
+        >
           {/* Accessible Backdrop Button to close dialog */}
           <button
             type="button"
@@ -408,15 +415,17 @@ export default function MyStories({ onOpenBooking }) {
             aria-modal="true"
             aria-labelledby="active-story-title"
           >
-            {/* Modal Close Button */}
-            <button 
-              type="button"
-              className="story-modal-close-btn" 
-              onClick={handleCloseStory}
-              aria-label="Close story"
-            >
-              <X size={20} />
-            </button>
+            {/* Modal Sticky Top Bar with Close Button */}
+            <div className="story-modal-top-bar">
+              <button 
+                type="button"
+                className="story-modal-close-btn" 
+                onClick={handleCloseStory}
+                aria-label="Close story"
+              >
+                <X size={20} />
+              </button>
+            </div>
 
             {/* Modal Header Image Slider */}
             {activeStoryImages.length > 0 && (
@@ -588,6 +597,18 @@ export default function MyStories({ onOpenBooking }) {
                 >
                   <span>Book Consultation</span>
                   <ChevronRight size={16} />
+                </button>
+              </div>
+
+              {/* Bottom Action / Return to Stories */}
+              <div className="story-modal-footer-nav">
+                <button
+                  type="button"
+                  className="story-modal-back-btn"
+                  onClick={handleCloseStory}
+                >
+                  <X size={15} />
+                  <span>Close Story</span>
                 </button>
               </div>
             </div>
