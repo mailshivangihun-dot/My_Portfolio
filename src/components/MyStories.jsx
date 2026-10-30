@@ -272,45 +272,54 @@ export default function MyStories({ onOpenBooking }) {
             </button>
           </div>
         </div>
+      </div>
 
-        {/* Stories Display: Interactive 3D Circular Carousel or Classic Grid */}
-        {filteredStories.length === 0 ? (
+      {/* Stories Display: Interactive 3D Circular Carousel or Classic Grid */}
+      {filteredStories.length === 0 ? (
+        <div className="container">
           <div className="stories-empty-box">
             <BookOpen size={36} color="var(--color-forest)" />
             <h3>No stories available yet</h3>
             <p>New case studies and athlete journeys are published regularly from the clinic.</p>
           </div>
-        ) : viewMode === 'carousel' ? (
-          <div className={`stories-carousel-section reveal-init ${isRevealed ? 'revealed' : ''}`}>
-            <div className="stories-carousel-stage-wrapper">
-              <CircularCarousel
-                items={carouselItems}
-                preset="cylinder"
-                intro="rise"
-                cardWidth={340}
-                aspectRatio={1.2}
-                gap={36}
-                speed={16}
-                autoplay="drift"
-                pauseOnHover={false}
-                tilt={-4}
-                captions={true}
-                fadeColor="#F8FAF7"
-                onItemClick={(item) => {
-                  const targetStory = item?.story;
-                  if (targetStory) {
-                    handleOpenStory(targetStory);
-                  }
-                }}
-              />
-            </div>
+        </div>
+      ) : viewMode === 'carousel' ? (
+        <div className={`stories-carousel-section reveal-init ${isRevealed ? 'revealed' : ''}`}>
+          <div className="stories-carousel-stage-wrapper">
+            <CircularCarousel
+              items={carouselItems}
+              preset="cylinder"
+              intro="rise"
+              cardWidth={390}
+              aspectRatio={1.2}
+              gap={36}
+              speed={16}
+              autoplay="drift"
+              pauseOnHover={false}
+              tilt={-3.5}
+              captions={true}
+              fadeColor="#F8FAF7"
+              fitMode="height"
+              scaleFactor={0.82}
+              cornerRadius={16}
+              onItemClick={(item) => {
+                const targetStory = item?.story;
+                if (targetStory) {
+                  handleOpenStory(targetStory);
+                }
+              }}
+            />
+          </div>
 
+          <div className="container">
             <div className="stories-carousel-hint">
               <Sparkles size={14} color="var(--color-forest)" />
               <span>Drag or swipe to rotate the 3D ring • Click any card to read full clinical case study</span>
             </div>
           </div>
-        ) : (
+        </div>
+      ) : (
+        <div className="container">
           <div className="stories-grid">
             {filteredStories.map((story, idx) => {
               const coverImg = story.images?.[0] || story.imageUrl;
@@ -389,8 +398,8 @@ export default function MyStories({ onOpenBooking }) {
               );
             })}
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Interactive Story Reading Modal */}
       {activeStory && (
