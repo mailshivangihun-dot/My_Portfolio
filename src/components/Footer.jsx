@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Leaf, MapPin, ArrowUp, Heart } from 'lucide-react';
+import { Leaf, MapPin, ArrowUp, Dna } from 'lucide-react';
 import { LinkedinIcon, InstagramIcon } from './SocialIcons';
 import { nutritionistProfile } from '../data/nutritionData';
 import { getStoredPrograms } from '../lib/programsService';
 
-export default function Footer({ onOpenBooking }) {
+const CURRENT_YEAR = new Date().getFullYear();
+
+export default function Footer({ onOpenBooking: _onOpenBooking }) {
   const [footerPrograms, setFooterPrograms] = useState(() => getStoredPrograms());
 
   useEffect(() => {
@@ -34,7 +36,6 @@ export default function Footer({ onOpenBooking }) {
         position: 'relative',
       }}
     >
-
       <div className="container">
         {/* Top Call to Action Banner */}
         <div
@@ -60,7 +61,7 @@ export default function Footer({ onOpenBooking }) {
               Start Your Bio-Individual Nutrition Protocol
             </h3>
             <p style={{ color: '#D5DDD8', fontSize: 'clamp(0.9rem, 2vw, 0.98rem)', margin: 0, maxWidth: '580px' }}>
-              Whether you need race-day glycogen optimization, body recomposition, or clinical gut therapy.
+              Whether you need race-day glycogen optimization, body recomposition, or clinical DNA testing.
             </p>
           </div>
 
@@ -84,7 +85,7 @@ export default function Footer({ onOpenBooking }) {
               transition: 'all 0.3s ease',
             }}
           >
-            <span>Explore Programs</span>
+            <span>Explore Programs & Services</span>
           </a>
         </div>
 
@@ -183,18 +184,19 @@ export default function Footer({ onOpenBooking }) {
               <a href="#about" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>About Shivangi</a>
               <a href="#my-stories" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>My Stories</a>
               <a href="#how-it-works" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>How It Works</a>
+              <a href="#services" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>Programs & Services</a>
               <a href="#testimonials" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>Review</a>
               <a href="#faq" style={{ color: '#D5DDD8', fontSize: '0.9rem', transition: 'color 0.2s ease' }} onMouseEnter={(e) => e.target.style.color = '#FFFFFF'} onMouseLeave={(e) => e.target.style.color = '#D5DDD8'}>FAQ</a>
             </div>
           </div>
 
-          {/* Col 3: Programs */}
+          {/* Col 3: Programs & Services */}
           <div>
             <h4 style={{ fontSize: '0.88rem', fontWeight: 700, color: '#DEC89A', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              Programs
+              Programs & Services
             </h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {(footerPrograms || []).filter(p => p.published !== false).slice(0, 5).map((p) => (
+              {(footerPrograms || []).filter(p => p.published !== false).slice(0, 4).map((p) => (
                 <a
                   key={p.id}
                   href="#services"
@@ -205,6 +207,15 @@ export default function Footer({ onOpenBooking }) {
                   {p.title}
                 </a>
               ))}
+              <a
+                href="#dna-kit"
+                style={{ color: '#FAD02C', fontSize: '0.9rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px', transition: 'color 0.2s ease' }}
+                onMouseEnter={e => e.currentTarget.style.color = '#FFFFFF'}
+                onMouseLeave={e => e.currentTarget.style.color = '#FAD02C'}
+              >
+                <Dna size={14} />
+                <span>Sports DNA Kit</span>
+              </a>
             </div>
           </div>
 
@@ -241,7 +252,7 @@ export default function Footer({ onOpenBooking }) {
           }}
         >
           <div>
-            © {new Date().getFullYear()} Shivangi Hun Nutrition & Sports Science. All rights reserved.
+            © {CURRENT_YEAR} Shivangi Hun Nutrition & Sports Science. All rights reserved.
           </div>
 
           <div>

@@ -30,6 +30,12 @@
 .stagger-3 { transition-delay: 280ms; }
 .stagger-4 { transition-delay: 380ms; }
 .stagger-5 { transition-delay: 480ms; }
+.stagger-6 { transition-delay: 580ms; }
+
+.reveal-init.revealed:hover,
+.reveal-scale.revealed:hover {
+  transition-delay: 0ms !important;
+}
 
 /* 2. Clip-Path Geometric Reveal */
 .clip-reveal-x {

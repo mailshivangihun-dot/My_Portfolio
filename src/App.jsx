@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import ScrollExpandSection from './components/ScrollExpandSection';
 import HowItWorks from './components/HowItWorks';
@@ -11,23 +11,39 @@ import FAQSection from './components/FAQSection';
 import Footer from './components/Footer';
 import BookingModal from './components/BookingModal';
 import FloatingNutritionBg from './components/FloatingNutritionBg';
+import DnaKitPage from './components/DnaKitPage';
 
 // Lazy-load AdminDashboard so regular visitors don't load admin portal chunks upfront
 const AdminDashboard = React.lazy(() => import('./components/AdminDashboard'));
+
+function isDnaRoute(hash) {
+  return hash === '#dna-kit' || hash === '#book-dna' || hash.startsWith('#dna-');
+}
 
 export default function App() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [selectedProgram, setSelectedProgram] = useState('');
   const [currentView, setCurrentView] = useState(() => {
-    return window.location.hash === '#dashboard' || window.location.hash === '#admin' ? 'dashboard' : 'site';
+    const hash = window.location.hash;
+    if (hash === '#dashboard' || hash === '#admin') return 'dashboard';
+    if (isDnaRoute(hash)) return 'dna-kit';
+    return 'site';
   });
 
-  // Listen to hash change so visiting #dashboard or clicking links opens dashboard
-  React.useEffect(() => {
+  // Listen to hash changes for deep linking (#dashboard, #dna-kit, etc.)
+  useEffect(() => {
     const handleHash = () => {
-      if (window.location.hash === '#dashboard' || window.location.hash === '#admin') {
+      const hash = window.location.hash;
+      if (hash === '#dashboard' || hash === '#admin') {
         setCurrentView('dashboard');
-      } else if (currentView === 'dashboard') {
+      } else if (isDnaRoute(hash)) {
+        if (currentView !== 'dna-kit') {
+          setCurrentView('dna-kit');
+          if (hash === '#dna-kit' || hash === '#book-dna') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }
+      } else if (currentView !== 'site') {
         setCurrentView('site');
       }
     };
@@ -44,9 +60,25 @@ export default function App() {
     setBookingModalOpen(false);
   };
 
-  const handleOpenDashboard = () => {
-    window.location.hash = '#dashboard';
-    setCurrentView('dashboard');
+  const handleOpenDnaPage = () => {
+    window.location.hash = '#dna-kit';
+    setCurrentView('dna-kit');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleExitDnaPage = () => {
+    window.location.hash = '#services';
+    setCurrentView('site');
+    setTimeout(() => {
+      const el = document.getElementById('services');
+      if (el) {
+        const navHeight = 84;
+        const targetPos = el.getBoundingClientRect().top + window.scrollY - navHeight;
+        window.scrollTo({ top: targetPos, behavior: 'smooth' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 60);
   };
 
   const handleExitDashboard = () => {
@@ -54,7 +86,46 @@ export default function App() {
     setCurrentView('site');
   };
 
-  // If in dashboard view, render full-screen Admin Dashboard (with Practitioner Authentication)
+  const handleNavigateHomeFromNav = (href) => {
+    if (currentView !== 'site') {
+      window.location.hash = href || '';
+      setCurrentView('site');
+      setTimeout(() => {
+        if (!href || href === '#') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const target = document.querySelector(href);
+        if (target) {
+          const navHeight = 84;
+          const targetPos = target.getBoundingClientRect().top + window.scrollY - navHeight;
+          window.scrollTo({ top: targetPos, behavior: 'smooth' });
+        }
+      }, 60);
+    } else {
+      if (!href || href === '#') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const target = document.querySelector(href);
+      if (target) {
+        const navHeight = 84;
+        const targetPos = target.getBoundingClientRect().top + window.scrollY - navHeight;
+        window.scrollTo({ top: targetPos, behavior: 'smooth' });
+      }
+    }
+  };
+
+  // Dedicated View 1: DNA Kit & Sports Genomics Portal Page
+  if (currentView === 'dna-kit') {
+    return (
+      <DnaKitPage
+        onExit={handleExitDnaPage}
+      />
+    );
+  }
+
+  // Dedicated View 2: Practitioner Admin Dashboard
   if (currentView === 'dashboard') {
     return (
       <React.Suspense
@@ -86,13 +157,15 @@ export default function App() {
       <FloatingNutritionBg />
 
       {/* Top Sticky Navigation */}
-      <Navbar onOpenBooking={handleOpenBooking} />
+      <Navbar
+        onOpenBooking={handleOpenBooking}
+        onNavigateHome={handleNavigateHomeFromNav}
+      />
 
       {/* Main Content Sections */}
       <main>
         {/* Cinematic ScrollExpand Showcase - comes in first as the hero experience */}
         <ScrollExpandSection onOpenBooking={handleOpenBooking} />
-
 
         {/* Clinical Framework & Journey: How It Works */}
         <HowItWorks onOpenBooking={handleOpenBooking} />
@@ -103,8 +176,11 @@ export default function App() {
         {/* Dynamic Practitioner Stories & Athlete Case Studies */}
         <MyStories onOpenBooking={handleOpenBooking} />
 
-        {/* Consultation Programs & High-Performance Tiers */}
-        <ServicesSection onOpenBooking={handleOpenBooking} />
+        {/* Consultation Programs & High-Performance Tiers & DNA Testing */}
+        <ServicesSection
+          onOpenBooking={handleOpenBooking}
+          onOpenDnaPage={handleOpenDnaPage}
+        />
 
         {/* Interactive Feature 3: 60-Second Nutrition Diagnostic Quiz */}
         <NutritionQuiz onOpenBooking={handleOpenBooking} />
@@ -128,5 +204,3 @@ export default function App() {
     </div>
   );
 }
-
-/* for benz bro */

@@ -3,7 +3,7 @@ import { Leaf, Calendar, Menu, X, ArrowUpRight } from 'lucide-react';
 import { useScrollProgress, useSmartNavigation } from '../hooks/useScrollAnimations';
 import './Navbar.css';
 
-export default function Navbar({ onOpenBooking }) {
+export default function Navbar({ onOpenBooking, onNavigateHome }) {
   const { visible: navVisible, isScrolled } = useSmartNavigation();
   const scrollProgress = useScrollProgress();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -13,7 +13,7 @@ export default function Navbar({ onOpenBooking }) {
     { name: 'About', href: '#about' },
     { name: 'How It Works', href: '#how-it-works' },
     { name: 'My Stories', href: '#my-stories' },
-    { name: 'Programs', href: '#services' },
+    { name: 'Programs & Services', href: '#services' },
     { name: 'Review', href: '#testimonials' },
   ];
 
@@ -49,6 +49,12 @@ export default function Navbar({ onOpenBooking }) {
   const handleNavClick = (e, href) => {
     e.preventDefault();
     setMobileMenuOpen(false);
+
+    if (onNavigateHome) {
+      onNavigateHome(href);
+      return;
+    }
+
     if (href === '#') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -63,7 +69,7 @@ export default function Navbar({ onOpenBooking }) {
 
   return (
     <>
-      {/* 2. Scroll-Linked Progressive Readingg Progress Bar */}
+      {/* 2. Scroll-Linked Progressive Reading Progress Bar */}
       <div
         className="reading-progress-bar"
         style={{ width: `${scrollProgress}%` }}
