@@ -20,6 +20,7 @@ const ScrollExpand = ({
   startWidth = 42,
   startHeight = 58,
   startRadius = 24,
+  backgroundElements = null,
   endRadius = 0,
   mediaZoom = 1.35,
   scrollDistance = 1.2,
@@ -221,6 +222,7 @@ const ScrollExpand = ({
     >
       <div ref={trackRef} className="se-track relative w-full">
         <div ref={stageRef} className="se-stage sticky top-0 w-full overflow-hidden">
+          {backgroundElements}
           <div
             ref={frameRef}
             className="se-frame absolute inset-0"

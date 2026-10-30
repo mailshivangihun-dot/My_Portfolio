@@ -1,8 +1,9 @@
 import React from 'react';
+import FloatingNutritionBg from './FloatingNutritionBg';
 import ScrollExpand from './ScrollExpand';
 import { ArrowRight, Trophy, CheckCircle } from 'lucide-react';
 
-export default function ScrollExpandSection({ onOpenBooking }) {
+export default function ScrollExpandSection({ onOpenBooking: _onOpenBooking } = {}) {
   return (
     <section
       style={{
@@ -13,6 +14,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
       }}
     >
       <ScrollExpand
+        backgroundElements={<FloatingNutritionBg />}
         src="/shivangi-hun.jpg"
         alt="Shivangi Hun preparing whole food meals in kitchen"
         title="WHERE NUTRITION MEETS BEHAVIOUR"
@@ -96,6 +98,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
                 borderRadius: '999px',
                 background: 'rgba(0,0,0,0.45)',
                 backdropFilter: 'blur(8px)',
+                WebkitBackdropFilter: 'blur(8px)',
                 border: '1px solid rgba(255,255,255,0.2)',
                 fontSize: 'clamp(0.76rem, 2vw, 0.88rem)',
                 maxWidth: '100%',
@@ -103,8 +106,8 @@ export default function ScrollExpandSection({ onOpenBooking }) {
                 lineHeight: 1.35,
               }}
             >
-              <Trophy size={16} color="#fbbf24" style={{ flexShrink: 0 }} />
-              <span>Lead Sports Nutritionist, CSS Sree Kanteerava</span>
+              <Trophy size={16} color="#DEC89A" style={{ flexShrink: 0 }} />
+              <span>Lead Performance Nutritionist, CSS</span>
             </div>
 
             <div
@@ -116,6 +119,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
                 borderRadius: '999px',
                 background: 'rgba(0,0,0,0.45)',
                 backdropFilter: 'blur(8px)',
+                WebkitBackdropFilter: 'blur(8px)',
                 border: '1px solid rgba(255,255,255,0.2)',
                 fontSize: 'clamp(0.76rem, 2vw, 0.88rem)',
                 maxWidth: '100%',
@@ -153,6 +157,7 @@ export default function ScrollExpandSection({ onOpenBooking }) {
                 color: '#FAF8F5',
                 border: '1px solid rgba(250, 248, 245, 0.35)',
                 backdropFilter: 'blur(8px)',
+                WebkitBackdropFilter: 'blur(8px)',
                 padding: 'clamp(12px, 3vw, 16px) clamp(18px, 4vw, 30px)',
                 fontSize: 'clamp(0.88rem, 2vw, 1rem)',
               }}

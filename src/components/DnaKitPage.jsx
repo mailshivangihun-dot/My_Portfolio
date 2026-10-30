@@ -33,7 +33,6 @@ import {
 import confetti from 'canvas-confetti';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useScrollProgress, useParallax } from '../hooks/useScrollAnimations';
-import FloatingNutritionBg from './FloatingNutritionBg';
 import './DnaKitPage.css';
 
 export default function DnaKitPage({ onExit }) {
@@ -481,8 +480,6 @@ Client Notes: ${formData.notes || 'None provided'}`;
 
   return (
     <div className="dna-page-root" ref={containerRef}>
-      {/* 3D Fruits & Vegetables Floating Background */}
-      <FloatingNutritionBg />
 
       {/* Top Reading Progress Bar */}
       <div

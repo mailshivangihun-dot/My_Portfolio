@@ -322,6 +322,7 @@
 
 /* Sticky top bar: zero-height so it takes no layout space and doesn't push or constrain the hero */
 .story-modal-top-bar {
+  position: -webkit-sticky;
   position: sticky;
   top: 0;
   z-index: 30;

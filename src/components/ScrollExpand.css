@@ -29,6 +29,7 @@
 }
 
 .se-stage {
+  position: -webkit-sticky;
   position: sticky;
   top: 0;
   width: 100%;
@@ -39,6 +40,7 @@
 .se-frame {
   position: absolute;
   inset: 0;
+  z-index: 2;
   clip-path: inset(21% 29% 21% 29% round 24px);
   will-change: clip-path;
   overflow: hidden;
@@ -82,6 +84,7 @@
 .se-title {
   position: absolute;
   inset: 0;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -101,6 +104,7 @@
 
 .se-hint {
   position: absolute;
+  z-index: 3;
   left: 0;
   right: 0;
   bottom: 28px;

@@ -10,7 +10,6 @@ import Testimonials from './components/Testimonials';
 import FAQSection from './components/FAQSection';
 import Footer from './components/Footer';
 import BookingModal from './components/BookingModal';
-import FloatingNutritionBg from './components/FloatingNutritionBg';
 import DnaKitPage from './components/DnaKitPage';
 
 // Lazy-load AdminDashboard so regular visitors don't load admin portal chunks upfront
@@ -153,8 +152,6 @@ export default function App() {
 
   return (
     <div className="app-root">
-      {/* Floating Living Nutrition Whole-Food Ambient Elements */}
-      <FloatingNutritionBg />
 
       {/* Top Sticky Navigation */}
       <Navbar
