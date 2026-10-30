@@ -119,7 +119,7 @@ const OVERLAP = 2.5;
 const DRAG_THRESHOLD = 5;
 const SPRING = 118;
 const SETTLE_SPEED = 9;
-const CAPTION_SPACE = 76;
+const CAPTION_SPACE = 115;
 const SWAP_LENGTH = 700;
 const SWAP_SPREAD = 420;
 const TO_RAD = Math.PI / 180;
@@ -199,6 +199,8 @@ const CircularCarousel = ({
   innerShade = 0.6,
   cornerRadius = 12,
   captions = false,
+  fitMode = 'auto',
+  scaleFactor = 1,
   onChange,
   onItemClick,
   className = '',
@@ -310,6 +312,8 @@ const CircularCarousel = ({
     stretch: reduced ? 0 : clamp(stretch, 0, 1),
     depthFade: clamp(depthFade, 0, 1),
     captions,
+    fitMode,
+    scaleFactor,
     reduced
   };
   const settingsRef = useRef(settings);
@@ -443,9 +447,18 @@ const CircularCarousel = ({
       }
       const spanX = Math.max(maxX - minX, 1);
       const spanY = Math.max(maxY - minY, 1);
-      const fit = Math.min(1, width / spanX, height / spanY);
+      let fit;
+      if (s.fitMode === 'height') {
+        const targetFit = (height / spanY) * (s.scaleFactor || 1);
+        const mobileMax = (width * 0.94) / s.cardW;
+        fit = Math.min(targetFit, mobileMax);
+      } else if (s.fitMode === 'fill') {
+        fit = Math.max(width / spanX, height / spanY) * (s.scaleFactor || 1);
+      } else {
+        fit = Math.min(1, width / spanX, height / spanY) * (s.scaleFactor || 1);
+      }
       state.fit = fit;
-      state.shift = -((minY + maxY) / 2) * fit - room / 2;
+      state.shift = -((minY + maxY) / 2) * fit - room * 0.52;
       state.drop = s.axis === 'x' ? (rect.width / fit) * 0.55 + s.cardW : (rect.height / fit) * 0.55 + s.cardH;
       stage.style.perspective = `${P}px`;
       stage.style.transform = `translate3d(0, ${state.shift}px, 0) scale(${fit})`;
@@ -677,7 +690,7 @@ const CircularCarousel = ({
   useLayoutEffect(() => {
     measureRef.current();
     wakeRef.current();
-  }, [radius, cardW, cardH, tiltValue, perspective, preset, captions, count]);
+  }, [radius, cardW, cardH, tiltValue, perspective, preset, captions, count, fitMode, scaleFactor]);
 
   useEffect(() => {
     wakeRef.current();
@@ -943,7 +956,12 @@ const CircularCarousel = ({
       </div>
       {captions && current && (
         <div className="circular-carousel__caption" aria-hidden="true">
-          <span key={active} className="circular-carousel__title">
+          <span 
+            key={active} 
+            className="circular-carousel__title"
+            onClick={() => onItemClick?.(current, active)}
+            style={{ pointerEvents: 'auto', cursor: 'pointer' }}
+          >
             {current.title || current.alt}
             {current.subtitle && <span className="circular-carousel__subtitle">{current.subtitle}</span>}
           </span>

@@ -6,6 +6,12 @@
   background: var(--bg-primary, #FAF8F5);
   position: relative;
   overflow: hidden;
+  padding-top: clamp(40px, 5vw, 68px);
+  padding-bottom: clamp(44px, 5.5vw, 76px);
+}
+
+.my-stories-section .section-header {
+  margin-bottom: clamp(20px, 2.5vw, 32px);
 }
 
 /* Categories Filter Bar */
@@ -842,7 +848,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  margin-bottom: 36px;
+  margin-bottom: clamp(16px, 2.2vw, 28px);
 }
 
 .stories-view-toggle {
@@ -881,35 +887,49 @@
   box-shadow: 0 2px 8px rgba(14, 38, 28, 0.08);
 }
 
+.stories-carousel-section {
+  width: 100%;
+  position: relative;
+}
+
 .stories-carousel-stage-wrapper {
   position: relative;
   width: 100%;
-  height: clamp(580px, 68vh, 680px);
+  max-width: 1400px;
+  margin: 0 auto;
+  height: clamp(540px, 63vh, 700px);
   background: transparent;
   border: none;
   box-shadow: none;
   overflow: visible;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 
 .stories-carousel-stage-wrapper .circular-carousel__title {
   color: var(--color-forest, #0E261C);
   font-family: var(--font-heading, serif);
-  font-size: 1.32rem;
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
   font-weight: 700;
   cursor: pointer;
-  max-width: 720px;
+  max-width: 800px;
   text-align: center;
+  line-height: 1.32;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.stories-carousel-stage-wrapper .circular-carousel__title:hover {
+  color: #11683B;
+  transform: translateY(-1px);
 }
 
 .stories-carousel-stage-wrapper .circular-carousel__subtitle {
   color: var(--color-gold, #996B2F);
   font-family: var(--font-body, sans-serif);
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  margin-top: 4px;
+  margin-top: 5px;
 }
 
 .stories-carousel-hint {
@@ -917,9 +937,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   color: var(--text-muted, #72847A);
-  margin-top: 14px;
+  margin-top: 10px;
   text-align: center;
 }
 
@@ -927,9 +947,15 @@
   font-weight: 500;
 }
 
+@media (max-width: 1024px) {
+  .stories-carousel-stage-wrapper {
+    height: clamp(480px, 58vh, 600px);
+  }
+}
+
 @media (max-width: 768px) {
   .stories-carousel-stage-wrapper {
-    height: 480px;
+    height: clamp(420px, 54vh, 500px);
   }
   .stories-controls-row {
     flex-direction: column;
