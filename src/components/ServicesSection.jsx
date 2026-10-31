@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { getStoredPrograms } from '../lib/programsService';
 import { Check, Star, ArrowRight, Trophy, Dna, Sparkles, ShieldCheck, Truck, Microscope } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollAnimations';
+import DnaHelixCanvas from './DnaHelixCanvas';
 
 export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
   const [sectionRef, isRevealed] = useScrollReveal({ threshold: 0.12 });
@@ -276,19 +277,28 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
         </div>
 
         {/* =============================================================
-            DNA TESTING KIT SHOWCASE CARD (BELOW THE PROGRAM CARDS)
+            DNA TESTING KIT SHOWCASE CARD (HIGHLIGHTED & GLOWING)
             ============================================================= */}
         <div className={`dna-showcase-banner reveal-init ${isRevealed ? 'revealed' : ''}`}>
+          {/* Ambient Glowing Orbs & Periodic Shimmer */}
+          <div className="dna-glow-orb-gold" />
+          <div className="dna-glow-orb-emerald" />
+          <div className="dna-glow-shimmer-sweep" />
+
           <div className="dna-showcase-grid">
             {/* Left Content */}
             <div className="dna-showcase-content">
               <div className="dna-showcase-pill">
-                <Dna size={14} />
+                <span className="dna-pill-beacon" aria-hidden="true">
+                  <span className="dna-beacon-ping" />
+                  <span className="dna-beacon-dot" />
+                </span>
+                <Dna size={15} />
                 <span>MUHDO DNA TEST • 187+ GENETIC INSIGHTS</span>
               </div>
 
               <h3 className="dna-showcase-title">
-                MUHDO DNA Test: Discover What Makes You Unique
+                MUHDO DNA Test: <span className="dna-title-glow">Discover What Makes You Unique</span>
               </h3>
 
               <p className="dna-showcase-lead">
@@ -338,28 +348,16 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
               </div>
             </div>
 
-            {/* Right Visual Image */}
-            <div className="dna-showcase-media" onClick={handleDnaClick} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') handleDnaClick(); }}>
-              <img
-                src="https://images.unsplash.com/photo-1637929476734-bd7f5f78e40a?auto=format&fit=crop&w=1200&q=80"
-                alt="MUHDO DNA double helix genetic structure and sports nutrigenomics"
-                className="dna-showcase-img"
-              />
-              <div className="dna-showcase-overlay">
-                <div className="dna-showcase-badge-top">
-                  <ShieldCheck size={14} />
-                  <span>MUHDO DNA TESTING • 100% CONFIDENTIAL</span>
-                </div>
-
-                <div className="dna-showcase-floating-box">
-                  <div className="dna-floating-box-title">Personalised. Precise. Powerful.</div>
-                  <div className="dna-floating-box-genes">Fitness • Nutrition • Vitamins • Recovery • Healthy Ageing</div>
-                  <div className="dna-floating-box-link">
-                    <span>Click to explore MUHDO DNA Test</span>
-                    <ArrowRight size={13} />
-                  </div>
-                </div>
-              </div>
+            {/* Right Visual: Real-time 3D Moving DNA Helix Video Simulation */}
+            <div 
+              className="dna-showcase-media" 
+              onClick={handleDnaClick} 
+              role="button" 
+              tabIndex={0} 
+              onKeyDown={(e) => { if (e.key === 'Enter') handleDnaClick(); }}
+              aria-label="Interactive 3D MUHDO DNA Double Helix Model"
+            >
+              <DnaHelixCanvas onExplore={handleDnaClick} />
             </div>
           </div>
         </div>
@@ -400,17 +398,83 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
           }
         }
 
-        /* DNA Showcase Banner Styles */
+        /* DNA Showcase Banner - Highlighted & Glowing */
         .dna-showcase-banner {
-          background: linear-gradient(145deg, #0E261C 0%, #153A2A 55%, #1C4D38 100%);
+          background: linear-gradient(145deg, #091F15 0%, #103324 45%, #184732 100%);
           border-radius: clamp(22px, 3.5vw, 32px);
           padding: clamp(28px, 4.5vw, 52px);
           color: #FAF8F5;
-          border: 1px solid rgba(222, 200, 154, 0.3);
-          box-shadow: 0 20px 60px rgba(14, 38, 28, 0.22);
           position: relative;
           overflow: hidden;
-          margin-top: 10px;
+          margin-top: 14px;
+          border: 1.5px solid rgba(250, 208, 44, 0.55);
+          box-shadow: 
+            0 0 0 1px rgba(250, 208, 44, 0.35),
+            0 0 32px rgba(250, 208, 44, 0.25),
+            0 0 80px rgba(42, 126, 75, 0.35),
+            0 24px 60px rgba(10, 30, 20, 0.45);
+          animation: dnaBannerGlowPulse 4.5s ease-in-out infinite;
+          transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+          -webkit-backface-visibility: hidden;
+          backface-visibility: hidden;
+        }
+
+        .dna-showcase-banner:hover {
+          transform: translateY(-4px);
+          box-shadow: 
+            0 0 0 2px rgba(250, 208, 44, 0.8),
+            0 0 50px rgba(250, 208, 44, 0.42),
+            0 0 110px rgba(42, 126, 75, 0.5),
+            0 32px 75px rgba(10, 30, 20, 0.55);
+        }
+
+        /* Ambient Glowing Orbs inside Banner */
+        .dna-glow-orb-gold {
+          position: absolute;
+          top: -70px;
+          left: -50px;
+          width: 260px;
+          height: 260px;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(250, 208, 44, 0.28) 0%, rgba(250, 208, 44, 0.08) 45%, transparent 72%);
+          filter: blur(32px);
+          pointer-events: none;
+          z-index: 0;
+          animation: dnaOrbFloat1 7s ease-in-out infinite alternate;
+        }
+
+        .dna-glow-orb-emerald {
+          position: absolute;
+          bottom: -80px;
+          right: 25%;
+          width: 300px;
+          height: 300px;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(52, 211, 153, 0.24) 0%, rgba(16, 185, 129, 0.08) 50%, transparent 75%);
+          filter: blur(38px);
+          pointer-events: none;
+          z-index: 0;
+          animation: dnaOrbFloat2 8.5s ease-in-out infinite alternate;
+        }
+
+        /* Periodic Glass Shimmer Sweep across the Card */
+        .dna-glow-shimmer-sweep {
+          position: absolute;
+          top: 0;
+          left: -130%;
+          width: 65%;
+          height: 100%;
+          background: linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(250, 208, 44, 0.16) 45%,
+            rgba(255, 255, 255, 0.24) 52%,
+            transparent 100%
+          );
+          transform: skewX(-24deg);
+          pointer-events: none;
+          z-index: 1;
+          animation: dnaShimmerSweep 8s ease-in-out infinite;
         }
 
         .dna-showcase-grid {
@@ -418,6 +482,8 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
           grid-template-columns: 1.35fr 1fr;
           gap: clamp(28px, 4vw, 52px);
           align-items: center;
+          position: relative;
+          z-index: 2;
         }
 
         .dna-showcase-content {
@@ -425,13 +491,15 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
           flex-direction: column;
         }
 
+        /* Glowing Pill Badge */
         .dna-showcase-pill {
           display: inline-flex;
           align-items: center;
-          gap: 7px;
-          background: rgba(222, 200, 154, 0.16);
-          border: 1px solid rgba(222, 200, 154, 0.35);
+          gap: 8px;
+          background: rgba(250, 208, 44, 0.16);
+          border: 1px solid rgba(250, 208, 44, 0.55);
           color: #FAD02C;
+          box-shadow: 0 0 18px rgba(250, 208, 44, 0.3);
           font-size: 0.74rem;
           font-weight: 700;
           text-transform: uppercase;
@@ -440,6 +508,36 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
           border-radius: 999px;
           margin-bottom: 18px;
           align-self: flex-start;
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+        }
+
+        .dna-pill-beacon {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 9px;
+          height: 9px;
+          flex-shrink: 0;
+        }
+
+        .dna-beacon-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: #FAD02C;
+          box-shadow: 0 0 10px #FAD02C;
+        }
+
+        .dna-beacon-ping {
+          position: absolute;
+          width: 100%;
+          height: 100%;
+          border-radius: 50%;
+          background: #FAD02C;
+          opacity: 0.85;
+          animation: beaconPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
         }
 
         .dna-showcase-title {
@@ -449,6 +547,11 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
           line-height: 1.22;
           color: #FAF8F5;
           margin: 0 0 16px;
+        }
+
+        .dna-title-glow {
+          color: #FAD02C;
+          text-shadow: 0 0 20px rgba(250, 208, 44, 0.45);
         }
 
         .dna-showcase-lead {
@@ -473,12 +576,20 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
           display: flex;
           align-items: center;
           gap: 8px;
-          background: rgba(255, 255, 255, 0.07);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          padding: 8px 12px;
-          border-radius: 10px;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(250, 208, 44, 0.22);
+          padding: 9px 13px;
+          border-radius: 12px;
           font-size: 0.82rem;
           color: #FAF8F5;
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          transition: border-color 0.25s ease, background 0.25s ease;
+        }
+
+        .dna-chip:hover {
+          border-color: rgba(250, 208, 44, 0.55);
+          background: rgba(255, 255, 255, 0.12);
         }
 
         .dna-chip strong {
@@ -500,19 +611,19 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
           font-size: 0.96rem;
           font-weight: 700;
           border-radius: 999px;
-          border: none;
+          border: 1px solid rgba(255, 255, 255, 0.35);
           cursor: pointer;
-          background: linear-gradient(135deg, var(--color-gold, #C27803) 0%, #A16207 100%);
-          color: #FFFFFF;
-          box-shadow: 0 6px 20px rgba(194, 120, 3, 0.35);
+          background: linear-gradient(135deg, #FAD02C 0%, #D98804 50%, #B46E08 100%);
+          color: #0E261C;
+          box-shadow: 0 0 25px rgba(250, 208, 44, 0.45), 0 8px 22px rgba(194, 120, 3, 0.35);
           transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
           font-family: inherit;
         }
 
         .dna-showcase-btn-primary:hover {
           transform: translateY(-3px) scale(1.02);
-          box-shadow: 0 10px 28px rgba(194, 120, 3, 0.48);
-          background: linear-gradient(135deg, #D98804 0%, #B46E08 100%);
+          box-shadow: 0 0 35px rgba(250, 208, 44, 0.65), 0 12px 28px rgba(194, 120, 3, 0.45);
+          background: linear-gradient(135deg, #FFE066 0%, #EAA20E 50%, #C27803 100%);
         }
 
         .dna-showcase-btn-secondary {
@@ -523,8 +634,8 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
           font-size: 0.9rem;
           font-weight: 600;
           border-radius: 999px;
-          border: 1px solid rgba(255, 255, 255, 0.25);
-          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.28);
+          background: rgba(255, 255, 255, 0.09);
           color: #FAF8F5;
           cursor: pointer;
           transition: all 0.2s ease;
@@ -532,19 +643,30 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
         }
 
         .dna-showcase-btn-secondary:hover {
-          background: rgba(255, 255, 255, 0.16);
-          border-color: rgba(255, 255, 255, 0.45);
+          background: rgba(255, 255, 255, 0.18);
+          border-color: rgba(250, 208, 44, 0.5);
+          color: #FFFFFF;
         }
 
-        /* Right Media Card */
+        /* Right Media Card with Glowing Outline */
         .dna-showcase-media {
           position: relative;
           border-radius: 20px;
           overflow: hidden;
-          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
-          border: 1px solid rgba(222, 200, 154, 0.3);
+          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(52, 211, 153, 0.22);
+          border: 1.5px solid rgba(222, 200, 154, 0.4);
           cursor: pointer;
-          background: #0A1C14;
+          background: #071A12;
+          transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+          min-height: clamp(340px, 34vw, 420px);
+          height: 100%;
+          display: flex;
+        }
+
+        .dna-showcase-media:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5), 0 0 40px rgba(250, 208, 44, 0.35);
+          border-color: rgba(250, 208, 44, 0.7);
         }
 
         .dna-showcase-img {
@@ -552,11 +674,11 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
           height: clamp(260px, 32vw, 360px);
           object-fit: cover;
           display: block;
-          transition: transform 0.5s ease;
+          transition: transform 0.6s ease;
         }
 
         .dna-showcase-media:hover .dna-showcase-img {
-          transform: scale(1.05);
+          transform: scale(1.06);
         }
 
         .dna-showcase-overlay {
@@ -620,6 +742,60 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
           gap: 5px;
         }
 
+        /* Glowing Keyframes */
+        @keyframes dnaBannerGlowPulse {
+          0%, 100% {
+            box-shadow: 
+              0 0 0 1.5px rgba(250, 208, 44, 0.4),
+              0 0 32px rgba(250, 208, 44, 0.22),
+              0 0 75px rgba(42, 126, 75, 0.3),
+              0 24px 60px rgba(10, 30, 20, 0.45);
+          }
+          50% {
+            box-shadow: 
+              0 0 0 2.5px rgba(250, 208, 44, 0.75),
+              0 0 55px rgba(250, 208, 44, 0.42),
+              0 0 110px rgba(42, 126, 75, 0.48),
+              0 28px 70px rgba(10, 30, 20, 0.52);
+          }
+        }
+
+        @keyframes dnaOrbFloat1 {
+          0% {
+            transform: translate(0, 0) scale(1);
+          }
+          100% {
+            transform: translate(30px, 20px) scale(1.15);
+          }
+        }
+
+        @keyframes dnaOrbFloat2 {
+          0% {
+            transform: translate(0, 0) scale(1);
+          }
+          100% {
+            transform: translate(-25px, -15px) scale(1.12);
+          }
+        }
+
+        @keyframes dnaShimmerSweep {
+          0% {
+            left: -130%;
+            opacity: 0;
+          }
+          15% {
+            opacity: 0.85;
+          }
+          30% {
+            left: 150%;
+            opacity: 0;
+          }
+          100% {
+            left: 150%;
+            opacity: 0;
+          }
+        }
+
         @media (max-width: 960px) {
           .dna-showcase-grid {
             grid-template-columns: 1fr;
@@ -629,6 +805,16 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
           }
           .dna-showcase-chips {
             grid-template-columns: 1fr;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .dna-showcase-banner,
+          .dna-glow-orb-gold,
+          .dna-glow-orb-emerald,
+          .dna-glow-shimmer-sweep,
+          .dna-beacon-ping {
+            animation: none !important;
           }
         }
       `}</style>

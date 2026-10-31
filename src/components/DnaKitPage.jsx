@@ -33,6 +33,7 @@ import {
 import confetti from 'canvas-confetti';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useScrollProgress, useParallax } from '../hooks/useScrollAnimations';
+import DnaHelixCanvas from './DnaHelixCanvas';
 import './DnaKitPage.css';
 
 export default function DnaKitPage({ onExit }) {
@@ -632,28 +633,9 @@ Client Notes: ${formData.notes || 'None provided'}`;
                   </div>
                 </div>
 
-                {/* Hero Visual Card */}
-                <div className="dna-hero-visual reveal-scale stagger-2">
-                  <img
-                    src="https://images.unsplash.com/photo-1637929476734-bd7f5f78e40a?auto=format&fit=crop&w=1200&q=80"
-                    alt="MUHDO DNA double helix genetic structure and sports nutrigenomics"
-                    className="dna-hero-img"
-                  />
-                  <div className="dna-hero-visual-overlay">
-                    <div className="dna-visual-top-badge">
-                      <ShieldCheck size={14} />
-                      <span>OFFICIAL MUHDO DNA TESTING</span>
-                    </div>
-                    <div className="dna-visual-bottom-card">
-                      <div className="dna-visual-card-title">
-                        <Sparkles size={16} />
-                        <span>187+ Genetic Insights</span>
-                      </div>
-                      <p className="dna-visual-card-desc">
-                        Comprehensive evaluation across Fitness, Nutrition, Vitamins, Recovery, Health & Healthy Ageing.
-                      </p>
-                    </div>
-                  </div>
+                {/* Hero Visual Card: 3D Moving DNA Video Simulation */}
+                <div className="dna-hero-visual reveal-scale stagger-2" style={{ overflow: 'hidden', minHeight: '380px' }}>
+                  <DnaHelixCanvas />
                 </div>
               </div>
             </div>

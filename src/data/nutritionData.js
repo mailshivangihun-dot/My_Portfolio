@@ -1,11 +1,14 @@
 export const nutritionistProfile = {
   name: "Shivangi Hun",
   headline: "Sports Nutritionist & Clinical Dietitian",
-  subheadline: "MSc Sports & Clinical Nutrition (Loughborough University, UK) | B.Sc. Nutrition & Dietetics",
-  currentRole: "Lead Sports Nutritionist at Centre for Sports Science (CSS), Sree Kanteerava Stadium",
-  bio: "Shivangi Hun is an elite sports and clinical nutritionist dedicated to turning nutritional biochemistry into high-performance human fuel. Holding a double Master's degree (MSc) in Sports and Clinical Nutrition from Loughborough University (UK)—consistently ranked #1 globally for sports science—Shivangi leads athletic fueling strategies for national champions, track & field Olympians, and Paralympic athletes at the prestigious Centre for Sports Science (CSS) in Bengaluru.",
-  philosophy: "Nutrition isn't about restriction; it's about intelligent bio-fueling. When you align macronutrient timing, metabolic biochemistry, and behavioral sustainability, your body becomes an unstoppable engine—whether you're breaking personal records on the track or seeking boundless everyday vitality.",
-  location: "Centre for Sports Science, Bengaluru, India & Global Virtual Consultations",
+  subheadline: "MSc Physiology & Nutrition of Sports & Exercise (Loughborough UK) | MSc Food Science & Nutrition | B.Sc. Nutrition & Dietetics",
+  currentRole: "Lead Sports Nutritionist at Centre of Sports Science (CSS), Sree Kanteerava Stadium, Bengaluru",
+  bio: "Shivangi is the Lead Sports Nutritionist at the Centre of Sports Science (CSS), Sree Kanteerava Stadium, Bengaluru, where she leads nutrition support for athletes across cricket, sailing, shooting, gymnastics, and other disciplines. Her work spans performance nutrition, recovery and injury-rehabilitation support, hydration strategy and anti-doping compliance, designing individualised, evidence-based plans that meet the demands of training, competition and travel.",
+  bioExtended: "Before joining CSS, Shivangi worked with the Paralympic Committee of India, supporting Javelin Throw athletes on performance nutrition and RED-S prevention and gained clinical experience at Fortis Hospital and QUA Nutrition across medical nutrition therapy, inpatient care and corporate wellness. She also has a digital consultancy delivering personalised nutrition protocols to clients worldwide.",
+  philosophy: "Shivangi's approach is rooted in translating rigorous sports science into practical, athlete-specific nutrition strategies — bridging performance optimisation with long-term athlete health and well-being.",
+  location: "Centre of Sports Science (CSS), Sree Kanteerava Stadium, Bengaluru & Global Virtual Consultations",
+  disciplines: ["Cricket", "Sailing", "Shooting", "Gymnastics", "Javelin Throw & Athletics"],
+  coreCompetencies: ["Performance Nutrition", "Recovery & Injury Rehab", "Hydration Strategy", "Anti-Doping Compliance", "RED-S Prevention"],
   linkedinUrl: "https://www.linkedin.com/in/shivangi-hun-77a061353/",
   instagramUrl: "https://www.instagram.com/curlygirlinsports?dlrf=Z2hmMTA0ajljYzVt",
   email: "mailshivangihun@gmail.com",
@@ -21,23 +24,41 @@ export const nutritionistProfile = {
   ],
   education: [
     {
-      degree: "MSc in Sports & Clinical Nutrition (Distinction track)",
+      degree: "MSc in Physiology and Nutrition of Sports and Exercise",
       institution: "Loughborough University, United Kingdom",
-      details: "Specialized in exercise metabolism, periodized glycogen loading, athlete biomarker analysis, and clinical nutritional rehabilitation. Ranked #1 worldwide in sports science.",
-      year: "Postgraduate"
+      details: "Ranked #1 globally for sports science. Rigorous training in exercise metabolism, athlete biomarker profiling, recovery, and elite performance fueling.",
+      year: "Master's Degree",
+      badge: "World #1 Sports Science"
     },
     {
-      degree: "Bachelor of Science (B.Sc.) in Nutrition & Dietetics",
+      degree: "MSc in Food Science and Nutrition",
       institution: "Mount Carmel College, Bengaluru",
-      details: "Rigorous foundation in human physiology, biochemistry, food science, therapeutic dietetics, and metabolic disorders.",
-      year: "Undergraduate"
+      details: "Advanced postgraduate specialization in human nutritional biochemistry, food systems, clinical nutrition therapy, and metabolic dietetics.",
+      year: "Master's Degree",
+      badge: "Postgraduate"
+    },
+    {
+      degree: "Bachelor's in Nutrition and Dietetics",
+      institution: "Mount Carmel College, Bengaluru",
+      details: "Comprehensive undergraduate foundation in human physiology, clinical dietetics, biochemistry, and therapeutic medical nutrition.",
+      year: "Undergraduate",
+      badge: "Degree"
+    },
+    {
+      degree: "Certified Anti-Doping & Clean Sport Practitioner",
+      institution: "UK Anti-Doping (UKAD) — Clean Sport Hub",
+      details: "Accredited clean sport practitioner ensuring anti-doping compliance, prohibited substances screening, and supplement safety for national and international athletes.",
+      year: "Certification",
+      badge: "UKAD Accredited",
+      isCert: true
     }
   ],
   affiliations: [
-    "Centre for Sports Science (CSS), Sree Kanteerava Stadium — Lead Sports Nutritionist",
-    "Paralympic Committee of India — Elite Sports Nutrition Support",
-    "Athletics Federation & Elite Track/Field Squads Consultant",
-    "Active Member of International Clinical & Sports Dietetics Networks"
+    "Centre of Sports Science (CSS), Sree Kanteerava Stadium — Lead Sports Nutritionist",
+    "Paralympic Committee of India — Javelin Throw Performance Nutrition & RED-S Prevention",
+    "Fortis Hospital & QUA Nutrition — Medical Nutrition Therapy & Inpatient Care",
+    "UK Anti-Doping's Clean Sport Hub — Certified Practitioner",
+    "Worldwide Digital Nutrition Consultancy — Personalised Protocols"
   ]
 };
 
@@ -396,6 +417,6 @@ export const faqs = [
   },
   {
     q: "What credentials does Shivangi Hun hold?",
-    a: "Shivangi holds a double Master's degree (MSc) in Sports and Clinical Nutrition from Loughborough University (UK), globally acknowledged as the top university in the world for sports subjects, alongside a B.Sc. in Nutrition & Dietetics from Mount Carmel College. She serves as Lead Sports Nutritionist at the Centre for Sports Science (CSS), Sree Kanteerava Stadium."
+    a: "Shivangi holds two Master's degrees — in Physiology and Nutrition of Sports and Exercise from Loughborough University, UK (ranked #1 globally for sports science) and in Food Science and Nutrition from Mount Carmel College, Bengaluru, alongside a Bachelor's in Nutrition and Dietetics. She is also a certified anti-doping and clean sport practitioner through UK Anti-Doping's Clean Sport Hub and serves as the Lead Sports Nutritionist at the Centre of Sports Science (CSS), Sree Kanteerava Stadium, Bengaluru."
   }
 ];
