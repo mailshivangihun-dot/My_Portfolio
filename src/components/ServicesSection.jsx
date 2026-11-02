@@ -144,40 +144,52 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
                 </h3>
 
                 {/* Price & Subtitle */}
-                <div style={{ marginBottom: '18px' }}>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginBottom: '6px' }}>
-                    <span 
-                      style={{ 
-                        fontSize: 'clamp(1.75rem, 2.2vw, 2.1rem)', 
-                        fontWeight: 800, 
-                        color: plan.featured ? '#FAD02C' : 'var(--color-forest)',
-                        fontFamily: 'var(--font-heading)',
-                        letterSpacing: '-0.02em',
-                      }}
-                    >
-                      {plan.price}
-                    </span>
-                    <span 
-                      style={{ 
-                        fontSize: '0.92rem', 
-                        fontWeight: 600, 
-                        color: plan.featured ? '#D5DDD8' : 'var(--text-muted)' 
-                      }}
-                    >
-                      {plan.period}
-                    </span>
-                  </div>
-                  <div 
-                    style={{ 
-                      fontSize: '0.84rem', 
-                      fontWeight: 600, 
-                      color: plan.featured ? '#E8EFEA' : 'var(--color-leaf)',
-                      lineHeight: 1.45,
-                    }}
-                  >
-                    {plan.subtitle}
-                  </div>
-                </div>
+                {(() => {
+                  const hasPrice = Boolean(plan.price && String(plan.price).trim() && String(plan.price).trim().toLowerCase() !== 'null');
+                  if (!hasPrice && !plan.subtitle) return null;
+                  return (
+                    <div style={{ marginBottom: '18px' }}>
+                      {hasPrice && (
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginBottom: plan.subtitle ? '6px' : '0' }}>
+                          <span 
+                            style={{ 
+                              fontSize: 'clamp(1.75rem, 2.2vw, 2.1rem)', 
+                              fontWeight: 800, 
+                              color: plan.featured ? '#FAD02C' : 'var(--color-forest)',
+                              fontFamily: 'var(--font-heading)',
+                              letterSpacing: '-0.02em',
+                            }}
+                          >
+                            {plan.price}
+                          </span>
+                          {plan.period && String(plan.period).trim() && (
+                            <span 
+                              style={{ 
+                                fontSize: '0.92rem', 
+                                fontWeight: 600, 
+                                color: plan.featured ? '#D5DDD8' : 'var(--text-muted)' 
+                              }}
+                            >
+                              {plan.period}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      {plan.subtitle && (
+                        <div 
+                          style={{ 
+                            fontSize: '0.84rem', 
+                            fontWeight: 600, 
+                            color: plan.featured ? '#E8EFEA' : 'var(--color-leaf)',
+                            lineHeight: 1.45,
+                          }}
+                        >
+                          {plan.subtitle}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {/* Description */}
                 <p 

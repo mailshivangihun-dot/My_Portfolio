@@ -100,7 +100,7 @@ export default function AdminDashboard({ onExit }) {
     title: '',
     badge: 'SPECIALIZED FOR ATHLETES',
     featured: false,
-    price: '₹2,999',
+    price: '',
     period: '/ month',
     subtitle: '',
     description: '',
@@ -700,7 +700,7 @@ export default function AdminDashboard({ onExit }) {
       title: '',
       badge: 'SPECIALIZED FOR ATHLETES',
       featured: false,
-      price: '₹2,999',
+      price: '',
       period: '/ month',
       subtitle: 'Custom Coaching (1 month · 4 sessions · 30 min each)',
       description: 'Comprehensive sports nutrition and metabolic fueling strategy tailored to your athletic calendar and routine.',
@@ -714,12 +714,13 @@ export default function AdminDashboard({ onExit }) {
 
   const handleOpenEditProgram = (program) => {
     setEditingProgramId(program.id);
+    const isNullPrice = program.price === null || program.price === undefined || String(program.price).trim() === '' || String(program.price).trim().toLowerCase() === 'null';
     setProgramFormData({
       title: program.title || '',
       badge: program.badge || '',
       featured: Boolean(program.featured),
-      price: program.price || '',
-      period: program.period || '/ month',
+      price: isNullPrice ? '' : program.price,
+      period: program.period || '',
       subtitle: program.subtitle || '',
       description: program.description || '',
       featuresText: Array.isArray(program.features) ? program.features.join('\n') : '',
@@ -736,10 +737,6 @@ export default function AdminDashboard({ onExit }) {
       alert('Please enter a package title.');
       return;
     }
-    if (!programFormData.price.trim()) {
-      alert('Please enter a package price.');
-      return;
-    }
 
     const current = getStoredPrograms();
     const parsedFeatures = (programFormData.featuresText || '')
@@ -747,12 +744,16 @@ export default function AdminDashboard({ onExit }) {
       .map((line) => line.trim())
       .filter((line) => line.length > 0);
 
+    const rawPrice = programFormData.price !== undefined && programFormData.price !== null ? String(programFormData.price).trim() : '';
+    const isNullPrice = !rawPrice || rawPrice.toLowerCase() === 'null';
+    const cleanPrice = isNullPrice ? null : rawPrice;
+
     const programDataToSave = {
       title: programFormData.title.trim(),
       badge: programFormData.badge.trim(),
       featured: Boolean(programFormData.featured),
-      price: programFormData.price.trim(),
-      period: programFormData.period.trim() || '/ month',
+      price: cleanPrice,
+      period: programFormData.period ? programFormData.period.trim() : '',
       subtitle: programFormData.subtitle.trim(),
       description: programFormData.description.trim(),
       features: parsedFeatures,
@@ -1862,10 +1863,16 @@ export default function AdminDashboard({ onExit }) {
 
                     <div className="dash-program-card-body">
                       <h3 className="dash-program-title">{program.title}</h3>
-                      <div className="dash-program-price-row">
-                        <span className="dash-program-price">{program.price}</span>
-                        <span className="dash-program-period">{program.period}</span>
-                      </div>
+                      {program.price && String(program.price).trim().toLowerCase() !== 'null' ? (
+                        <div className="dash-program-price-row">
+                          <span className="dash-program-price">{program.price}</span>
+                          {program.period && <span className="dash-program-period">{program.period}</span>}
+                        </div>
+                      ) : (
+                        <div className="dash-program-price-row" style={{ fontStyle: 'italic', color: '#72847A', fontSize: '0.85rem' }}>
+                          <span>No price (hidden on website)</span>
+                        </div>
+                      )}
                       {program.subtitle && (
                         <div className="dash-program-subtitle">{program.subtitle}</div>
                       )}
@@ -2275,15 +2282,17 @@ export default function AdminDashboard({ onExit }) {
                   <div className="story-form-row-2">
                     <div className="story-form-group">
                       <label className="story-form-label">
-                        <span>Price *</span>
+                        <span>Price</span>
+                        <span style={{ fontSize: '0.78rem', color: '#72847A', fontWeight: 'normal', marginLeft: '6px' }}>
+                          (Optional — leave blank or null to hide price)
+                        </span>
                       </label>
                       <input
                         type="text"
                         className="story-form-input"
-                        placeholder="e.g. ₹4,999"
+                        placeholder="e.g. ₹4,999 (leave blank or null to hide)"
                         value={programFormData.price}
                         onChange={(e) => setProgramFormData({ ...programFormData, price: e.target.value })}
-                        required
                       />
                     </div>
 

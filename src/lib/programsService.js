@@ -76,6 +76,16 @@ export const DEFAULT_PROGRAMS = [
 ];
 
 /**
+ * Normalize price: returns clean price string or null if empty, undefined, or 'null'
+ */
+export function normalizePrice(val) {
+  if (val === null || val === undefined) return null;
+  const s = String(val).trim();
+  if (!s || s.toLowerCase() === 'null') return null;
+  return s;
+}
+
+/**
  * Retrieve programs from localStorage with fallback to DEFAULT_PROGRAMS
  */
 export function getStoredPrograms() {
@@ -92,6 +102,8 @@ export function getStoredPrograms() {
     }
     return parsed.map((p) => ({
       ...p,
+      price: normalizePrice(p.price),
+      period: p.period ? String(p.period).trim() : '',
       features: Array.isArray(p.features) ? p.features : [],
       published: p.published !== false,
       featured: Boolean(p.featured)
@@ -107,23 +119,26 @@ export function getStoredPrograms() {
  */
 export function saveStoredPrograms(programs) {
   try {
-    const normalized = (programs || []).map((p, idx) => ({
-      id: p.id || `program-${Date.now()}-${idx}`,
-      title: String(p.title || '').trim(),
-      badge: String(p.badge || '').trim(),
-      featured: Boolean(p.featured),
-      price: String(p.price || '').trim(),
-      period: String(p.period || '/ month').trim(),
-      subtitle: String(p.subtitle || '').trim(),
-      description: String(p.description || '').trim(),
-      features: Array.isArray(p.features) 
-        ? p.features.filter(f => typeof f === 'string' && f.trim().length > 0) 
-        : [],
-      idealFor: String(p.idealFor || '').trim(),
-      cta: String(p.cta || `Select ${p.title?.split(' ')[0] || 'Program'}`).trim(),
-      published: p.published !== false,
-      updatedAt: new Date().toISOString()
-    }));
+    const normalized = (programs || []).map((p, idx) => {
+      const cleanPrice = normalizePrice(p.price);
+      return {
+        id: p.id || `program-${Date.now()}-${idx}`,
+        title: String(p.title || '').trim(),
+        badge: String(p.badge || '').trim(),
+        featured: Boolean(p.featured),
+        price: cleanPrice,
+        period: String(p.period || '').trim(),
+        subtitle: String(p.subtitle || '').trim(),
+        description: String(p.description || '').trim(),
+        features: Array.isArray(p.features) 
+          ? p.features.filter(f => typeof f === 'string' && f.trim().length > 0) 
+          : [],
+        idealFor: String(p.idealFor || '').trim(),
+        cta: String(p.cta || `Select ${p.title?.split(' ')[0] || 'Program'}`).trim(),
+        published: p.published !== false,
+        updatedAt: new Date().toISOString()
+      };
+    });
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
 
@@ -161,7 +176,7 @@ export async function syncProgramsWithSupabase(programsToSave = null) {
         title: p.title,
         badge: p.badge,
         featured: p.featured,
-        price: p.price,
+        price: normalizePrice(p.price),
         period: p.period,
         subtitle: p.subtitle,
         description: p.description,
@@ -180,7 +195,7 @@ export async function syncProgramsWithSupabase(programsToSave = null) {
           title: row.title,
           badge: row.badge,
           featured: row.featured,
-          price: row.price,
+          price: normalizePrice(row.price),
           period: row.period,
           subtitle: row.subtitle,
           description: row.description,

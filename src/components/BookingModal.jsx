@@ -339,11 +339,14 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                       background: '#ffffff',
                     }}
                   >
-                    {programsList.map((p) => (
-                      <option key={p.id} value={p.title}>
-                        {p.title} {p.price ? `(${p.price} ${p.period})` : ''}
-                      </option>
-                    ))}
+                    {programsList.map((p) => {
+                      const hasPrice = Boolean(p.price && String(p.price).trim() && String(p.price).trim().toLowerCase() !== 'null');
+                      return (
+                        <option key={p.id} value={p.title}>
+                          {p.title} {hasPrice ? `(${p.price}${p.period ? ` ${p.period}` : ''})` : ''}
+                        </option>
+                      );
+                    })}
                     <option value="Custom Nutritional Coaching">Custom Nutritional Coaching</option>
                   </select>
                 </div>
