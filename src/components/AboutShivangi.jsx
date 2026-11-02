@@ -1,16 +1,52 @@
-import React, { useState, useRef, useCallback } from 'react';
-import { 
-  GraduationCap, 
-  Award, 
-  BookOpen, 
-  ArrowUpRight, 
-  MapPin, 
+import React, { useState, useRef, useCallback, useEffect } from 'react';
+import {
+  GraduationCap,
+  Award,
+  ArrowUpRight,
+  MapPin,
   ShieldCheck,
-  Sparkles
+  Sparkles,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { LinkedinIcon, InstagramIcon } from './SocialIcons';
 import { nutritionistProfile } from '../data/nutritionData';
 import { useScrollReveal, useParallax } from '../hooks/useScrollAnimations';
+
+const profileSlides = [
+  {
+    src: '/shivangi-hun.jpg',
+    alt: 'Shivangi Hun preparing nutrition meals in kitchen',
+    location: 'Sree Kanteerava Stadium, Bengaluru & Global Virtual',
+    role: 'Lead Sports Nutritionist, Centre of Sports Science (CSS)',
+    tag: 'Elite Sports Nutrition',
+    objectPosition: 'center 20%',
+  },
+  {
+    src: '/shivangi-boxing.jpg',
+    alt: 'Shivangi Hun at Boxing Federation of India South India Championship',
+    location: 'South India Boxing Championship, Bengaluru',
+    role: 'Official Nutritionist • Boxing Federation of India',
+    tag: 'Combat Sports Fueling',
+    objectPosition: 'center 48%',
+  },
+  {
+    src: '/shivangi-track.jpg',
+    alt: 'Shivangi Hun on track with sprinters at Sree Kanteerava Stadium',
+    location: 'Centre of Sports Science (CSS), Sree Kanteerava Stadium',
+    role: 'Lead Sports Science Team • Track & Field Nutrition',
+    tag: 'Track & Sprint Conditioning',
+    objectPosition: 'center 35%',
+  },
+  {
+    src: '/shivangi-seminar.jpg',
+    alt: 'Shivangi Hun conducting athlete sports nutrition & anti-doping education workshop',
+    location: 'High Performance Workshop & Clean Sport Hub',
+    role: 'UK Anti-Doping Certified Clean Sport Practitioner',
+    tag: 'Anti-Doping & Clean Sport',
+    objectPosition: 'center 25%',
+  },
+];
 
 export default function AboutShivangi({ onOpenBooking }) {
   const [sectionRef, isRevealed] = useScrollReveal({ threshold: 0.1 });
@@ -18,7 +54,17 @@ export default function AboutShivangi({ onOpenBooking }) {
 
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, active: false });
   const [sheen, setSheen] = useState({ x: 50, y: 50 });
+  const [photoIdx, setPhotoIdx] = useState(0);
+  const [isPhotoPaused, setIsPhotoPaused] = useState(false);
   const cardRef = useRef(null);
+
+  useEffect(() => {
+    if (isPhotoPaused) return;
+    const timer = setInterval(() => {
+      setPhotoIdx((prev) => (prev + 1) % profileSlides.length);
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [isPhotoPaused, photoIdx]);
 
   const handlePhotoMouseMove = useCallback((e) => {
     if (!cardRef.current) return;
@@ -45,7 +91,7 @@ export default function AboutShivangi({ onOpenBooking }) {
     <section id="about" ref={sectionRef} className="section section-alt" style={{ overflow: 'hidden' }}>
       <div className="container">
         {/* Top Row: Picture on Left, Bio + Philosophy + CTAs on Right */}
-        <div 
+        <div
           style={{
             display: 'grid',
             gridTemplateColumns: '0.9fr 1.1fr',
@@ -56,19 +102,19 @@ export default function AboutShivangi({ onOpenBooking }) {
           className="about-grid"
         >
           {/* Left Column: Visual frame with Ambient Float & Interactive 3D Tilt */}
-          <div 
+          <div
             className="about-photo-wrapper"
-            style={{ 
-              position: 'relative', 
-              width: '100%', 
-              maxWidth: '500px', 
+            style={{
+              position: 'relative',
+              width: '100%',
+              maxWidth: '500px',
               margin: '0 auto',
               perspective: '1200px',
               WebkitPerspective: '1200px',
             }}
           >
             {/* Parallax & living background decorative frame */}
-            <div 
+            <div
               className="about-bg-frame"
               style={{
                 position: 'absolute',
@@ -86,7 +132,7 @@ export default function AboutShivangi({ onOpenBooking }) {
             />
 
             {/* Botanical Ambient Glow */}
-            <div 
+            <div
               className="about-photo-ambient-orb"
               style={{
                 position: 'absolute',
@@ -103,26 +149,30 @@ export default function AboutShivangi({ onOpenBooking }) {
             />
 
             {/* Main Picture Frame with Reveal + Living Float + Interactive 3D Tilt */}
-            <div 
+            <div
               ref={cardRef}
               className={`clip-reveal-poly ${isRevealed ? 'revealed' : ''} about-photo-card ${tilt.active ? 'is-tilting' : ''}`}
               onMouseMove={handlePhotoMouseMove}
-              onMouseLeave={handlePhotoMouseLeave}
+              onMouseEnter={() => setIsPhotoPaused(true)}
+              onMouseLeave={() => {
+                handlePhotoMouseLeave();
+                setIsPhotoPaused(false);
+              }}
               style={{
                 position: 'relative',
                 zIndex: 2,
                 borderRadius: '26px',
                 overflow: 'hidden',
-                boxShadow: tilt.active 
-                  ? '0 32px 64px -12px rgba(20, 56, 43, 0.35), 0 0 35px rgba(194, 120, 3, 0.2)' 
+                boxShadow: tilt.active
+                  ? '0 32px 64px -12px rgba(20, 56, 43, 0.35), 0 0 35px rgba(194, 120, 3, 0.2)'
                   : 'var(--shadow-lg)',
                 border: 'clamp(3px, 1vw, 6px) solid #FFFFFF',
                 cursor: 'pointer',
-                transform: tilt.active 
+                transform: tilt.active
                   ? `perspective(1000px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) translateY(-8px) scale3d(1.025, 1.025, 1.025)`
                   : undefined,
-                transition: tilt.active 
-                  ? 'transform 0.1s ease-out, box-shadow 0.3s ease' 
+                transition: tilt.active
+                  ? 'transform 0.1s ease-out, box-shadow 0.3s ease'
                   : 'transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.65s ease',
                 WebkitTransformStyle: 'preserve-3d',
                 transformStyle: 'preserve-3d',
@@ -130,25 +180,81 @@ export default function AboutShivangi({ onOpenBooking }) {
                 willChange: 'transform, box-shadow',
               }}
             >
-              {/* Profile Image with subtle zoom on hover */}
-              <img 
-                src="/shivangi-hun.jpg" 
-                alt="Shivangi Hun preparing whole food meals in kitchen"
-                className="about-profile-img"
-                style={{
-                  width: '100%',
-                  height: 'clamp(340px, 46vh, 520px)',
-                  objectFit: 'cover',
-                  objectPosition: 'center 20%',
-                  display: 'block',
-                  transform: tilt.active ? 'scale(1.06)' : 'scale(1)',
-                  transition: 'transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease',
-                  filter: tilt.active ? 'contrast(102%) brightness(101%)' : 'none',
+              {/* Instagram / Story Style 4-Segment Progress Indicators */}
+              <div className="about-photo-progress-track">
+                {profileSlides.map((slide, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPhotoIdx(idx);
+                    }}
+                    className={`about-progress-segment ${photoIdx === idx ? 'active' : photoIdx > idx ? 'completed' : ''}`}
+                    aria-label={`Switch to photo ${idx + 1}: ${slide.tag}`}
+                    title={slide.tag}
+                  >
+                    <span className="about-progress-fill" />
+                  </button>
+                ))}
+              </div>
+
+              {/* 4-Image Slider Stack with Silky Smooth Crossfade & Scale Transition */}
+              <div className="about-photo-slides-container">
+                {profileSlides.map((slide, idx) => {
+                  const isActive = photoIdx === idx;
+                  return (
+                    <div
+                      key={slide.src}
+                      className={`about-photo-slide ${isActive ? 'active' : ''}`}
+                      aria-hidden={!isActive}
+                    >
+                      <img
+                        src={slide.src}
+                        alt={slide.alt}
+                        className="about-profile-img"
+                        style={{
+                          width: '100%',
+                          height: 'clamp(340px, 46vh, 520px)',
+                          objectFit: 'cover',
+                          objectPosition: slide.objectPosition,
+                          display: 'block',
+                          transform: tilt.active && isActive ? 'scale(1.06)' : isActive ? 'scale(1.02)' : 'scale(1)',
+                          transition: 'transform 1.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease',
+                          filter: tilt.active && isActive ? 'contrast(102%) brightness(101%)' : 'none',
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Previous / Next Chevron Navigation Arrows */}
+              <button
+                type="button"
+                className="about-carousel-arrow prev"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPhotoIdx((prev) => (prev - 1 + profileSlides.length) % profileSlides.length);
                 }}
-              />
+                aria-label="Previous photo"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <button
+                type="button"
+                className="about-carousel-arrow next"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPhotoIdx((prev) => (prev + 1) % profileSlides.length);
+                }}
+                aria-label="Next photo"
+              >
+                <ChevronRight size={18} />
+              </button>
 
               {/* Cursor-following Dynamic Specular Light Glint */}
-              <div 
+              <div
                 className="about-photo-sheen"
                 style={{
                   position: 'absolute',
@@ -165,18 +271,19 @@ export default function AboutShivangi({ onOpenBooking }) {
               <div className="about-shimmer-sweep" />
 
               {/* In-image accreditation overlay */}
-              <div 
+              <div
                 style={{
                   position: 'absolute',
                   bottom: 0,
                   left: 0,
                   right: 0,
                   padding: 'clamp(14px, 3vw, 24px)',
-                  background: 'linear-gradient(to top, rgba(20, 56, 43, 0.96) 0%, rgba(20, 56, 43, 0.6) 55%, transparent 100%)',
+                  background: 'linear-gradient(to top, rgba(20, 56, 43, 0.96) 0%, rgba(20, 56, 43, 0.62) 55%, transparent 100%)',
                   color: '#FFFFFF',
                   zIndex: 4,
                   transform: 'translateZ(20px)',
                   WebkitTransform: 'translateZ(20px)',
+                  pointerEvents: 'none',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
@@ -186,57 +293,43 @@ export default function AboutShivangi({ onOpenBooking }) {
                     <span className="beacon-core" />
                   </span>
                   <MapPin size={15} color="#DEC89A" style={{ flexShrink: 0 }} />
-                  <span style={{ fontSize: 'clamp(0.74rem, 1.8vw, 0.84rem)', color: '#FAF8F5', letterSpacing: '0.01em' }}>
-                    Sree Kanteerava Stadium, Bengaluru & Global Virtual
+                  <span
+                    key={`loc-${photoIdx}`}
+                    className="about-text-fade"
+                    style={{ fontSize: 'clamp(0.74rem, 1.8vw, 0.84rem)', color: '#FAF8F5', letterSpacing: '0.01em' }}
+                  >
+                    {profileSlides[photoIdx].location}
                   </span>
                 </div>
-                <h3 style={{ fontSize: 'clamp(1.2rem, 3vw, 1.45rem)', fontWeight: 600, color: '#FFFFFF', margin: '0 0 2px 0', fontFamily: 'var(--font-heading)' }}>
-                  Shivangi Hun
-                </h3>
-                <p style={{ fontSize: 'clamp(0.74rem, 1.8vw, 0.84rem)', color: '#DEC89A', margin: 0, fontWeight: 500 }}>
-                  Lead Sports Nutritionist, Centre of Sports Science (CSS)
+                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                  <h3 style={{ fontSize: 'clamp(1.2rem, 3vw, 1.45rem)', fontWeight: 600, color: '#FFFFFF', margin: '0 0 2px 0', fontFamily: 'var(--font-heading)' }}>
+                    Shivangi Hun
+                  </h3>
+                  <span
+                    key={`badge-${photoIdx}`}
+                    className="about-slide-tag about-text-fade"
+                    style={{
+                      fontSize: '0.68rem',
+                      padding: '2px 8px',
+                      borderRadius: '999px',
+                      background: 'rgba(222, 200, 154, 0.22)',
+                      color: '#DEC89A',
+                      border: '1px solid rgba(222, 200, 154, 0.45)',
+                      fontWeight: 600,
+                      letterSpacing: '0.03em',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    {profileSlides[photoIdx].tag}
+                  </span>
+                </div>
+                <p
+                  key={`role-${photoIdx}`}
+                  className="about-text-fade"
+                  style={{ fontSize: 'clamp(0.74rem, 1.8vw, 0.84rem)', color: '#DEC89A', margin: 0, fontWeight: 500 }}
+                >
+                  {profileSlides[photoIdx].role}
                 </p>
-              </div>
-            </div>
-
-            {/* Floating Persona Pill: Voracious Reader & Conversationalist */}
-            <div 
-              className="about-persona-pill"
-              style={{
-                position: 'absolute',
-                top: '24px',
-                right: '-16px',
-                zIndex: 5,
-                background: '#FFFFFF',
-                borderRadius: '16px',
-                padding: 'clamp(8px, 2vw, 12px) clamp(12px, 2vw, 18px)',
-                boxShadow: '0 12px 28px rgba(20, 56, 43, 0.14)',
-                border: '1px solid var(--card-border)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                maxWidth: 'calc(100% - 20px)',
-              }}
-            >
-              <div 
-                className="about-persona-icon-pulse"
-                style={{
-                  width: '34px',
-                  height: '34px',
-                  borderRadius: '50%',
-                  background: 'var(--color-gold-soft)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--color-gold)',
-                  flexShrink: 0,
-                }}
-              >
-                <BookOpen size={16} />
-              </div>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Passions</div>
-                <div style={{ fontSize: 'clamp(0.76rem, 1.8vw, 0.85rem)', fontWeight: 700, color: 'var(--text-primary)', wordBreak: 'break-word' }}>Voracious Reader & Conversationalist</div>
               </div>
             </div>
           </div>
@@ -264,7 +357,7 @@ export default function AboutShivangi({ onOpenBooking }) {
             </div>
 
             {/* Philosophy Callout Quote */}
-            <div 
+            <div
               style={{
                 background: '#FFFFFF',
                 borderRadius: '0 16px 16px 0',
@@ -322,7 +415,7 @@ export default function AboutShivangi({ onOpenBooking }) {
         </div>
 
         {/* Bottom Horizontal Shelf: Academic Degrees & Professional Certifications */}
-        <div 
+        <div
           className={`about-credentials-shelf reveal-init stagger-2 ${isRevealed ? 'revealed' : ''}`}
           style={{
             paddingTop: '36px',
@@ -330,26 +423,26 @@ export default function AboutShivangi({ onOpenBooking }) {
           }}
         >
           {/* Header Row */}
-          <div 
-            style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'space-between', 
-              marginBottom: '22px', 
-              flexWrap: 'wrap', 
-              gap: '12px' 
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: '22px',
+              flexWrap: 'wrap',
+              gap: '12px'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div 
-                style={{ 
-                  width: '40px', 
-                  height: '40px', 
-                  borderRadius: '12px', 
-                  background: 'var(--color-forest-light)', 
-                  color: 'var(--color-forest)', 
-                  display: 'flex', 
-                  alignItems: 'center', 
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '12px',
+                  background: 'var(--color-forest-light)',
+                  color: 'var(--color-forest)',
+                  display: 'flex',
+                  alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0
                 }}
@@ -366,7 +459,7 @@ export default function AboutShivangi({ onOpenBooking }) {
               </div>
             </div>
 
-            <div 
+            <div
               style={{
                 fontSize: '0.78rem',
                 fontWeight: 700,
@@ -383,7 +476,7 @@ export default function AboutShivangi({ onOpenBooking }) {
           </div>
 
           {/* 4 Cards Arranged HORIZONTALLY in a Row */}
-          <div 
+          <div
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(4, 1fr)',
@@ -399,7 +492,7 @@ export default function AboutShivangi({ onOpenBooking }) {
               const badgeColor = edu.isCert ? 'var(--color-gold)' : 'var(--color-forest)';
 
               return (
-                <div 
+                <div
                   key={index}
                   className={`reveal-init stagger-${index + 1} ${isRevealed ? 'revealed' : ''}`}
                   style={{
@@ -428,7 +521,7 @@ export default function AboutShivangi({ onOpenBooking }) {
                   <div>
                     {/* Top Row: Icon + Badge */}
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', gap: '10px' }}>
-                      <div 
+                      <div
                         style={{
                           width: '42px',
                           height: '42px',
@@ -444,13 +537,13 @@ export default function AboutShivangi({ onOpenBooking }) {
                         <IconComponent size={22} />
                       </div>
 
-                      <span 
-                        style={{ 
-                          fontSize: '0.72rem', 
-                          background: badgeBg, 
-                          color: badgeColor, 
-                          padding: '3px 10px', 
-                          borderRadius: '999px', 
+                      <span
+                        style={{
+                          fontSize: '0.72rem',
+                          background: badgeBg,
+                          color: badgeColor,
+                          padding: '3px 10px',
+                          borderRadius: '999px',
                           fontWeight: 700,
                           textAlign: 'right',
                           lineHeight: 1.3
@@ -461,12 +554,12 @@ export default function AboutShivangi({ onOpenBooking }) {
                     </div>
 
                     {/* Degree / Certification Title */}
-                    <h4 
-                      style={{ 
-                        fontSize: '1.02rem', 
-                        fontWeight: 700, 
-                        color: 'var(--text-primary)', 
-                        margin: '0 0 6px 0', 
+                    <h4
+                      style={{
+                        fontSize: '1.02rem',
+                        fontWeight: 700,
+                        color: 'var(--text-primary)',
+                        margin: '0 0 6px 0',
                         fontFamily: 'var(--font-heading)',
                         lineHeight: 1.35
                       }}
@@ -475,11 +568,11 @@ export default function AboutShivangi({ onOpenBooking }) {
                     </h4>
 
                     {/* Institution */}
-                    <div 
-                      style={{ 
-                        fontSize: '0.86rem', 
-                        fontWeight: 600, 
-                        color: 'var(--color-forest)', 
+                    <div
+                      style={{
+                        fontSize: '0.86rem',
+                        fontWeight: 600,
+                        color: 'var(--color-forest)',
                         margin: '0 0 12px 0',
                         lineHeight: 1.4
                       }}
@@ -488,12 +581,12 @@ export default function AboutShivangi({ onOpenBooking }) {
                     </div>
 
                     {/* Details / Specialism */}
-                    <p 
-                      style={{ 
-                        fontSize: '0.82rem', 
-                        color: 'var(--text-secondary)', 
-                        margin: 0, 
-                        lineHeight: 1.55 
+                    <p
+                      style={{
+                        fontSize: '0.82rem',
+                        color: 'var(--text-secondary)',
+                        margin: 0,
+                        lineHeight: 1.55
                       }}
                     >
                       {edu.details}
@@ -518,16 +611,6 @@ export default function AboutShivangi({ onOpenBooking }) {
 
         .about-photo-ambient-orb {
           animation: orbGlowPulse 5s ease-in-out infinite alternate;
-        }
-
-        .about-persona-pill {
-          animation: pillFloatLiving 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
-          transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
-        }
-
-        .about-persona-pill:hover {
-          transform: translateY(-4px) scale(1.02);
-          box-shadow: 0 18px 36px rgba(20, 56, 43, 0.2) !important;
         }
 
         /* Periodic Light Shimmer Sweep across the Photo */
@@ -576,6 +659,151 @@ export default function AboutShivangi({ onOpenBooking }) {
           background: #34D399;
           opacity: 0.75;
           animation: beaconPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        /* 4-Image Auto-Cycling Story Carousel */
+        .about-photo-slides-container {
+          position: relative;
+          width: 100%;
+          height: clamp(340px, 46vh, 520px);
+          overflow: hidden;
+          background-color: #14382B;
+        }
+
+        .about-photo-slide {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          opacity: 0;
+          visibility: hidden;
+          transform: scale(1.04) translateY(6px);
+          transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1),
+                      transform 1.8s cubic-bezier(0.16, 1, 0.3, 1),
+                      visibility 0.75s ease;
+          will-change: opacity, transform;
+        }
+
+        .about-photo-slide.active {
+          opacity: 1;
+          visibility: visible;
+          transform: scale(1) translateY(0);
+          z-index: 2;
+        }
+
+        /* Top Progress Indicators */
+        .about-photo-progress-track {
+          position: absolute;
+          top: 14px;
+          left: 14px;
+          right: 14px;
+          display: flex;
+          gap: 6px;
+          z-index: 6;
+          pointer-events: auto;
+        }
+
+        .about-progress-segment {
+          flex: 1;
+          height: 3.5px;
+          background: rgba(255, 255, 255, 0.28);
+          border-radius: 999px;
+          overflow: hidden;
+          border: none;
+          padding: 0;
+          cursor: pointer;
+          position: relative;
+          backdrop-filter: blur(4px);
+          transition: background 0.25s ease, transform 0.2s ease;
+        }
+
+        .about-progress-segment:hover {
+          transform: scaleY(1.5);
+          background: rgba(255, 255, 255, 0.5);
+        }
+
+        .about-progress-fill {
+          display: block;
+          height: 100%;
+          background: linear-gradient(90deg, #F5E8D0 0%, #DEC89A 100%);
+          box-shadow: 0 0 8px rgba(222, 200, 154, 0.85);
+          border-radius: 999px;
+          width: 0%;
+        }
+
+        .about-progress-segment.active .about-progress-fill {
+          width: 100%;
+          animation: aboutProgressFill 2s linear forwards;
+        }
+
+        .about-photo-card:hover .about-progress-segment.active .about-progress-fill {
+          animation-play-state: paused;
+        }
+
+        .about-progress-segment.completed .about-progress-fill {
+          width: 100%;
+        }
+
+        @keyframes aboutProgressFill {
+          from { width: 0%; }
+          to { width: 100%; }
+        }
+
+        /* Carousel Navigation Chevrons */
+        .about-carousel-arrow {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          background: rgba(20, 56, 43, 0.72);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          color: #FAF8F5;
+          border: 1px solid rgba(255, 255, 255, 0.3);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          z-index: 6;
+          opacity: 0;
+          transition: opacity 0.3s ease, transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .about-photo-card:hover .about-carousel-arrow {
+          opacity: 1;
+        }
+
+        .about-carousel-arrow.prev {
+          left: 12px;
+        }
+
+        .about-carousel-arrow.next {
+          right: 12px;
+        }
+
+        .about-carousel-arrow:hover {
+          background: rgba(20, 56, 43, 0.95);
+          border-color: #DEC89A;
+          color: #DEC89A;
+          transform: translateY(-50%) scale(1.12);
+        }
+
+        /* Dynamic In-image Text Fade */
+        .about-text-fade {
+          animation: aboutTextFadeIn 0.45s ease-out forwards;
+        }
+
+        @keyframes aboutTextFadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(4px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
         }
 
         /* Safari & WebKit Hardware Acceleration Optimizations */
@@ -632,18 +860,6 @@ export default function AboutShivangi({ onOpenBooking }) {
           }
         }
 
-        @keyframes pillFloatLiving {
-          0% {
-            transform: translateY(0px);
-          }
-          50% {
-            transform: translateY(-6px);
-          }
-          100% {
-            transform: translateY(0px);
-          }
-        }
-
         @keyframes photoShimmerSweep {
           0% {
             left: -140%;
@@ -697,11 +913,6 @@ export default function AboutShivangi({ onOpenBooking }) {
             left: -6px !important;
             border-radius: 20px !important;
           }
-          .about-persona-pill {
-            animation: none !important;
-            right: 8px !important;
-            top: 14px !important;
-          }
           .about-credentials-horizontal-grid {
             grid-template-columns: 1fr !important;
           }
@@ -718,7 +929,6 @@ export default function AboutShivangi({ onOpenBooking }) {
           .about-photo-card,
           .about-bg-frame,
           .about-photo-ambient-orb,
-          .about-persona-pill,
           .about-shimmer-sweep,
           .beacon-ping {
             animation: none !important;
