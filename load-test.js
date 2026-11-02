@@ -20,7 +20,7 @@ export default function () {
     // Replace 'YOUR_SUPABASE_ANON_KEY' with your actual VITE_SUPABASE_ANON_KEY from .env
     const anonKey = 'YOUR_SUPABASE_ANON_KEY';
 
-    // Generate unique test data per iteration to avoid collisions
+    // Generate unique test data per iteration to avoid collisionss
     const uniqueId = `${__VU}-${__ITER}-${Date.now()}`;
 
     const payload = JSON.stringify({
