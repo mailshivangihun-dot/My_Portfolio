@@ -100,6 +100,72 @@ function renderStoryContent(rawText) {
   });
 }
 
+/**
+ * Multi-photo interactive media cover for Grid view cards.
+ * Automatically cycles photos every 2 seconds when hovered, with smooth transition.
+ */
+function StoryCardMediaCover({ story }) {
+  const images = useMemo(() => {
+    return story.images?.length > 0 ? story.images : (story.imageUrl ? [story.imageUrl] : []);
+  }, [story]);
+  
+  const [idx, setIdx] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+
+  useEffect(() => {
+    if (images.length <= 1 || !isHovered) return;
+    const timer = setInterval(() => {
+      setIdx((prev) => (prev + 1) % images.length);
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [images.length, isHovered]);
+
+  if (!images.length) {
+    return (
+      <div className="story-card-placeholder">
+        <BookOpen size={32} color="#DEC89A" />
+      </div>
+    );
+  }
+
+  return (
+    <div 
+      className="story-card-media-slider"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        setIdx(0);
+      }}
+    >
+      <div 
+        className="story-card-slider-track"
+        style={{
+          transform: `translateX(-${idx * 100}%)`,
+          transition: 'transform 0.55s cubic-bezier(0.25, 1, 0.35, 1)',
+        }}
+      >
+        {images.map((img, i) => (
+          <div key={i} className="story-card-slider-slide">
+            <img 
+              src={img} 
+              alt={`${story.title} - ${i + 1}`} 
+              className="story-card-img"
+              loading="lazy"
+            />
+          </div>
+        ))}
+      </div>
+      {images.length > 1 && (
+        <div className="story-card-dots">
+          {images.map((_, i) => (
+            <span key={i} className={`story-card-dot ${idx === i ? 'active' : ''}`} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function MyStories({ onOpenBooking }) {
   // Lazy initialize to avoid cascading renders in useEffect
   const [stories, setStories] = useState(() => {
@@ -116,18 +182,21 @@ export default function MyStories({ onOpenBooking }) {
   /** @type {[any, Function]} */
   const [activeStory, setActiveStory] = useState(/** @type {any} */ (null));
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [isSliderPaused, setIsSliderPaused] = useState(false);
   const [sectionRef, isRevealed] = useScrollReveal({ threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
 
   // Handle opening a story (resets photo slider position directly)
   const handleOpenStory = useCallback((story) => {
     setActiveStory(story);
     setActiveImageIdx(0);
+    setIsSliderPaused(false);
   }, []);
 
   // Handle closing a story
   const handleCloseStory = useCallback(() => {
     setActiveStory(null);
     setActiveImageIdx(0);
+    setIsSliderPaused(false);
   }, []);
 
   // Subscribe to real-time updates from practitioner dashboard or storage changes
@@ -210,9 +279,23 @@ export default function MyStories({ onOpenBooking }) {
     };
   }, [activeStory, handleCloseStory]);
 
-  const activeStoryImages = activeStory
-    ? (activeStory.images?.length > 0 ? activeStory.images : (activeStory.imageUrl ? [activeStory.imageUrl] : []))
-    : [];
+  const activeStoryImages = useMemo(() => {
+    if (!activeStory) return [];
+    return activeStory.images?.length > 0 
+      ? activeStory.images 
+      : (activeStory.imageUrl ? [activeStory.imageUrl] : []);
+  }, [activeStory]);
+
+  // Auto-advance photos every 2 seconds when there are multiple photos
+  useEffect(() => {
+    if (!activeStory || activeStoryImages.length <= 1 || isSliderPaused) return;
+
+    const timer = setInterval(() => {
+      setActiveImageIdx((prev) => (prev + 1) % activeStoryImages.length);
+    }, 2000);
+
+    return () => clearInterval(timer);
+  }, [activeStory, activeStoryImages.length, isSliderPaused]);
 
   return (
     <section id="my-stories" ref={sectionRef} className="section my-stories-section">
@@ -339,20 +422,9 @@ export default function MyStories({ onOpenBooking }) {
                     }
                   }}
                 >
-                  {/* Story Image Banner */}
+                  {/* Story Image Banner with Multi-Photo Auto-Advance */}
                   <div className="story-card-media">
-                    {coverImg ? (
-                      <img 
-                        src={coverImg} 
-                        alt={story.title} 
-                        className="story-card-img"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="story-card-placeholder">
-                        <BookOpen size={32} color="#DEC89A" />
-                      </div>
-                    )}
+                    <StoryCardMediaCover story={story} />
 
                     <span className="story-card-category-tag">
                       {story.category || 'Case Study'}
@@ -436,16 +508,62 @@ export default function MyStories({ onOpenBooking }) {
               </button>
             </div>
 
-            {/* Modal Header Image Slider */}
+            {/* Modal Header Image Slider with 2s Auto-Advance & Smooth Transition */}
             {activeStoryImages.length > 0 && (
-              <div className="story-modal-hero-wrapper">
+              <div 
+                className="story-modal-hero-wrapper"
+                onMouseEnter={() => setIsSliderPaused(true)}
+                onMouseLeave={() => setIsSliderPaused(false)}
+              >
+                {/* 2-Second Segmented Story Progress Bar */}
+                {activeStoryImages.length > 1 && (
+                  <div className="story-modal-progress-track" aria-label="Photo carousel progress">
+                    {activeStoryImages.map((_, i) => (
+                      <div 
+                        key={i} 
+                        className="story-progress-segment"
+                        onClick={() => setActiveImageIdx(i)}
+                        title={`Jump to photo ${i + 1}`}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => { if (e.key === 'Enter') setActiveImageIdx(i); }}
+                      >
+                        <div 
+                          key={`progress-${i}-${activeImageIdx}-${isSliderPaused}`}
+                          className={`story-progress-fill ${
+                            i === activeImageIdx 
+                              ? (isSliderPaused ? 'active paused' : 'active running') 
+                              : (i < activeImageIdx ? 'filled' : '')
+                          }`} 
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <div className="story-modal-hero">
-                  <img 
-                    src={activeStoryImages[activeImageIdx] || activeStoryImages[0]} 
-                    alt={`${activeStory.title} - ${activeImageIdx + 1}`} 
-                    className="story-modal-hero-img" 
-                  />
-                  <div className="story-modal-hero-overlay" />
+                  {/* Smooth Sliding Image Track */}
+                  <div 
+                    className="story-modal-hero-track"
+                    style={{
+                      transform: `translateX(-${activeImageIdx * 100}%)`,
+                      transition: 'transform 0.65s cubic-bezier(0.25, 1, 0.35, 1)',
+                    }}
+                  >
+                    {activeStoryImages.map((imgUrl, i) => (
+                      <div 
+                        key={i} 
+                        className={`story-modal-hero-slide ${activeImageIdx === i ? 'is-active' : ''}`}
+                      >
+                        <img 
+                          src={imgUrl} 
+                          alt={`${activeStory.title} - Photo ${i + 1}`} 
+                          className="story-modal-hero-img" 
+                        />
+                        <div className="story-modal-hero-overlay" />
+                      </div>
+                    ))}
+                  </div>
 
                   {/* Slider Prev/Next Controls */}
                   {activeStoryImages.length > 1 && (
@@ -457,7 +575,7 @@ export default function MyStories({ onOpenBooking }) {
                           e.stopPropagation();
                           setActiveImageIdx((prev) => (prev > 0 ? prev - 1 : activeStoryImages.length - 1));
                         }}
-                        aria-label="Previous slide"
+                        aria-label="Previous photo"
                       >
                         <ChevronLeft size={22} />
                       </button>
@@ -468,7 +586,7 @@ export default function MyStories({ onOpenBooking }) {
                           e.stopPropagation();
                           setActiveImageIdx((prev) => (prev < activeStoryImages.length - 1 ? prev + 1 : 0));
                         }}
-                        aria-label="Next slide"
+                        aria-label="Next photo"
                       >
                         <ChevronRight size={22} />
                       </button>
@@ -485,6 +603,7 @@ export default function MyStories({ onOpenBooking }) {
                       <span className="story-modal-photo-counter">
                         <Images size={13} />
                         <span>{activeImageIdx + 1} / {activeStoryImages.length}</span>
+                        {isSliderPaused && <span className="story-paused-tag">(Paused)</span>}
                       </span>
                     )}
                   </div>
@@ -499,7 +618,7 @@ export default function MyStories({ onOpenBooking }) {
                         type="button"
                         className={`story-modal-thumb-pill ${activeImageIdx === i ? 'active' : ''}`}
                         onClick={() => setActiveImageIdx(i)}
-                        title={`View ${i + 1}`}
+                        title={`View photo ${i + 1}`}
                       >
                         <img src={img} alt={`${activeStory.title} thumbnail ${i + 1}`} />
                       </button>

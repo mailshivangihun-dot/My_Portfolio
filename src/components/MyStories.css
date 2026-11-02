@@ -370,6 +370,22 @@
   width: 100%;
   height: clamp(260px, 36vw, 380px);
   background: #133324;
+  overflow: hidden;
+}
+
+.story-modal-hero-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.story-modal-hero-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
 }
 
 .story-modal-hero-img {
@@ -378,12 +394,18 @@
   object-fit: cover;
   object-position: center 25%;
   display: block;
+  transition: transform 2.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.story-modal-hero-slide.is-active .story-modal-hero-img {
+  transform: scale(1.03);
 }
 
 .story-modal-hero-overlay {
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(14, 38, 28, 0.65) 100%);
+  pointer-events: none;
 }
 
 .story-modal-category-badge {
@@ -668,6 +690,120 @@
   background: #0E261C;
   border-radius: clamp(20px, 3vw, 28px) clamp(20px, 3vw, 28px) 0 0;
   overflow: hidden;
+}
+
+/* 2-Second Segmented Story Progress Bar */
+.story-modal-progress-track {
+  position: absolute;
+  top: 14px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  gap: 6px;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.story-progress-segment {
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  transition: height 0.2s ease, background 0.2s ease;
+}
+
+.story-progress-segment:hover {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.story-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #FAD02C 0%, #FFE57F 100%);
+  border-radius: 999px;
+  box-shadow: 0 0 8px rgba(250, 208, 44, 0.85);
+}
+
+.story-progress-fill.filled {
+  width: 100%;
+}
+
+.story-progress-fill.active.running {
+  animation: storyProgressFill 2s linear forwards;
+}
+
+.story-progress-fill.active.paused {
+  animation: storyProgressFill 2s linear forwards;
+  animation-play-state: paused;
+}
+
+@keyframes storyProgressFill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.story-paused-tag {
+  font-size: 0.68rem;
+  color: #FAD02C;
+  margin-left: 4px;
+  font-weight: 600;
+  opacity: 0.95;
+}
+
+/* Grid Card Multi-Photo Slider */
+.story-card-media-slider {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.story-card-slider-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.story-card-slider-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.story-card-dots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 5px;
+  z-index: 3;
+}
+
+.story-card-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  transition: all 0.25s ease;
+}
+
+.story-card-dot.active {
+  background: #FAD02C;
+  width: 16px;
+  border-radius: 999px;
+  box-shadow: 0 0 8px #FAD02C;
 }
 
 .story-hero-nav-btn {
