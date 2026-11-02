@@ -107,15 +107,19 @@ export default function Footer({ onOpenBooking: _onOpenBooking }) {
                   width: '38px',
                   height: '38px',
                   borderRadius: '10px',
-                  background: 'var(--color-leaf)',
+                  background: '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#FFFFFF',
-                  boxShadow: '0 4px 12px rgba(42, 126, 75, 0.35)',
+                  boxShadow: '0 4px 14px rgba(0, 0, 0, 0.28)',
+                  flexShrink: 0,
                 }}
               >
-                <Leaf size={20} />
+                <img
+                  src="/sh-logo.png"
+                  alt="Shivangi Hun"
+                  style={{ width: '30px', height: '30px', objectFit: 'contain', display: 'block' }}
+                />
               </div>
               <span style={{ fontSize: '1.4rem', fontWeight: 600, color: '#FAF8F5', letterSpacing: '-0.01em', fontFamily: 'var(--font-heading)' }}>
                 Shivangi Hun

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Leaf, Calendar, Menu, X, ArrowUpRight } from 'lucide-react';
+import { Calendar, Menu, X, ArrowUpRight } from 'lucide-react';
 import { useScrollProgress, useSmartNavigation } from '../hooks/useScrollAnimations';
 import './Navbar.css';
 
@@ -91,7 +91,11 @@ export default function Navbar({ onOpenBooking, onNavigateHome }) {
             className="nav-brand"
           >
             <div className="nav-brand-logo">
-              <Leaf size={21} className="nav-leaf-icon" />
+              <img
+                src="/sh-logo.png"
+                alt="Shivangi Hun Logo"
+                className="nav-brand-img"
+              />
               <span className="nav-gold-dot" />
             </div>
             <div className="nav-brand-text">
