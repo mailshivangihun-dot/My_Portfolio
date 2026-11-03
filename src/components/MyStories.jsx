@@ -14,7 +14,7 @@ import {
   LayoutGrid
 } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollAnimations';
-import { getStoredStories } from '../lib/storiesService';
+import { getStoredStories, syncStoriesWithSupabase } from '../lib/storiesService';
 import CircularCarousel from './CircularCarousel';
 import './MyStories.css';
 
@@ -197,6 +197,15 @@ export default function MyStories({ onOpenBooking }) {
     setActiveStory(null);
     setActiveImageIdx(0);
     setIsSliderPaused(false);
+  }, []);
+
+  // Fetch latest stories from Supabase database & storage on mount
+  useEffect(() => {
+    syncStoriesWithSupabase().then((res) => {
+      if (res && res.length > 0) {
+        setStories(res.filter((s) => s.published !== false));
+      }
+    });
   }, []);
 
   // Subscribe to real-time updates from practitioner dashboard or storage changes

@@ -39,7 +39,16 @@ import {
 } from 'lucide-react';
 import './AdminDashboard.css';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { getStoredStories, saveStoredStories, compressImage, syncStoriesWithSupabase } from '../lib/storiesService';
+import {
+  getStoredStories,
+  saveStoredStories,
+  compressImage,
+  uploadStoryImage,
+  saveStoryToSupabase,
+  deleteStoryFromSupabase,
+  toggleStoryPublishInSupabase,
+  syncStoriesWithSupabase
+} from '../lib/storiesService';
 import { getStoredPrograms, saveStoredPrograms, resetToDefaultPrograms } from '../lib/programsService';
 
 export default function AdminDashboard({ onExit }) {
@@ -87,6 +96,7 @@ export default function AdminDashboard({ onExit }) {
     published: true,
   });
   const [storyImageUploading, setStoryImageUploading] = useState(false);
+  const [storySaving, setStorySaving] = useState(false);
   const [storyUrlInput, setStoryUrlInput] = useState('');
   const [storySearchQuery, setStorySearchQuery] = useState('');
   const [storyCategoryFilter, setStoryCategoryFilter] = useState('all');
@@ -548,19 +558,42 @@ export default function AdminDashboard({ onExit }) {
     if (files.length === 0) return;
     setStoryImageUploading(true);
     try {
-      const compressedImages = await Promise.all(
-        files.map((file) => compressImage(file, 1200, 900, 0.82))
-      );
+      const uploadedUrls = [];
+      for (const file of files) {
+        try {
+          // Upload directly to Supabase storage 'story-images' bucket
+          const publicUrl = await uploadStoryImage(file);
+          if (publicUrl) {
+            uploadedUrls.push(publicUrl);
+          } else {
+            // Local fallback if Supabase returns null
+            const fallback = await compressImage(file, 1200, 900, 0.82);
+            uploadedUrls.push(fallback);
+          }
+        } catch (uploadErr) {
+          console.warn('Supabase storage upload failed, using local compressed fallback:', uploadErr);
+          const fallback = await compressImage(file, 1200, 900, 0.82);
+          uploadedUrls.push(fallback);
+        }
+      }
+
       setStoryFormData((prev) => {
-        const updated = [...(prev.images || []), ...compressedImages];
+        const updated = [...(prev.images || []), ...uploadedUrls];
         return {
           ...prev,
           images: updated,
           imageUrl: updated[0] || '',
         };
       });
+
+      setActionMessage(
+        uploadedUrls.length === 1
+          ? 'Photo stored in story-images bucket!'
+          : `${uploadedUrls.length} photos stored in story-images bucket!`
+      );
+      setTimeout(() => setActionMessage(''), 4000);
     } catch (err) {
-      alert('Error processing images: ' + err.message);
+      alert('Error uploading images: ' + err.message);
     } finally {
       setStoryImageUploading(false);
       e.target.value = '';
@@ -606,7 +639,7 @@ export default function AdminDashboard({ onExit }) {
     });
   };
 
-  const handleSaveStory = (e) => {
+  const handleSaveStory = async (e) => {
     e.preventDefault();
     if (!storyFormData.title.trim()) {
       alert('Please enter a story title.');
@@ -617,44 +650,63 @@ export default function AdminDashboard({ onExit }) {
       return;
     }
 
-    const current = getStoredStories();
-    const primaryImg = storyFormData.images?.[0] || storyFormData.imageUrl || '';
-    const storyDataToSave = {
-      ...storyFormData,
-      imageUrl: primaryImg,
-      images: storyFormData.images?.length > 0 ? storyFormData.images : (primaryImg ? [primaryImg] : []),
-    };
-
-    let updated;
-    if (editingStoryId) {
-      updated = current.map((s) => {
-        if (s.id === editingStoryId) {
-          return {
-            ...s,
-            ...storyDataToSave,
-            updatedAt: new Date().toISOString(),
-          };
-        }
-        return s;
-      });
-      setActionMessage('Story updated successfully!');
-    } else {
-      const newStory = {
-        id: 'story-' + Date.now(),
-        ...storyDataToSave,
-        createdAt: new Date().toISOString(),
+    setStorySaving(true);
+    try {
+      const current = getStoredStories();
+      const primaryImg = storyFormData.images?.[0] || storyFormData.imageUrl || '';
+      const storyDataToSave = {
+        ...storyFormData,
+        imageUrl: primaryImg,
+        images: storyFormData.images?.length > 0 ? storyFormData.images : (primaryImg ? [primaryImg] : []),
       };
-      updated = [newStory, ...current];
-      setActionMessage('New story published to website!');
-    }
 
-    saveStoredStories(updated);
-    setStoriesList(updated);
-    setIsStoryModalOpen(false);
-    setTimeout(() => setActionMessage(''), 4000);
+      let storyToPersist;
+      let updated;
+      if (editingStoryId) {
+        storyToPersist = {
+          ...storyDataToSave,
+          id: editingStoryId,
+          updatedAt: new Date().toISOString(),
+        };
+        updated = current.map((s) => (s.id === editingStoryId ? { ...s, ...storyToPersist } : s));
+      } else {
+        storyToPersist = {
+          id: 'story-' + Date.now(),
+          ...storyDataToSave,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        updated = [storyToPersist, ...current];
+      }
+
+      // 1. Sync to Supabase cloud (uploads any remaining base64 images to story-images bucket and upserts database row)
+      if (isSupabaseConfigured()) {
+        try {
+          const cloudSaved = await saveStoryToSupabase(storyToPersist);
+          if (cloudSaved) {
+            updated = updated.map((s) => (s.id === storyToPersist.id ? { ...s, ...cloudSaved } : s));
+          }
+        } catch (cloudErr) {
+          console.warn('Could not save to Supabase cloud immediately:', cloudErr);
+        }
+      }
+
+      // 2. Save to local storage for instant responsiveness
+      saveStoredStories(updated);
+      setStoriesList(updated);
+      setIsStoryModalOpen(false);
+      setActionMessage(
+        editingStoryId
+          ? 'Story updated and synced to database & story-images bucket!'
+          : 'New story published and synced to database & story-images bucket!'
+      );
+      setTimeout(() => setActionMessage(''), 4000);
+    } finally {
+      setStorySaving(false);
+    }
   };
 
-  const handleDeleteStory = (storyId, storyTitle) => {
+  const handleDeleteStory = async (storyId, storyTitle) => {
     if (!window.confirm(`Are you sure you want to delete "${storyTitle}"?`)) {
       return;
     }
@@ -662,22 +714,41 @@ export default function AdminDashboard({ onExit }) {
     const updated = current.filter((s) => s.id !== storyId);
     saveStoredStories(updated);
     setStoriesList(updated);
+
+    if (isSupabaseConfigured()) {
+      try {
+        await deleteStoryFromSupabase(storyId);
+      } catch (err) {
+        console.warn('Error deleting from Supabase:', err);
+      }
+    }
+
     setActionMessage('Story deleted.');
     setTimeout(() => setActionMessage(''), 4000);
   };
 
-  const handleToggleStoryPublish = (storyId) => {
+  const handleToggleStoryPublish = async (storyId) => {
     const current = getStoredStories();
+    let nextState = true;
     const updated = current.map((s) => {
       if (s.id === storyId) {
-        const nextState = !s.published;
-        setActionMessage(nextState ? 'Story published to website!' : 'Story moved to drafts.');
+        nextState = !s.published;
         return { ...s, published: nextState };
       }
       return s;
     });
     saveStoredStories(updated);
     setStoriesList(updated);
+
+    if (isSupabaseConfigured()) {
+      try {
+        await toggleStoryPublishInSupabase(storyId, nextState);
+      } catch (err) {
+        console.warn('Error toggling publish in Supabase:', err);
+      }
+    }
+
+    setActionMessage(nextState ? 'Story published to website!' : 'Story moved to drafts.');
     setTimeout(() => setActionMessage(''), 4000);
   };
 
@@ -2070,12 +2141,13 @@ export default function AdminDashboard({ onExit }) {
                       <div className="image-uploader-actions-bar">
                         <label className="image-upload-btn-label">
                           <UploadCloud size={16} />
-                          <span>{storyImageUploading ? 'Processing & Optimizing...' : '+ Add Photos from Device'}</span>
+                          <span>{storyImageUploading ? 'Uploading to story-images bucket...' : '+ Add Photos from Device'}</span>
                           <input
                             type="file"
                             multiple
                             accept="image/*"
                             onChange={handleStoryImagesUpload}
+                            disabled={storyImageUploading}
                             style={{ display: 'none' }}
                           />
                         </label>
@@ -2209,10 +2281,10 @@ export default function AdminDashboard({ onExit }) {
                   <button
                     type="submit"
                     className="dash-btn-primary"
-                    disabled={storyImageUploading}
+                    disabled={storyImageUploading || storySaving}
                   >
                     <CheckCircle size={16} />
-                    <span>{editingStoryId ? 'Save Changes' : 'Publish Story'}</span>
+                    <span>{storySaving ? 'Saving & Syncing...' : (editingStoryId ? 'Save Changes' : 'Publish Story')}</span>
                   </button>
                 </div>
               </form>

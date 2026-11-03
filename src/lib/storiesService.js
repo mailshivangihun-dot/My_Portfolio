@@ -154,6 +154,27 @@ export function saveStoredStories(stories) {
 }
 
 /**
+ * Convert a base64 Data URL to a native Blob for storage upload
+ */
+export function dataUrlToBlob(dataUrl) {
+  try {
+    const parts = dataUrl.split(',');
+    if (parts.length < 2) return null;
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    const binary = atob(parts[1]);
+    const array = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      array[i] = binary.charCodeAt(i);
+    }
+    return new Blob([array], { type: mime });
+  } catch (err) {
+    console.error('Failed to convert dataUrl to Blob:', err);
+    return null;
+  }
+}
+
+/**
  * Compress an uploaded image file using Canvas to a clean, lightweight data URL
  */
 export function compressImage(file, maxWidth = 1200, maxHeight = 900, quality = 0.82) {
@@ -208,33 +229,266 @@ export function compressImage(file, maxWidth = 1200, maxHeight = 900, quality = 
 }
 
 /**
- * Try syncing stories with Supabase if table exists
+ * Compress an image file to an optimized Blob ready for Supabase storage upload
  */
-export async function syncStoriesWithSupabase() {
+export function compressImageToBlob(file, maxWidth = 1600, maxHeight = 1200, quality = 0.85) {
+  return new Promise((resolve) => {
+    if (!file || !file.type?.startsWith('image/')) {
+      resolve(file);
+      return;
+    }
+
+    // Preserve GIFs or animated formats
+    if (file.type === 'image/gif' || file.type === 'image/svg+xml') {
+      resolve(file);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+        if (height > maxHeight) {
+          width = Math.round((width * maxHeight) / height);
+          height = maxHeight;
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const outputMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        canvas.toBlob(
+          (blob) => {
+            if (blob && blob.size < file.size) {
+              resolve(blob);
+            } else {
+              resolve(file);
+            }
+          },
+          outputMime,
+          quality
+        );
+      };
+      img.onerror = () => resolve(file);
+      img.src = event.target.result;
+    };
+    reader.onerror = () => resolve(file);
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Upload an image (File, Blob, or base64 DataURL) directly to Supabase 'story-images' bucket
+ * Returns the public URL of the uploaded image.
+ */
+export async function uploadStoryImage(imageInput, customName = null) {
+  // If it's already a web URL, return as-is
+  if (typeof imageInput === 'string' && (imageInput.startsWith('http://') || imageInput.startsWith('https://'))) {
+    return imageInput;
+  }
+
+  if (!isSupabaseConfigured() || !supabase) {
+    console.warn('Supabase not configured, cannot upload to story-images bucket.');
+    return null;
+  }
+
+  let fileOrBlob;
+  let ext = 'jpg';
+  let mimeType = 'image/jpeg';
+
+  if (typeof imageInput === 'string' && imageInput.startsWith('data:image/')) {
+    fileOrBlob = dataUrlToBlob(imageInput);
+    if (!fileOrBlob) return null;
+    mimeType = fileOrBlob.type || 'image/jpeg';
+    ext = mimeType.split('/')[1] || 'jpg';
+    if (ext === 'jpeg') ext = 'jpg';
+  } else if (imageInput instanceof File || imageInput instanceof Blob) {
+    fileOrBlob = await compressImageToBlob(imageInput);
+    mimeType = fileOrBlob.type || 'image/jpeg';
+    ext = mimeType.split('/')[1] || 'jpg';
+    if (ext === 'jpeg') ext = 'jpg';
+  } else {
+    return null;
+  }
+
+  // Generate unique collision-free filename in story-images bucket
+  const filename = customName || `story-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from('story-images')
+    .upload(filename, fileOrBlob, {
+      contentType: mimeType,
+      upsert: true,
+    });
+
+  if (uploadError) {
+    console.error('Supabase story-images storage upload error:', uploadError);
+    throw uploadError;
+  }
+
+  const { data: urlData } = supabase.storage
+    .from('story-images')
+    .getPublicUrl(filename);
+
+  return urlData?.publicUrl || null;
+}
+
+/**
+ * Save a single story to Supabase 'stories' table.
+ * Automatically checks and uploads any base64 data URLs to 'story-images' bucket first!
+ */
+export async function saveStoryToSupabase(story) {
+  if (!isSupabaseConfigured() || !supabase) return null;
+
+  try {
+    // 1. If any image in images is a base64 DataURL, upload it to story-images bucket first
+    const resolvedImages = [];
+    for (const img of (story.images || [])) {
+      if (typeof img === 'string' && img.startsWith('data:image/')) {
+        try {
+          const publicUrl = await uploadStoryImage(img);
+          resolvedImages.push(publicUrl || img);
+        } catch (uploadErr) {
+          console.warn('Failed to upload dataUrl image to story-images, keeping local:', uploadErr);
+          resolvedImages.push(img);
+        }
+      } else {
+        resolvedImages.push(img);
+      }
+    }
+
+    let resolvedImageUrl = story.imageUrl;
+    if (typeof resolvedImageUrl === 'string' && resolvedImageUrl.startsWith('data:image/')) {
+      resolvedImageUrl = resolvedImages[0] || resolvedImageUrl;
+    }
+
+    const row = {
+      id: story.id,
+      title: story.title || '',
+      category: story.category || 'General',
+      tag: story.tag || '',
+      read_time: story.readTime || '3 min read',
+      date: story.date || '',
+      excerpt: story.excerpt || '',
+      content: story.content || '',
+      image_url: resolvedImageUrl || (resolvedImages[0] || ''),
+      images: resolvedImages,
+      published: story.published !== false,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { error } = await supabase
+      .from('stories')
+      .upsert(row, { onConflict: 'id' });
+
+    if (error) {
+      console.error('Error saving story to Supabase table:', error);
+      throw error;
+    }
+
+    return {
+      ...story,
+      images: resolvedImages,
+      imageUrl: resolvedImageUrl || (resolvedImages[0] || ''),
+    };
+  } catch (err) {
+    console.error('Supabase saveStory error:', err);
+    throw err;
+  }
+}
+
+/**
+ * Delete a story from Supabase 'stories' table
+ */
+export async function deleteStoryFromSupabase(storyId) {
   if (!isSupabaseConfigured() || !supabase) return null;
   try {
+    const { error } = await supabase.from('stories').delete().eq('id', storyId);
+    if (error) throw error;
+    return true;
+  } catch (err) {
+    console.error('Error deleting story from Supabase:', err);
+    return false;
+  }
+}
+
+/**
+ * Update published status of a story in Supabase
+ */
+export async function toggleStoryPublishInSupabase(storyId, published) {
+  if (!isSupabaseConfigured() || !supabase) return null;
+  try {
+    const { error } = await supabase
+      .from('stories')
+      .update({ published, updated_at: new Date().toISOString() })
+      .eq('id', storyId);
+    if (error) throw error;
+    return true;
+  } catch (err) {
+    console.error('Error updating story publish state in Supabase:', err);
+    return false;
+  }
+}
+
+/**
+ * Try syncing stories with Supabase database & storage
+ */
+export async function syncStoriesWithSupabase(storiesToSave = null) {
+  if (!isSupabaseConfigured() || !supabase) return null;
+  try {
+    if (storiesToSave && Array.isArray(storiesToSave) && storiesToSave.length > 0) {
+      for (const s of storiesToSave) {
+        await saveStoryToSupabase(s);
+      }
+      return storiesToSave;
+    }
+
     const { data, error } = await supabase.from('stories').select('*').order('created_at', { ascending: false });
-    if (error) return null;
+    if (error) {
+      console.warn('Error fetching stories from Supabase:', error.message);
+      return null;
+    }
     if (data && data.length > 0) {
       const mapped = data.map((row) => {
         const rawImages = row.images || (row.image_url ? [row.image_url] : []);
+        const images = Array.isArray(rawImages) ? rawImages : [rawImages];
         return {
           id: row.id,
           title: row.title,
           category: row.category,
-          tag: row.tag,
-          readTime: row.read_time,
-          date: row.date,
-          excerpt: row.excerpt,
-          content: row.content,
-          imageUrl: rawImages[0] || row.image_url || '',
-          images: Array.isArray(rawImages) ? rawImages : [rawImages],
-          published: row.published ?? true,
+          tag: row.tag || '',
+          readTime: row.read_time || '3 min read',
+          date: row.date || '',
+          excerpt: row.excerpt || '',
+          content: row.content || '',
+          imageUrl: images[0] || row.image_url || '',
+          images,
+          published: row.published !== false,
           createdAt: row.created_at,
+          updatedAt: row.updated_at,
         };
       });
       saveStoredStories(mapped);
       return mapped;
+    } else {
+      // If Supabase table is empty, push local stories to populate the database
+      const local = getStoredStories();
+      if (local && local.length > 0) {
+        for (const s of local) {
+          await saveStoryToSupabase(s);
+        }
+      }
+      return local;
     }
   } catch (err) {
     console.warn('Supabase stories sync skipped:', err.message);
