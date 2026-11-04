@@ -180,7 +180,7 @@ export default function AboutShivangi({ onOpenBooking }) {
                 willChange: 'transform, box-shadow',
               }}
             >
-              {/* Instagram / Story Style 4-Segment Progress Indicators */}
+              {/* Instagram / Story Style 4-Segment Progress Indicatorss */}
               <div className="about-photo-progress-track">
                 {profileSlides.map((slide, idx) => (
                   <button
