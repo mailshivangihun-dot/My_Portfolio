@@ -1,22 +1,22 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Lock, 
-  ShieldCheck, 
-  RefreshCw, 
-  Search, 
-  Filter, 
-  Phone, 
-  Mail, 
-  Calendar, 
-  Clock, 
-  User, 
-  Trash2, 
-  CheckCircle, 
-  AlertCircle, 
-  ArrowLeft, 
-  Leaf, 
-  Eye, 
-  EyeOff, 
+import {
+  Lock,
+  ShieldCheck,
+  RefreshCw,
+  Search,
+  Filter,
+  Phone,
+  Mail,
+  Calendar,
+  Clock,
+  User,
+  Trash2,
+  CheckCircle,
+  AlertCircle,
+  ArrowLeft,
+  Leaf,
+  Eye,
+  EyeOff,
   MessageCircle,
   FileSpreadsheet,
   Zap,
@@ -73,7 +73,7 @@ export default function AdminDashboard({ onExit }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
 
-  // Authentication form state
+  // Authentication formm state
   const [authMode, setAuthMode] = useState('signin'); // 'signin' | 'signup'
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
@@ -491,8 +491,8 @@ export default function AdminDashboard({ onExit }) {
         const title = isTest
           ? `🧬 Test Alert: Desktop Notifications Active!`
           : isDna
-          ? `🧬 New MUHDO DNA Kit Request: ${clientName}`
-          : `🌿 New Client Enquiry: ${clientName}`;
+            ? `🧬 New MUHDO DNA Kit Request: ${clientName}`
+            : `🌿 New Client Enquiry: ${clientName}`;
 
         const body = isTest
           ? `Your browser is successfully configured to receive real-time request alerts.`
@@ -1239,7 +1239,7 @@ export default function AdminDashboard({ onExit }) {
   // Filtered stories for dashboard
   const storyCategories = ['all', ...Array.from(new Set((storiesList || []).map((s) => s.category).filter(Boolean)))];
   const filteredStoriesList = (storiesList || []).filter((s) => {
-    const matchesSearch = 
+    const matchesSearch =
       (s.title || '').toLowerCase().includes((storySearchQuery || '').toLowerCase()) ||
       (s.excerpt || '').toLowerCase().includes((storySearchQuery || '').toLowerCase()) ||
       (s.category || '').toLowerCase().includes((storySearchQuery || '').toLowerCase()) ||
@@ -1642,7 +1642,7 @@ export default function AdminDashboard({ onExit }) {
         <div className="auth-ambient-glow" />
 
         <div className="auth-card">
-          
+
           {/* Brand Header */}
           <div className="auth-brand-header">
             <div className="auth-brand-icon">
@@ -1788,11 +1788,11 @@ export default function AdminDashboard({ onExit }) {
   // ==========================================
   return (
     <div className="dashboard-root">
-      
+
       {/* Top Navigation Bar */}
       <header className="dashboard-navbar">
         <div className="container dashboard-nav-container">
-          
+
           <div className="dashboard-brand-wrap">
             <div className="dashboard-brand-logo">
               <Leaf size={22} color="#DEC89A" />
@@ -1847,8 +1847,8 @@ export default function AdminDashboard({ onExit }) {
                 notificationPermission === 'granted'
                   ? 'Real-Time Browser Desktop Notifications Active'
                   : notificationPermission === 'denied'
-                  ? 'Browser notifications are blocked in browser settings (Click for help)'
-                  : 'Click to enable real-time browser desktop notifications'
+                    ? 'Browser notifications are blocked in browser settings (Click for help)'
+                    : 'Click to enable real-time browser desktop notifications'
               }
             >
               {notificationPermission === 'granted' ? (
@@ -1930,7 +1930,7 @@ export default function AdminDashboard({ onExit }) {
 
       {/* Main Dashboard Content */}
       <main className="dashboard-main container">
-        
+
         {/* Action toast message */}
         {actionMessage && (
           <div className="dashboard-toast">
@@ -2133,7 +2133,7 @@ export default function AdminDashboard({ onExit }) {
 
         {/* Practitioner Portal Navigation Tabs */}
         <div className="dash-tabs-bar">
-          <button 
+          <button
             className={`dash-tab-btn ${activeTab === 'enquiries' ? 'active' : ''}`}
             onClick={() => setActiveTab('enquiries')}
           >
@@ -2142,7 +2142,7 @@ export default function AdminDashboard({ onExit }) {
             <span className="dash-tab-count">{generalEnquiries.length}</span>
           </button>
 
-          <button 
+          <button
             className={`dash-tab-btn ${activeTab === 'dna-bookings' ? 'active' : ''}`}
             onClick={() => setActiveTab('dna-bookings')}
           >
@@ -2151,7 +2151,7 @@ export default function AdminDashboard({ onExit }) {
             <span className="dash-tab-count">{dnaBookings.length}</span>
           </button>
 
-          <button 
+          <button
             className={`dash-tab-btn ${activeTab === 'stories' ? 'active' : ''}`}
             onClick={() => setActiveTab('stories')}
           >
@@ -2160,7 +2160,7 @@ export default function AdminDashboard({ onExit }) {
             <span className="dash-tab-count">{storiesList.length}</span>
           </button>
 
-          <button 
+          <button
             className={`dash-tab-btn ${activeTab === 'programs' ? 'active' : ''}`}
             onClick={() => setActiveTab('programs')}
           >
@@ -2174,312 +2174,312 @@ export default function AdminDashboard({ onExit }) {
         {activeTab === 'enquiries' && (
           <div className="dash-enquiries-view">
 
-        {/* Dashboard Title & Overview Banner */}
-        <div className="dashboard-banner">
-          <div>
-            <h1 className="dashboard-title">Client Enquiries & Intakes</h1>
-            <p className="dashboard-subtitle">
-              Review and manage high-performance fueling enquiries submitted through the website.
-            </p>
-          </div>
-
-          <div className="dashboard-banner-tag">
-            <ShieldCheck size={18} color="#4ade80" />
-            <span>End-to-End Client Confidentiality</span>
-          </div>
-        </div>
-
-        {/* KPI Metrics Cards */}
-        <div className="metrics-grid">
-          
-          <div className="metric-card metric-card-total">
-            <div className="metric-icon-box">
-              <User size={22} color="#DEC89A" />
-            </div>
-            <div>
-              <div className="metric-label">Total Enquiries</div>
-              <div className="metric-number">{totalCount}</div>
-            </div>
-          </div>
-
-          <div className="metric-card metric-card-pending">
-            <div className="metric-icon-box" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b' }}>
-              <Clock size={22} />
-            </div>
-            <div>
-              <div className="metric-label">Pending Review</div>
-              <div className="metric-number">{pendingCount}</div>
-            </div>
-          </div>
-
-          <div className="metric-card metric-card-contacted">
-            <div className="metric-icon-box" style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#3b82f6' }}>
-              <MessageCircle size={22} />
-            </div>
-            <div>
-              <div className="metric-label">Contacted / In Progress</div>
-              <div className="metric-number">{contactedCount}</div>
-            </div>
-          </div>
-
-          <div className="metric-card metric-card-confirmed">
-            <div className="metric-icon-box" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
-              <CheckCircle size={22} />
-            </div>
-            <div>
-              <div className="metric-label">Confirmed Enquiries</div>
-              <div className="metric-number">{confirmedCount}</div>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Filters and Search Bar */}
-        <div className="filter-toolbar">
-          
-          {/* Search Input */}
-          <div className="search-box">
-            <Search size={18} className="search-icon" />
-            <input
-              type="text"
-              placeholder="Search by client name, email, phone or goals..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="search-input"
-            />
-            {searchQuery && (
-              <button
-                className="search-clear-btn"
-                onClick={() => setSearchQuery('')}
-                title="Clear search"
-              >
-                <X size={16} />
-              </button>
-            )}
-          </div>
-
-          {/* Status Filter Buttons */}
-          <div className="status-filter-pills">
-            {['all', 'pending', 'contacted', 'confirmed', 'completed'].map((status) => (
-              <button
-                key={status}
-                className={`filter-pill ${statusFilter === status ? 'active' : ''}`}
-                onClick={() => setStatusFilter(status)}
-              >
-                {status.charAt(0).toUpperCase() + status.slice(1)}
-              </button>
-            ))}
-          </div>
-
-          {/* Program Select Filter */}
-          {uniquePrograms.length > 0 && (
-            <div className="program-select-wrapper">
-              <Filter size={16} className="filter-icon" />
-              <select
-                value={programFilter}
-                onChange={(e) => setProgramFilter(e.target.value)}
-                className="program-select"
-              >
-                <option value="all">All Programs ({appointments.length})</option>
-                {uniquePrograms.map((prog) => (
-                  <option key={prog} value={prog}>
-                    {prog}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-        </div>
-
-        {/* Enquiries List */}
-        {fetchError && (
-          <div className="dashboard-error-banner" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '10px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%' }}>
-              <AlertCircle size={20} style={{ flexShrink: 0 }} />
-              <div style={{ flex: 1 }}>
-                <strong>Notice:</strong> {fetchError}
+            {/* Dashboard Title & Overview Banner */}
+            <div className="dashboard-banner">
+              <div>
+                <h1 className="dashboard-title">Client Enquiries & Intakes</h1>
+                <p className="dashboard-subtitle">
+                  Review and manage high-performance fueling enquiries submitted through the website.
+                </p>
               </div>
-              <button
-                onClick={fetchAppointments}
-                className="dash-btn"
-                style={{ background: '#b91c1c', borderColor: '#ef4444', color: '#fff', padding: '6px 14px' }}
-              >
-                <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
-                <span>Retry</span>
-              </button>
+
+              <div className="dashboard-banner-tag">
+                <ShieldCheck size={18} color="#4ade80" />
+                <span>End-to-End Client Confidentiality</span>
+              </div>
             </div>
-          </div>
-        )}
 
-        {isLoading ? (
-          <div className="dashboard-loading">
-            <RefreshCw size={36} className="animate-spin" color="#DEC89A" />
-            <p>Loading consultation enquiries...</p>
-          </div>
-        ) : filteredAppointments.length === 0 ? (
-          <div className="dashboard-empty-state">
-            <User size={54} color="#64748b" />
-            <h3>No enquiries found</h3>
-            <p>
-              {searchQuery || statusFilter !== 'all' || programFilter !== 'all'
-                ? 'No appointments matched your search filters. Try resetting the filters.'
-                : 'No enquiries have been submitted yet. They will appear here immediately once a client fills the enquiry form.'}
-            </p>
-            {(searchQuery || statusFilter !== 'all' || programFilter !== 'all') && (
-              <button
-                onClick={() => {
-                  setSearchQuery('');
-                  setStatusFilter('all');
-                  setProgramFilter('all');
-                }}
-                className="dash-btn dash-btn-secondary"
-                style={{ marginTop: '16px' }}
-              >
-                Reset Filters
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="enquiries-list">
-            {filteredAppointments.map((app) => {
-              // Sanitize phone for WhatsApp
-              const cleanPhone = (app.phone || '').replace(/[^\d]/g, '');
-              const waUrl = cleanPhone
-                ? `https://wa.me/${cleanPhone}?text=Hi%20${encodeURIComponent(app.fullName || '')},%20this%20is%20Shivangi%20Hun's%20clinical%20team%20regarding%20your%20enquiry.`
-                : null;
+            {/* KPI Metrics Cards */}
+            <div className="metrics-grid">
 
-              const mailtoUrl = `mailto:${app.email}?subject=Nutrition%20Enquiry%20-%20Shivangi%20Hun%20Nutrition&body=Dear%20${encodeURIComponent(app.fullName || 'Athlete')},%0A%0AThank%20you%20for%20reaching%20out%20to%20Shivangi%20Hun%20Nutrition.%0A%0AWe%20have%20received%20your%20inquiry%20for%20the%20${encodeURIComponent(app.program || 'Nutrition')}%20program.`;
+              <div className="metric-card metric-card-total">
+                <div className="metric-icon-box">
+                  <User size={22} color="#DEC89A" />
+                </div>
+                <div>
+                  <div className="metric-label">Total Enquiries</div>
+                  <div className="metric-number">{totalCount}</div>
+                </div>
+              </div>
 
-              const status = app.status || 'pending';
+              <div className="metric-card metric-card-pending">
+                <div className="metric-icon-box" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b' }}>
+                  <Clock size={22} />
+                </div>
+                <div>
+                  <div className="metric-label">Pending Review</div>
+                  <div className="metric-number">{pendingCount}</div>
+                </div>
+              </div>
 
-              return (
-                <div key={app._id} className={`enquiry-card status-border-${status}`}>
-                  
-                  {/* Card Header: Client info & Status */}
-                  <div className="enquiry-card-header">
-                    <div className="client-identity">
-                      <div className="client-avatar">
-                        {(app.fullName || 'A').charAt(0).toUpperCase()}
-                      </div>
-                      <div>
-                        <h3 className="client-name">{app.fullName}</h3>
-                        <div className="enquiry-timestamp">
-                          Received on {formatTimestamp(app.createdAt)}
-                        </div>
-                      </div>
-                    </div>
+              <div className="metric-card metric-card-contacted">
+                <div className="metric-icon-box" style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#3b82f6' }}>
+                  <MessageCircle size={22} />
+                </div>
+                <div>
+                  <div className="metric-label">Contacted / In Progress</div>
+                  <div className="metric-number">{contactedCount}</div>
+                </div>
+              </div>
 
-                    <div className="card-header-right">
-                      {/* Status Dropdown */}
-                      <div className="status-selector-wrap">
-                        <select
-                          value={status}
-                          onChange={(e) => handleStatusChange(app._id, e.target.value)}
-                          className={`status-badge-select status-${status}`}
-                        >
-                          <option value="pending">🟡 Pending Review</option>
-                          <option value="contacted">🔵 Contacted</option>
-                          <option value="confirmed">🟢 Confirmed</option>
-                          <option value="completed">🟣 Completed</option>
-                          <option value="cancelled">⚪ Cancelled</option>
-                        </select>
-                      </div>
+              <div className="metric-card metric-card-confirmed">
+                <div className="metric-icon-box" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
+                  <CheckCircle size={22} />
+                </div>
+                <div>
+                  <div className="metric-label">Confirmed Enquiries</div>
+                  <div className="metric-number">{confirmedCount}</div>
+                </div>
+              </div>
 
-                      {/* Delete Button */}
-                      <button
-                        onClick={() => handleDeleteAppointment(app._id, app.fullName)}
-                        className="delete-card-btn"
-                        title="Delete enquiry from database"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
+            </div>
+
+            {/* Filters and Search Bar */}
+            <div className="filter-toolbar">
+
+              {/* Search Input */}
+              <div className="search-box">
+                <Search size={18} className="search-icon" />
+                <input
+                  type="text"
+                  placeholder="Search by client name, email, phone or goals..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="search-input"
+                />
+                {searchQuery && (
+                  <button
+                    className="search-clear-btn"
+                    onClick={() => setSearchQuery('')}
+                    title="Clear search"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+
+              {/* Status Filter Buttons */}
+              <div className="status-filter-pills">
+                {['all', 'pending', 'contacted', 'confirmed', 'completed'].map((status) => (
+                  <button
+                    key={status}
+                    className={`filter-pill ${statusFilter === status ? 'active' : ''}`}
+                    onClick={() => setStatusFilter(status)}
+                  >
+                    {status.charAt(0).toUpperCase() + status.slice(1)}
+                  </button>
+                ))}
+              </div>
+
+              {/* Program Select Filter */}
+              {uniquePrograms.length > 0 && (
+                <div className="program-select-wrapper">
+                  <Filter size={16} className="filter-icon" />
+                  <select
+                    value={programFilter}
+                    onChange={(e) => setProgramFilter(e.target.value)}
+                    className="program-select"
+                  >
+                    <option value="all">All Programs ({appointments.length})</option>
+                    {uniquePrograms.map((prog) => (
+                      <option key={prog} value={prog}>
+                        {prog}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+            </div>
+
+            {/* Enquiries List */}
+            {fetchError && (
+              <div className="dashboard-error-banner" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%' }}>
+                  <AlertCircle size={20} style={{ flexShrink: 0 }} />
+                  <div style={{ flex: 1 }}>
+                    <strong>Notice:</strong> {fetchError}
                   </div>
+                  <button
+                    onClick={fetchAppointments}
+                    className="dash-btn"
+                    style={{ background: '#b91c1c', borderColor: '#ef4444', color: '#fff', padding: '6px 14px' }}
+                  >
+                    <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
+                    <span>Retry</span>
+                  </button>
+                </div>
+              </div>
+            )}
 
-                  {/* Card Details Grid */}
-                  <div className="enquiry-details-grid">
-                    
-                    {/* Contact Methods */}
-                    <div className="detail-item">
-                      <span className="detail-label">Contact Details</span>
-                      <div className="contact-actions-row">
-                        <a
-                          href={mailtoUrl}
-                          className="contact-pill contact-email"
-                          title="Send Email"
-                        >
-                          <Mail size={14} />
-                          <span>{app.email}</span>
-                        </a>
+            {isLoading ? (
+              <div className="dashboard-loading">
+                <RefreshCw size={36} className="animate-spin" color="#DEC89A" />
+                <p>Loading consultation enquiries...</p>
+              </div>
+            ) : filteredAppointments.length === 0 ? (
+              <div className="dashboard-empty-state">
+                <User size={54} color="#64748b" />
+                <h3>No enquiries found</h3>
+                <p>
+                  {searchQuery || statusFilter !== 'all' || programFilter !== 'all'
+                    ? 'No appointments matched your search filters. Try resetting the filters.'
+                    : 'No enquiries have been submitted yet. They will appear here immediately once a client fills the enquiry form.'}
+                </p>
+                {(searchQuery || statusFilter !== 'all' || programFilter !== 'all') && (
+                  <button
+                    onClick={() => {
+                      setSearchQuery('');
+                      setStatusFilter('all');
+                      setProgramFilter('all');
+                    }}
+                    className="dash-btn dash-btn-secondary"
+                    style={{ marginTop: '16px' }}
+                  >
+                    Reset Filters
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="enquiries-list">
+                {filteredAppointments.map((app) => {
+                  // Sanitize phone for WhatsApp
+                  const cleanPhone = (app.phone || '').replace(/[^\d]/g, '');
+                  const waUrl = cleanPhone
+                    ? `https://wa.me/${cleanPhone}?text=Hi%20${encodeURIComponent(app.fullName || '')},%20this%20is%20Shivangi%20Hun's%20clinical%20team%20regarding%20your%20enquiry.`
+                    : null;
 
-                        {app.phone && (
-                          <span className="contact-pill contact-phone">
-                            <Phone size={14} />
-                            <span>{app.phone}</span>
-                          </span>
-                        )}
+                  const mailtoUrl = `mailto:${app.email}?subject=Nutrition%20Enquiry%20-%20Shivangi%20Hun%20Nutrition&body=Dear%20${encodeURIComponent(app.fullName || 'Athlete')},%0A%0AThank%20you%20for%20reaching%20out%20to%20Shivangi%20Hun%20Nutrition.%0A%0AWe%20have%20received%20your%20inquiry%20for%20the%20${encodeURIComponent(app.program || 'Nutrition')}%20program.`;
 
-                        {waUrl && (
-                          <a
-                            href={waUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="contact-pill contact-whatsapp"
-                            title="Direct WhatsApp Message"
-                          >
-                            <MessageCircle size={14} />
-                            <span>WhatsApp Client</span>
-                          </a>
-                        )}
-                      </div>
-                    </div>
+                  const status = app.status || 'pending';
 
-                    {/* Program & Diet */}
-                    <div className="detail-item">
-                      <span className="detail-label">Program & Nutrition Baseline</span>
-                      <div className="chips-row">
-                        <span className="info-chip program-chip">
-                          <Zap size={14} color="#DEC89A" />
-                          <span>{app.program || 'General Enquiry'}</span>
-                        </span>
-                        <span className="info-chip diet-chip">
-                          <Leaf size={14} color="#4ade80" />
-                          <span>{app.dietPreference || 'Standard'}</span>
-                        </span>
-                      </div>
-                    </div>
+                  return (
+                    <div key={app._id} className={`enquiry-card status-border-${status}`}>
 
-                    {/* Preferred Date */}
-                    {app.preferredDate && (
-                      <div className="detail-item">
-                        <span className="detail-label">Preferred Date</span>
-                        <div className="timing-row">
-                          <div className="timing-chip">
-                            <Calendar size={14} color="#60a5fa" />
-                            <span>{formatDate(app.preferredDate)}</span>
+                      {/* Card Header: Client info & Status */}
+                      <div className="enquiry-card-header">
+                        <div className="client-identity">
+                          <div className="client-avatar">
+                            {(app.fullName || 'A').charAt(0).toUpperCase()}
+                          </div>
+                          <div>
+                            <h3 className="client-name">{app.fullName}</h3>
+                            <div className="enquiry-timestamp">
+                              Received on {formatTimestamp(app.createdAt)}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    )}
 
-                    {/* Client Notes / Goals */}
-                    {app.notes && (
-                      <div className="detail-item detail-notes-full">
-                        <span className="detail-label">Client Training Goals & Roadblocks</span>
-                        <div className="notes-box">
-                          "{app.notes}"
+                        <div className="card-header-right">
+                          {/* Status Dropdown */}
+                          <div className="status-selector-wrap">
+                            <select
+                              value={status}
+                              onChange={(e) => handleStatusChange(app._id, e.target.value)}
+                              className={`status-badge-select status-${status}`}
+                            >
+                              <option value="pending">🟡 Pending Review</option>
+                              <option value="contacted">🔵 Contacted</option>
+                              <option value="confirmed">🟢 Confirmed</option>
+                              <option value="completed">🟣 Completed</option>
+                              <option value="cancelled">⚪ Cancelled</option>
+                            </select>
+                          </div>
+
+                          {/* Delete Button */}
+                          <button
+                            onClick={() => handleDeleteAppointment(app._id, app.fullName)}
+                            className="delete-card-btn"
+                            title="Delete enquiry from database"
+                          >
+                            <Trash2 size={16} />
+                          </button>
                         </div>
                       </div>
-                    )}
 
-                  </div>
+                      {/* Card Details Grid */}
+                      <div className="enquiry-details-grid">
 
-                </div>
-              );
-            })}
-          </div>
-        )}
+                        {/* Contact Methods */}
+                        <div className="detail-item">
+                          <span className="detail-label">Contact Details</span>
+                          <div className="contact-actions-row">
+                            <a
+                              href={mailtoUrl}
+                              className="contact-pill contact-email"
+                              title="Send Email"
+                            >
+                              <Mail size={14} />
+                              <span>{app.email}</span>
+                            </a>
+
+                            {app.phone && (
+                              <span className="contact-pill contact-phone">
+                                <Phone size={14} />
+                                <span>{app.phone}</span>
+                              </span>
+                            )}
+
+                            {waUrl && (
+                              <a
+                                href={waUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="contact-pill contact-whatsapp"
+                                title="Direct WhatsApp Message"
+                              >
+                                <MessageCircle size={14} />
+                                <span>WhatsApp Client</span>
+                              </a>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Program & Diet */}
+                        <div className="detail-item">
+                          <span className="detail-label">Program & Nutrition Baseline</span>
+                          <div className="chips-row">
+                            <span className="info-chip program-chip">
+                              <Zap size={14} color="#DEC89A" />
+                              <span>{app.program || 'General Enquiry'}</span>
+                            </span>
+                            <span className="info-chip diet-chip">
+                              <Leaf size={14} color="#4ade80" />
+                              <span>{app.dietPreference || 'Standard'}</span>
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Preferred Date */}
+                        {app.preferredDate && (
+                          <div className="detail-item">
+                            <span className="detail-label">Preferred Date</span>
+                            <div className="timing-row">
+                              <div className="timing-chip">
+                                <Calendar size={14} color="#60a5fa" />
+                                <span>{formatDate(app.preferredDate)}</span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Client Notes / Goals */}
+                        {app.notes && (
+                          <div className="detail-item detail-notes-full">
+                            <span className="detail-label">Client Training Goals & Roadblocks</span>
+                            <div className="notes-box">
+                              "{app.notes}"
+                            </div>
+                          </div>
+                        )}
+
+                      </div>
+
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
           </div>
         )}
@@ -2989,8 +2989,8 @@ export default function AdminDashboard({ onExit }) {
                   <Plus size={16} />
                   <span>Add New Package</span>
                 </button>
-                <button 
-                  onClick={handleResetDefaultPrograms} 
+                <button
+                  onClick={handleResetDefaultPrograms}
                   className="dash-btn"
                   style={{ background: '#FAF8F5', color: '#16462E', borderColor: 'rgba(22, 70, 46, 0.2)' }}
                   title="Reset to default 3 sports nutrition programs"
@@ -3075,8 +3075,8 @@ export default function AdminDashboard({ onExit }) {
             ) : (
               <div className="dash-programs-grid">
                 {filteredProgramsList.map((program) => (
-                  <div 
-                    key={program.id} 
+                  <div
+                    key={program.id}
                     className={`dash-program-card ${program.featured ? 'is-featured' : ''}`}
                   >
                     <div className="dash-program-card-header">
@@ -3352,7 +3352,7 @@ export default function AdminDashboard({ onExit }) {
                           {storyFormData.images.map((imgUrl, idx) => (
                             <div key={idx} className={`story-photo-item ${idx === 0 ? 'is-cover' : ''}`}>
                               <img src={imgUrl} alt={`Photo ${idx + 1}`} className="story-photo-thumb" />
-                              
+
                               <div className="story-photo-badge-row">
                                 {idx === 0 ? (
                                   <span className="cover-photo-badge">★ Cover</span>
