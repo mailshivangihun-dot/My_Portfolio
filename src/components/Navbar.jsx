@@ -69,7 +69,7 @@ export default function Navbar({ onOpenBooking, onNavigateHome }) {
 
   return (
     <>
-      {/* 2. Scroll-Linked Progressive Reading Progress Bar */}
+      {/* 2. Scroll-Linked Progressive Reading Progress Barr */}
       <div
         className="reading-progress-bar"
         style={{ width: `${scrollProgress}%` }}
