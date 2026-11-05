@@ -2,7 +2,7 @@ import { supabase, isSupabaseConfigured } from './supabase';
 
 const STORAGE_KEY = 'shivangi_programs_packages';
 
-// Default 3 sports & clinical nutrition programs
+// Default 3 sports & clinical nutrition programs matching central database
 export const DEFAULT_PROGRAMS = [
   {
     id: 'elite-athlete',
@@ -33,7 +33,7 @@ export const DEFAULT_PROGRAMS = [
     title: 'Young Athlete Program',
     badge: 'AGES 5–15',
     featured: false,
-    price: '₹2,999',
+    price: null,
     period: '/ month',
     subtitle: 'Performance + Habit Building (1 month · 4 sessions · 30 min each)',
     description: 'Young athletes need nutrition that supports growth, energy, and sport, without restriction or fad diets. This program builds lasting healthy eating habits while fueling training and school life.',
@@ -56,7 +56,7 @@ export const DEFAULT_PROGRAMS = [
     title: 'Weight Management & Body Composition',
     badge: 'MOST POPULAR',
     featured: false,
-    price: '₹1,499',
+    price: null,
     period: '/ month',
     subtitle: 'Sustainable Fat Loss & Muscle Tone (1 month · 2 sessions · 30 min each)',
     description: 'A practical, no-crash-diet program to help you lose fat, build lean muscle, and improve body composition using the food you already eat. Sessions are spaced every 14 days so you have time to apply the plan and see progress.',
@@ -86,28 +86,47 @@ export function normalizePrice(val) {
 }
 
 /**
+ * Format database row into frontend Program object
+ */
+export function formatProgramRow(row) {
+  return {
+    id: row.id,
+    title: row.title || '',
+    badge: row.badge || '',
+    featured: Boolean(row.featured),
+    price: normalizePrice(row.price),
+    period: row.period ? String(row.period).trim() : '',
+    subtitle: row.subtitle ? String(row.subtitle).trim() : '',
+    description: row.description ? String(row.description).trim() : '',
+    features: Array.isArray(row.features) ? row.features : [],
+    idealFor: row.ideal_for ? String(row.ideal_for).trim() : (row.idealFor || ''),
+    cta: row.cta ? String(row.cta).trim() : `Select ${row.title?.split(' ')[0] || 'Program'}`,
+    published: row.published !== false,
+    createdAt: row.created_at || row.createdAt || new Date().toISOString(),
+    updatedAt: row.updated_at || row.updatedAt || new Date().toISOString()
+  };
+}
+
+/**
  * Retrieve programs from localStorage with fallback to DEFAULT_PROGRAMS
  */
 export function getStoredPrograms() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
     if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_PROGRAMS));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_PROGRAMS));
+      }
       return DEFAULT_PROGRAMS;
     }
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed) || parsed.length === 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_PROGRAMS));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_PROGRAMS));
+      }
       return DEFAULT_PROGRAMS;
     }
-    return parsed.map((p) => ({
-      ...p,
-      price: normalizePrice(p.price),
-      period: p.period ? String(p.period).trim() : '',
-      features: Array.isArray(p.features) ? p.features : [],
-      published: p.published !== false,
-      featured: Boolean(p.featured)
-    }));
+    return parsed.map((p) => formatProgramRow(p));
   } catch (err) {
     console.error('Error reading programs from storage:', err);
     return DEFAULT_PROGRAMS;
@@ -133,21 +152,23 @@ export function saveStoredPrograms(programs) {
         features: Array.isArray(p.features) 
           ? p.features.filter(f => typeof f === 'string' && f.trim().length > 0) 
           : [],
-        idealFor: String(p.idealFor || '').trim(),
+        idealFor: String(p.idealFor || p.ideal_for || '').trim(),
         cta: String(p.cta || `Select ${p.title?.split(' ')[0] || 'Program'}`).trim(),
         published: p.published !== false,
+        createdAt: p.createdAt || p.created_at || new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };
     });
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-
     if (typeof window !== 'undefined') {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
       window.dispatchEvent(new CustomEvent('programs_updated', { detail: normalized }));
     }
 
-    // Optional Supabase cloud synchronization
-    syncProgramsWithSupabase(normalized);
+    // Background sync to Supabase cloud
+    syncProgramsWithSupabase(normalized).catch((err) => {
+      console.warn('Background Supabase programs sync error:', err);
+    });
 
     return true;
   } catch (err) {
@@ -157,60 +178,184 @@ export function saveStoredPrograms(programs) {
 }
 
 /**
- * Reset programs to system defaults
+ * Fetch latest programs centrally from Supabase table.
+ * Caches in localStorage and dispatches 'programs_updated' so all components update.
  */
-export function resetToDefaultPrograms() {
-  return saveStoredPrograms(DEFAULT_PROGRAMS);
+export async function fetchProgramsFromSupabase() {
+  if (!isSupabaseConfigured() || !supabase) {
+    return getStoredPrograms();
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('programs')
+      .select('*')
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.warn('Error fetching programs from Supabase:', error.message);
+      return getStoredPrograms();
+    }
+
+    if (data && Array.isArray(data) && data.length > 0) {
+      const mapped = data.map(formatProgramRow);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(mapped));
+        window.dispatchEvent(new CustomEvent('programs_updated', { detail: mapped }));
+      }
+      return mapped;
+    } else {
+      // If table is empty on fresh setup, populate with default programs
+      const defaults = getStoredPrograms();
+      await syncProgramsWithSupabase(defaults);
+      return defaults;
+    }
+  } catch (err) {
+    console.warn('Supabase fetchPrograms error:', err.message);
+    return getStoredPrograms();
+  }
 }
 
 /**
- * Sync programs with Supabase table if available
+ * Save / Upsert a single program directly to Supabase cloud table
+ */
+export async function saveProgramToSupabase(program) {
+  if (!isSupabaseConfigured() || !supabase) return program;
+
+  const row = {
+    id: program.id || `program-${Date.now()}`,
+    title: String(program.title || '').trim(),
+    badge: String(program.badge || '').trim(),
+    featured: Boolean(program.featured),
+    price: normalizePrice(program.price),
+    period: String(program.period || '').trim(),
+    subtitle: String(program.subtitle || '').trim(),
+    description: String(program.description || '').trim(),
+    features: Array.isArray(program.features) ? program.features : [],
+    ideal_for: String(program.idealFor || program.ideal_for || '').trim(),
+    cta: String(program.cta || '').trim(),
+    published: program.published !== false,
+    updated_at: new Date().toISOString()
+  };
+
+  const { data, error } = await supabase
+    .from('programs')
+    .upsert(row, { onConflict: 'id' })
+    .select()
+    .single();
+
+  if (error) {
+    console.error('Error saving program to Supabase:', error);
+    throw error;
+  }
+
+  return formatProgramRow(data || row);
+}
+
+/**
+ * Delete a program row centrally from Supabase table
+ */
+export async function deleteProgramFromSupabase(programId) {
+  if (!isSupabaseConfigured() || !supabase) return true;
+
+  const { error } = await supabase
+    .from('programs')
+    .delete()
+    .eq('id', programId);
+
+  if (error) {
+    console.error('Error deleting program from Supabase:', error);
+    throw error;
+  }
+
+  return true;
+}
+
+/**
+ * Update published status of a program in Supabase
+ */
+export async function toggleProgramPublishInSupabase(programId, published) {
+  if (!isSupabaseConfigured() || !supabase) return true;
+
+  const { error } = await supabase
+    .from('programs')
+    .update({ published, updated_at: new Date().toISOString() })
+    .eq('id', programId);
+
+  if (error) {
+    console.error('Error updating program publish state in Supabase:', error);
+    throw error;
+  }
+
+  return true;
+}
+
+/**
+ * Update featured status of a program in Supabase
+ */
+export async function toggleProgramFeaturedInSupabase(programId, featured) {
+  if (!isSupabaseConfigured() || !supabase) return true;
+
+  const { error } = await supabase
+    .from('programs')
+    .update({ featured, updated_at: new Date().toISOString() })
+    .eq('id', programId);
+
+  if (error) {
+    console.error('Error updating program featured state in Supabase:', error);
+    throw error;
+  }
+
+  return true;
+}
+
+/**
+ * Sync programs list with Supabase table
  */
 export async function syncProgramsWithSupabase(programsToSave = null) {
   if (!isSupabaseConfigured() || !supabase) return null;
   try {
-    if (programsToSave) {
-      // Upsert to Supabase if table 'programs' exists
+    if (programsToSave && Array.isArray(programsToSave) && programsToSave.length > 0) {
       const rows = programsToSave.map(p => ({
         id: p.id,
         title: p.title,
         badge: p.badge,
-        featured: p.featured,
+        featured: Boolean(p.featured),
         price: normalizePrice(p.price),
         period: p.period,
         subtitle: p.subtitle,
         description: p.description,
         features: p.features,
-        ideal_for: p.idealFor,
+        ideal_for: p.idealFor || p.ideal_for,
         cta: p.cta,
-        published: p.published,
+        published: p.published !== false,
         updated_at: new Date().toISOString()
       }));
-      await supabase.from('programs').upsert(rows, { onConflict: 'id' });
-    } else {
-      const { data, error } = await supabase.from('programs').select('*').order('created_at', { ascending: true });
-      if (!error && data && data.length > 0) {
-        const mapped = data.map(row => ({
-          id: row.id,
-          title: row.title,
-          badge: row.badge,
-          featured: row.featured,
-          price: normalizePrice(row.price),
-          period: row.period,
-          subtitle: row.subtitle,
-          description: row.description,
-          features: row.features || [],
-          idealFor: row.ideal_for,
-          cta: row.cta,
-          published: row.published ?? true
-        }));
-        saveStoredPrograms(mapped);
-        return mapped;
+      const { error } = await supabase.from('programs').upsert(rows, { onConflict: 'id' });
+      if (error) {
+        console.warn('Error upserting programs to Supabase:', error.message);
       }
+      return programsToSave;
     }
+
+    return await fetchProgramsFromSupabase();
   } catch (err) {
-    // Graceful fallback if Supabase table is not yet created
     console.warn('Supabase programs sync skipped:', err.message);
+    return null;
   }
-  return null;
+}
+
+/**
+ * Reset programs to system defaults
+ */
+export async function resetToDefaultPrograms() {
+  saveStoredPrograms(DEFAULT_PROGRAMS);
+  if (isSupabaseConfigured() && supabase) {
+    try {
+      await syncProgramsWithSupabase(DEFAULT_PROGRAMS);
+    } catch (err) {
+      console.warn('Error resetting programs in Supabase:', err);
+    }
+  }
+  return DEFAULT_PROGRAMS;
 }

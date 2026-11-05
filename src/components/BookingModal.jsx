@@ -3,7 +3,7 @@ import { X, Calendar, Clock, CheckCircle, Sparkles, User, Mail, Phone, MessageSq
 import confetti from 'canvas-confetti';
 import { nutritionistProfile } from '../data/nutritionData';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { getStoredPrograms } from '../lib/programsService';
+import { getStoredPrograms, fetchProgramsFromSupabase } from '../lib/programsService';
 
 export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
   const [programsList, setProgramsList] = useState(() => getStoredPrograms());
@@ -34,6 +34,14 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
       setFormData((prev) => ({ ...prev, program: preselectedProgram }));
     }
   }, [preselectedProgram]);
+
+  useEffect(() => {
+    fetchProgramsFromSupabase().then((res) => {
+      if (res && res.length > 0) {
+        setProgramsList(res);
+      }
+    });
+  }, [isOpen]);
 
   useEffect(() => {
     const handleUpdate = () => {

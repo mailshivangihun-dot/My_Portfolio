@@ -2,115 +2,126 @@ import { supabase, isSupabaseConfigured } from './supabase';
 
 const STORAGE_KEY = 'shivangi_my_stories';
 
-// Initial seed stories with multiple high-resolution photos
+// Initial seed stories matching live database
 export const DEFAULT_STORIES = [
   {
-    id: 'story-seed-1',
-    title: 'Sub-3 Marathon Breakthrough: Overcoming Gastrointestinal Distress & Glycogen Depletion',
-    category: 'Endurance Fueling',
-    tag: 'Marathon & Running',
-    readTime: '4 min read',
-    date: 'October 2026',
-    excerpt: 'How individualized intra-race sodium dosing and dual-source carbohydrate gut training turned chronic mile-20 bonking into a 2:54 Boston Qualifier.',
-    content: `When Rohan reached out three months before the Berlin Marathon, he was trapped in a common endurance dilemma: his cardiovascular engine was primed for a sub-3 hour marathon, but every time he crossed the 30km mark, debilitating gastric distress forced him into a painful walk.
-
-### The Biochemical Diagnostic
-A clinical analysis revealed two primary bottlenecks:
-1. **Osmolality Overload**: His commercial gels relied solely on high-concentration maltodextrin, overwhelming his intestinal glucose transporters (SGLT1) without utilizing fructose transporters (GLUT5).
-2. **Sodium Under-Fueling**: Sweat patch testing identified him as a heavy, salty sweater losing 1,350mg sodium/liter. Dehydration had throttled gut perfusion, causing blood to shunt away from his digestive tract.
-
-### The Periodized Protocol
-- **Dual-Source Carbohydrate Training**: We gradually scaled his gut tolerance from 45g/hr to 82g/hr using a 1:0.8 glucose-to-fructose ratio paired with electrolyte-rich isotonic hydration.
-- **Whole-Food Base Fueling**: Shifted everyday recovery meals to anti-inflammatory plant polyphenols, slow-cooked bone broths, sweet potato glycogen replenishment, and omega-3 marine lipids.
-- **Race Week Supercompensation**: Guided a non-bloating 36-hour low-residue carbohydrate loading strategy.
-
-### The Outcome
-Rohan crossed the finish line in **2:54:18** with zero cramps, zero stomach upset, and negative splits across the final 10 kilometers.`,
-    imageUrl: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=1200&q=80',
-    images: [
-      'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1571008887538-b36bb32f4571?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=1200&q=80'
-    ],
-    published: true,
-    createdAt: '2026-10-15T09:00:00.000Z',
-  },
-  {
-    id: 'story-seed-2',
-    title: 'From Chronic Gut Dysbiosis to National Track & Field Gold',
-    category: 'Gut & Clinical',
-    tag: 'Track & Sprinting',
-    readTime: '5 min read',
-    date: 'September 2026',
-    excerpt: 'Rehabilitating a 400m sprinter’s gut microbiome and iron absorption parameters, cutting systemic inflammation and driving peak power output.',
-    content: `High-intensity sprinting demands immense neurological drive and mitochondrial turnover. When Ananya, a 400m national contender, visited the CSS Kanteerava clinic, her sprint times had stagnated despite intense track sessions.
-
-### Clinical Investigation
-Bloodwork and stool microbiome screening revealed:
-- Ferritin levels below 18 ng/mL (insufficient cellular oxygenation).
-- Elevated gut permeability markers induced by years of unmonitored NSAID usage and high-stress collegiate training.
-- Poor micronutrient absorption due to inflamed intestinal villi.
-
-### The Restoration Protocol
-1. **Intestinal Barrier Repair**: Integrated glutamine-rich bone broths, zinc carnosine, polyphenol-dense wild blueberries, and fermented cultured kefir.
-2. **Heme & Non-Heme Iron Synergy**: Paired non-heme iron whole foods (spinach, pumpkin seeds, soaked lentils) with concentrated vitamin C sources (amla, bell peppers) to boost absorption by over 300%.
-3. **Neuromuscular Fuel Timing**: Timed creatine monohydrate and beta-alanine with high-glycemic intra-workout whole food smoothies.
-
-### The Results
-Within 8 weeks, her ferritin jumped to 48 ng/mL. She shaved **1.14 seconds** off her 400m personal best, securing the gold medal at the National Inter-State Athletics Meet.`,
-    imageUrl: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1200&q=80',
-    images: [
-      'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1200&q=80'
-    ],
-    published: true,
-    createdAt: '2026-09-20T14:30:00.000Z',
-  },
-  {
     id: 'story-seed-3',
-    title: 'The Tendon & Ligament Longevity Strategy for Competitive Athletes',
+    title: 'Ask Away : There are no silly questions here.',
     category: 'Sports Performance',
-    tag: 'Injury Rehabilitation',
+    tag: '',
     readTime: '3 min read',
     date: 'August 2026',
-    excerpt: 'Combining pre-exercise gelatin and vitamin C loading to stimulate collagen synthesis and bulletproof patellar tendons under heavy load.',
-    content: `Tendon injuries are among the most frustrating setbacks for jumping and sprinting athletes. Because tendons have relatively poor blood flow, standard post-workout protein shakes often fail to reach avascular connective tissue.
-
-### The Targeted Protocol
-Borrowing from ground-breaking sports biochemistry:
-- **Pre-Loading Window**: Consuming 15g of vitamin C-enriched collagen peptide hydrolysate 45 to 60 minutes prior to targeted isometric tendon loading.
-- **Circulatory Pumping**: The targeted isometric exercise pushes synovial fluid rich in hydroxyproline directly into the tendon matrix.
-- **Systemic Anti-Inflammation**: Integrating curcuminoids, fresh ginger, and cold-pressed extra virgin olive oil to modulate chronic inflammatory cytokines without blunting positive muscular adaptations.
-
-### Clinical Takeaway
-Athletes adhering to this targeted nutritional window experienced a 40% reduction in patellar tendinopathy recovery times, allowing them to return to heavy plyometrics pain-free.`,
-    imageUrl: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1200&q=80',
+    excerpt: 'Some of the most honest conversations I’ve ever had about food started with a nervous, “This might sound silly, but...”',
+    content: `It never sounds silly to me. Behind that question there is usually a lifetime of mixed messages about what to eat, what to avoid and what a “good” or “bad” plate looks like. Many people walk into a nutrition conversation already bracing for a verdict.
+That’s why I care so much about creating a judgement-free space around food, nutrition and health: a space where you can speak openly, ask your questions, share your experiences and voice your own perspective without the fear of being judged.
+I don’t want nutrition to feel like a lecture with information flowing in one direction while you nod along. I want it to feel like a conversation. Curiosity is encouraged, every question is welcome and you are heard before you are advised. Your culture, your routines, your preferences and your story all belong in the room.
+Because I truly believe meaningful nutrition education begins not just with what we teach, but with how safe we make people feel while learning. When people feel safe, they ask more, understand more and make changes that actually last.
+So come as you are, with your doubts, your cravings, your “silly” questions and your own food story. There’s always a seat for you at this table.`,
+    imageUrl: 'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793858803420-lrsa3g.png',
     images: [
-      'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1200&q=80'
+      'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793858803420-lrsa3g.png'
     ],
     published: true,
-    createdAt: '2026-08-10T11:00:00.000Z',
+    createdAt: '2026-11-03T07:09:29.976Z',
+  },
+  {
+    id: 'story-seed-1',
+    title: 'Poshan Maah: A Month of Fuelling, Learning and Listening',
+    category: 'Sports Performance',
+    tag: '',
+    readTime: '4 min read',
+    date: 'October 2026',
+    excerpt: 'Every September, India comes together for Rashtriya Poshan Maah, a month dedicated to nutrition awareness. For us, It was a chance to take nutrition out of the clinic and put it into people’s hands.',
+    content: `We celebrated because good nutrition is the foundation of everything: growth, performance, recovery, immunity and long-term health. And too often, the people who need this information most are the ones who never get it in a way that feels simple, practical and kind.
+So we built the month around real conversations. We focused on:
+Athlete nutrition and RED-S: what happens when energy intake doesn’t match training demands, and why it matters long before performance drops.
+Hydration: because “drink more water” is not a plan, and small gaps add up.
+Supplements and anti-doping: helping athletes make safe, informed choices instead of guessing.
+The female athlete: menstrual health, bone health and fuelling needs that deserve to be talked about openly.
+Recovery nutrition: because training doesn’t end when the session does.
+We also reached out to government departments to bring nutrition awareness beyond the sporting community because health education shouldn’t depend on who you are or where you work. 
+What I hope people took away is this: nutrition is not about perfection, restriction or a “right” way to eat. It’s about understanding your body, asking questions freely and feeling supported along the way.`,
+    imageUrl: 'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793859439748-a842q1.jpg',
+    images: [
+      'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793859439748-a842q1.jpg',
+      'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793859442609-1z1c7d.jpg',
+      'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793859444125-ywkgx7.jpg',
+      'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793859475138-rc7t2v.jpg',
+      'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793859478613-yt81bu.jpg',
+      'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793859480268-3kz3bk.jpg',
+      'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793859505240-sj88dp.jpg',
+      'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793859544639-o3he8x.jpg'
+    ],
+    published: true,
+    createdAt: '2026-11-03T07:09:29.781Z',
+  },
+  {
+    id: 'story-1793679217352',
+    title: 'Fuelling Future Champions',
+    category: 'Sports Performance',
+    tag: '',
+    readTime: '4 min read',
+    date: 'November 2026',
+    excerpt: 'Some sessions stay with you long after they end. This was one of them',
+    content: `I had arranged a session for a group of very young athletes and I was genuinely excited. As I spoke, I noticed many of them taking notes in their little notebooks, writing down every word like it mattered. It reminded me why working with young athletes has always been so close to my heart.
+These are the conversations I believe we need to begin early. Nutrition. Body image. Low energy availability (LEA) and RED-S. Growth and bone health. Menstrual health. Disordered eating and the many other health consequences young athletes can face when they are not adequately supported.
+Too often, kids learn about these things only after something goes wrong: after an injury, a stress fracture, a dip in performance or a difficult relationship with food. I would much rather they hear it first from someone who makes it feel safe, in a room where curiosity is encouraged, questions are welcome and nobody feels judged for what they don’t know yet.
+Because nurturing strong athletes and strong adults starts long before they ever become elite. It begins with giving young people knowledge, language and confidence about their bodies, so they understand that fueling well is not something to feel guilty about. It is what allows them to grow, train, recover and thrive.
+If these young athletes remember one thing from our time together, I hope it’s this: your body deserves to be supported and you deserve to feel heard`,
+    imageUrl: 'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793860083522-jy3gi7.jpg',
+    images: [
+      'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793860083522-jy3gi7.jpg',
+      'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793859870597-d6nirg.jpg',
+      'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793859872337-6kzh1o.jpg',
+      'https://pkcpxnlttlckqxecknqn.supabase.co/storage/v1/object/public/story-images/story-1793859947010-kokwl8.jpg'
+    ],
+    published: true,
+    createdAt: '2026-11-03T07:09:28.196Z',
   }
 ];
+
+/**
+ * Format a database row into a frontend Story object
+ */
+export function formatStoryRow(row) {
+  const rawImages = row.images || (row.image_url ? [row.image_url] : []);
+  const images = Array.isArray(rawImages) ? rawImages : [rawImages];
+  return {
+    id: row.id,
+    title: row.title || '',
+    category: row.category || 'Sports Performance',
+    tag: row.tag || '',
+    readTime: row.read_time || row.readTime || '3 min read',
+    date: row.date || '',
+    excerpt: row.excerpt || '',
+    content: row.content || '',
+    imageUrl: images[0] || row.image_url || '',
+    images,
+    published: row.published !== false,
+    createdAt: row.created_at || row.createdAt || new Date().toISOString(),
+    updatedAt: row.updated_at || row.updatedAt || new Date().toISOString(),
+  };
+}
 
 /**
  * Get all stories from localStorage, ensuring backward compatibility with images array
  */
 export function getStoredStories() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
     if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_STORIES));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_STORIES));
+      }
       return DEFAULT_STORIES;
     }
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed) || parsed.length === 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_STORIES));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_STORIES));
+      }
       return DEFAULT_STORIES;
     }
-    // Normalize stories so images is always a populated array
     return parsed.map((s) => {
       const images = Array.isArray(s.images) && s.images.length > 0
         ? s.images
@@ -142,8 +153,8 @@ export function saveStoredStories(stories) {
         imageUrl: images[0] || s.imageUrl || '',
       };
     });
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
     if (typeof window !== 'undefined') {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
       window.dispatchEvent(new CustomEvent('stories_updated', { detail: normalized }));
     }
     return true;
@@ -238,7 +249,6 @@ export function compressImageToBlob(file, maxWidth = 1600, maxHeight = 1200, qua
       return;
     }
 
-    // Preserve GIFs or animated formats
     if (file.type === 'image/gif' || file.type === 'image/svg+xml') {
       resolve(file);
       return;
@@ -288,11 +298,9 @@ export function compressImageToBlob(file, maxWidth = 1600, maxHeight = 1200, qua
 }
 
 /**
- * Upload an image (File, Blob, or base64 DataURL) directly to Supabase 'story-images' bucket
- * Returns the public URL of the uploaded image.
+ * Upload an image directly to Supabase 'story-images' bucket
  */
 export async function uploadStoryImage(imageInput, customName = null) {
-  // If it's already a web URL, return as-is
   if (typeof imageInput === 'string' && (imageInput.startsWith('http://') || imageInput.startsWith('https://'))) {
     return imageInput;
   }
@@ -321,7 +329,6 @@ export async function uploadStoryImage(imageInput, customName = null) {
     return null;
   }
 
-  // Generate unique collision-free filename in story-images bucket
   const filename = customName || `story-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
 
   const { error: uploadError } = await supabase.storage
@@ -345,13 +352,11 @@ export async function uploadStoryImage(imageInput, customName = null) {
 
 /**
  * Save a single story to Supabase 'stories' table.
- * Automatically checks and uploads any base64 data URLs to 'story-images' bucket first!
  */
 export async function saveStoryToSupabase(story) {
-  if (!isSupabaseConfigured() || !supabase) return null;
+  if (!isSupabaseConfigured() || !supabase) return story;
 
   try {
-    // 1. If any image in images is a base64 DataURL, upload it to story-images bucket first
     const resolvedImages = [];
     for (const img of (story.images || [])) {
       if (typeof img === 'string' && img.startsWith('data:image/')) {
@@ -375,7 +380,7 @@ export async function saveStoryToSupabase(story) {
     const row = {
       id: story.id,
       title: story.title || '',
-      category: story.category || 'General',
+      category: story.category || 'Sports Performance',
       tag: story.tag || '',
       read_time: story.readTime || '3 min read',
       date: story.date || '',
@@ -411,14 +416,14 @@ export async function saveStoryToSupabase(story) {
  * Delete a story from Supabase 'stories' table
  */
 export async function deleteStoryFromSupabase(storyId) {
-  if (!isSupabaseConfigured() || !supabase) return null;
+  if (!isSupabaseConfigured() || !supabase) return true;
   try {
     const { error } = await supabase.from('stories').delete().eq('id', storyId);
     if (error) throw error;
     return true;
   } catch (err) {
     console.error('Error deleting story from Supabase:', err);
-    return false;
+    throw err;
   }
 }
 
@@ -426,7 +431,7 @@ export async function deleteStoryFromSupabase(storyId) {
  * Update published status of a story in Supabase
  */
 export async function toggleStoryPublishInSupabase(storyId, published) {
-  if (!isSupabaseConfigured() || !supabase) return null;
+  if (!isSupabaseConfigured() || !supabase) return true;
   try {
     const { error } = await supabase
       .from('stories')
@@ -436,12 +441,55 @@ export async function toggleStoryPublishInSupabase(storyId, published) {
     return true;
   } catch (err) {
     console.error('Error updating story publish state in Supabase:', err);
-    return false;
+    throw err;
   }
 }
 
 /**
- * Try syncing stories with Supabase database & storage
+ * Fetch latest stories centrally from Supabase table.
+ * Caches in localStorage and dispatches 'stories_updated'.
+ */
+export async function fetchStoriesFromSupabase() {
+  if (!isSupabaseConfigured() || !supabase) {
+    return getStoredStories();
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('stories')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.warn('Error fetching stories from Supabase:', error.message);
+      return getStoredStories();
+    }
+
+    if (data && Array.isArray(data) && data.length > 0) {
+      const mapped = data.map(formatStoryRow);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(mapped));
+        window.dispatchEvent(new CustomEvent('stories_updated', { detail: mapped }));
+      }
+      return mapped;
+    } else {
+      // If table is empty, seed with defaults
+      const local = getStoredStories();
+      if (local && local.length > 0) {
+        for (const s of local) {
+          await saveStoryToSupabase(s);
+        }
+      }
+      return local;
+    }
+  } catch (err) {
+    console.warn('Supabase fetchStories error:', err.message);
+    return getStoredStories();
+  }
+}
+
+/**
+ * Sync stories with Supabase database & storage (backward compatibility alias)
  */
 export async function syncStoriesWithSupabase(storiesToSave = null) {
   if (!isSupabaseConfigured() || !supabase) return null;
@@ -452,46 +500,9 @@ export async function syncStoriesWithSupabase(storiesToSave = null) {
       }
       return storiesToSave;
     }
-
-    const { data, error } = await supabase.from('stories').select('*').order('created_at', { ascending: false });
-    if (error) {
-      console.warn('Error fetching stories from Supabase:', error.message);
-      return null;
-    }
-    if (data && data.length > 0) {
-      const mapped = data.map((row) => {
-        const rawImages = row.images || (row.image_url ? [row.image_url] : []);
-        const images = Array.isArray(rawImages) ? rawImages : [rawImages];
-        return {
-          id: row.id,
-          title: row.title,
-          category: row.category,
-          tag: row.tag || '',
-          readTime: row.read_time || '3 min read',
-          date: row.date || '',
-          excerpt: row.excerpt || '',
-          content: row.content || '',
-          imageUrl: images[0] || row.image_url || '',
-          images,
-          published: row.published !== false,
-          createdAt: row.created_at,
-          updatedAt: row.updated_at,
-        };
-      });
-      saveStoredStories(mapped);
-      return mapped;
-    } else {
-      // If Supabase table is empty, push local stories to populate the database
-      const local = getStoredStories();
-      if (local && local.length > 0) {
-        for (const s of local) {
-          await saveStoryToSupabase(s);
-        }
-      }
-      return local;
-    }
+    return await fetchStoriesFromSupabase();
   } catch (err) {
     console.warn('Supabase stories sync skipped:', err.message);
+    return null;
   }
-  return null;
 }

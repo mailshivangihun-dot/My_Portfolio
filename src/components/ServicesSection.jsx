@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { getStoredPrograms } from '../lib/programsService';
+import { getStoredPrograms, fetchProgramsFromSupabase } from '../lib/programsService';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { Check, Star, ArrowRight, Trophy, Dna, Sparkles, ShieldCheck, MapPin, Microscope } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollAnimations';
 
@@ -13,6 +14,39 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
     if (dnaVideoRef.current) {
       dnaVideoRef.current.play().catch(() => {});
     }
+  }, []);
+
+  // 1. Initial fetch from central Supabase database on mount
+  useEffect(() => {
+    fetchProgramsFromSupabase().then((res) => {
+      if (res && res.length > 0) {
+        setPrograms(res);
+      }
+    });
+  }, []);
+
+  // 2. Realtime listener: instant cross-browser / cross-device updates from Supabase
+  useEffect(() => {
+    if (!isSupabaseConfigured() || !supabase) return;
+
+    const channel = supabase
+      .channel('public:programs:changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'programs' },
+        () => {
+          fetchProgramsFromSupabase().then((res) => {
+            if (res && res.length > 0) {
+              setPrograms(res);
+            }
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   useEffect(() => {

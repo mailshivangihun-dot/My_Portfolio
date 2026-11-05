@@ -55,9 +55,19 @@ import {
   saveStoryToSupabase,
   deleteStoryFromSupabase,
   toggleStoryPublishInSupabase,
-  syncStoriesWithSupabase
+  syncStoriesWithSupabase,
+  fetchStoriesFromSupabase
 } from '../lib/storiesService';
-import { getStoredPrograms, saveStoredPrograms, resetToDefaultPrograms } from '../lib/programsService';
+import {
+  getStoredPrograms,
+  saveStoredPrograms,
+  resetToDefaultPrograms,
+  fetchProgramsFromSupabase,
+  saveProgramToSupabase,
+  deleteProgramFromSupabase,
+  toggleProgramPublishInSupabase,
+  toggleProgramFeaturedInSupabase
+} from '../lib/programsService';
 
 export default function AdminDashboard({ onExit }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -234,15 +244,24 @@ export default function AdminDashboard({ onExit }) {
     };
   }, []);
 
-  // Fetch enquiries & inspect local storage whenever authenticated
+  // Fetch enquiries & sync central data from Supabase whenever authenticated
   useEffect(() => {
     if (isAuthenticated) {
       fetchAppointments();
       checkUnsyncedItems();
+
+      // Central Stories sync
       const currentStories = getStoredStories();
       setStoriesList(currentStories);
-      syncStoriesWithSupabase().then((res) => {
-        if (res) setStoriesList(res);
+      fetchStoriesFromSupabase().then((res) => {
+        if (res && res.length > 0) setStoriesList(res);
+      });
+
+      // Central Programs & Packages sync
+      const currentPrograms = getStoredPrograms();
+      setProgramsList(currentPrograms);
+      fetchProgramsFromSupabase().then((res) => {
+        if (res && res.length > 0) setProgramsList(res);
       });
     }
   }, [isAuthenticated]);
@@ -1267,7 +1286,7 @@ export default function AdminDashboard({ onExit }) {
     setIsProgramModalOpen(true);
   };
 
-  const handleSaveProgram = (e) => {
+  const handleSaveProgram = async (e) => {
     e.preventDefault();
     if (!programFormData.title.trim()) {
       alert('Please enter a package title.');
@@ -1284,7 +1303,9 @@ export default function AdminDashboard({ onExit }) {
     const isNullPrice = !rawPrice || rawPrice.toLowerCase() === 'null';
     const cleanPrice = isNullPrice ? null : rawPrice;
 
+    const programId = editingProgramId || ('program-' + Date.now());
     const programDataToSave = {
+      id: programId,
       title: programFormData.title.trim(),
       badge: programFormData.badge.trim(),
       featured: Boolean(programFormData.featured),
@@ -1310,73 +1331,116 @@ export default function AdminDashboard({ onExit }) {
         }
         return p;
       });
-      setActionMessage('Package updated successfully!');
+      setActionMessage('Package updated and saved to central database!');
     } else {
       const newProgram = {
-        id: 'program-' + Date.now(),
         ...programDataToSave,
         createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       };
       updated = [...current, newProgram];
-      setActionMessage('New package added to live website!');
+      setActionMessage('New package added and saved to central database!');
     }
 
+    // 1. Central database persistence via Supabase
+    if (isSupabaseConfigured()) {
+      try {
+        const saved = await saveProgramToSupabase(programDataToSave);
+        if (saved) {
+          updated = updated.map((p) => (p.id === programId ? { ...p, ...saved } : p));
+        }
+      } catch (cloudErr) {
+        console.warn('Could not save program to Supabase immediately:', cloudErr);
+      }
+    }
+
+    // 2. Local cache and cross-tab event trigger
     saveStoredPrograms(updated);
     setProgramsList(updated);
     setIsProgramModalOpen(false);
     setTimeout(() => setActionMessage(''), 4000);
   };
 
-  const handleDeleteProgram = (programId, programTitle) => {
-    if (!window.confirm(`Are you sure you want to delete the package "${programTitle}"? It will be removed from the website.`)) {
+  const handleDeleteProgram = async (programId, programTitle) => {
+    if (!window.confirm(`Are you sure you want to delete the package "${programTitle}"? It will be removed from the central database and website.`)) {
       return;
     }
     const current = getStoredPrograms();
     const updated = current.filter((p) => p.id !== programId);
+
+    // 1. Delete centrally from Supabase table
+    if (isSupabaseConfigured()) {
+      try {
+        await deleteProgramFromSupabase(programId);
+      } catch (err) {
+        console.warn('Error deleting program from Supabase:', err);
+      }
+    }
+
+    // 2. Update local storage and UI
     saveStoredPrograms(updated);
     setProgramsList(updated);
-    setActionMessage('Package removed from website.');
+    setActionMessage('Package removed from central database & website.');
     setTimeout(() => setActionMessage(''), 4000);
   };
 
-  const handleToggleProgramPublish = (programId) => {
+  const handleToggleProgramPublish = async (programId) => {
     const current = getStoredPrograms();
+    let nextState = true;
     const updated = current.map((p) => {
       if (p.id === programId) {
-        const nextState = !p.published;
-        setActionMessage(nextState ? 'Package published to live site!' : 'Package hidden from site (draft).');
+        nextState = !p.published;
         return { ...p, published: nextState };
       }
       return p;
     });
+
+    if (isSupabaseConfigured()) {
+      try {
+        await toggleProgramPublishInSupabase(programId, nextState);
+      } catch (err) {
+        console.warn('Error updating program publish state in Supabase:', err);
+      }
+    }
+
     saveStoredPrograms(updated);
     setProgramsList(updated);
+    setActionMessage(nextState ? 'Package published to live site!' : 'Package hidden from site (draft).');
     setTimeout(() => setActionMessage(''), 4000);
   };
 
-  const handleToggleProgramFeatured = (programId) => {
+  const handleToggleProgramFeatured = async (programId) => {
     const current = getStoredPrograms();
+    let nextState = false;
     const updated = current.map((p) => {
       if (p.id === programId) {
-        const nextState = !p.featured;
-        setActionMessage(nextState ? 'Package highlighted as Lead Featured program!' : 'Featured status removed.');
+        nextState = !p.featured;
         return { ...p, featured: nextState };
       }
       return p;
     });
+
+    if (isSupabaseConfigured()) {
+      try {
+        await toggleProgramFeaturedInSupabase(programId, nextState);
+      } catch (err) {
+        console.warn('Error updating program featured state in Supabase:', err);
+      }
+    }
+
     saveStoredPrograms(updated);
     setProgramsList(updated);
+    setActionMessage(nextState ? 'Package highlighted as Lead Featured program!' : 'Featured status removed.');
     setTimeout(() => setActionMessage(''), 4000);
   };
 
-  const handleResetDefaultPrograms = () => {
+  const handleResetDefaultPrograms = async () => {
     if (!window.confirm('Reset packages to the 3 standard sports nutrition programs? Any custom packages will be replaced by the defaults.')) {
       return;
     }
-    resetToDefaultPrograms();
-    const defaults = getStoredPrograms();
+    const defaults = await resetToDefaultPrograms();
     setProgramsList(defaults);
-    setActionMessage('Programs reset to original defaults.');
+    setActionMessage('Programs reset to standard defaults in central database.');
     setTimeout(() => setActionMessage(''), 4000);
   };
 

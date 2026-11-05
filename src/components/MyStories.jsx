@@ -14,7 +14,8 @@ import {
   LayoutGrid
 } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollAnimations';
-import { getStoredStories, syncStoriesWithSupabase } from '../lib/storiesService';
+import { getStoredStories, syncStoriesWithSupabase, fetchStoriesFromSupabase } from '../lib/storiesService';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import CircularCarousel from './CircularCarousel';
 import './MyStories.css';
 
@@ -201,14 +202,38 @@ export default function MyStories({ onOpenBooking }) {
 
   // Fetch latest stories from Supabase database & storage on mount
   useEffect(() => {
-    syncStoriesWithSupabase().then((res) => {
+    fetchStoriesFromSupabase().then((res) => {
       if (res && res.length > 0) {
         setStories(res.filter((s) => s.published !== false));
       }
     });
   }, []);
 
-  // Subscribe to real-time updates from practitioner dashboard or storage changes
+  // Supabase Realtime channel for instant cross-device story updates
+  useEffect(() => {
+    if (!isSupabaseConfigured() || !supabase) return;
+
+    const channel = supabase
+      .channel('public:stories:changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'stories' },
+        () => {
+          fetchStoriesFromSupabase().then((res) => {
+            if (res && res.length > 0) {
+              setStories(res.filter((s) => s.published !== false));
+            }
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  // Subscribe to in-window updates from practitioner dashboard or local storage changes
   useEffect(() => {
     const handleUpdate = () => {
       const all = getStoredStories();

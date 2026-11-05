@@ -2,12 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { Leaf, MapPin, ArrowUp, Dna } from 'lucide-react';
 import { LinkedinIcon, InstagramIcon } from './SocialIcons';
 import { nutritionistProfile } from '../data/nutritionData';
-import { getStoredPrograms } from '../lib/programsService';
+import { getStoredPrograms, fetchProgramsFromSupabase } from '../lib/programsService';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Footer({ onOpenBooking: _onOpenBooking }) {
   const [footerPrograms, setFooterPrograms] = useState(() => getStoredPrograms());
+
+  useEffect(() => {
+    fetchProgramsFromSupabase().then((res) => {
+      if (res && res.length > 0) {
+        setFooterPrograms(res);
+      }
+    });
+  }, []);
 
   useEffect(() => {
     const handleUpdate = () => {
