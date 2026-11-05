@@ -3,7 +3,6 @@ import {
   GraduationCap,
   Award,
   ArrowUpRight,
-  MapPin,
   ShieldCheck,
   Sparkles,
   ChevronLeft,
@@ -269,68 +268,6 @@ export default function AboutShivangi({ onOpenBooking }) {
 
               {/* Ambient periodic glass shimmer streak */}
               <div className="about-shimmer-sweep" />
-
-              {/* In-image accreditation overlay */}
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  padding: 'clamp(14px, 3vw, 24px)',
-                  background: 'linear-gradient(to top, rgba(20, 56, 43, 0.96) 0%, rgba(20, 56, 43, 0.62) 55%, transparent 100%)',
-                  color: '#FFFFFF',
-                  zIndex: 4,
-                  transform: 'translateZ(20px)',
-                  WebkitTransform: 'translateZ(20px)',
-                  pointerEvents: 'none',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                  {/* Glowing live sports science beacon */}
-                  <span className="live-status-beacon" title="Active Lead Practitioner">
-                    <span className="beacon-ping" />
-                    <span className="beacon-core" />
-                  </span>
-                  <MapPin size={15} color="#DEC89A" style={{ flexShrink: 0 }} />
-                  <span
-                    key={`loc-${photoIdx}`}
-                    className="about-text-fade"
-                    style={{ fontSize: 'clamp(0.74rem, 1.8vw, 0.84rem)', color: '#FAF8F5', letterSpacing: '0.01em' }}
-                  >
-                    {profileSlides[photoIdx].location}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-                  <h3 style={{ fontSize: 'clamp(1.2rem, 3vw, 1.45rem)', fontWeight: 600, color: '#FFFFFF', margin: '0 0 2px 0', fontFamily: 'var(--font-heading)' }}>
-                    Shivangi Hun
-                  </h3>
-                  <span
-                    key={`badge-${photoIdx}`}
-                    className="about-slide-tag about-text-fade"
-                    style={{
-                      fontSize: '0.68rem',
-                      padding: '2px 8px',
-                      borderRadius: '999px',
-                      background: 'rgba(222, 200, 154, 0.22)',
-                      color: '#DEC89A',
-                      border: '1px solid rgba(222, 200, 154, 0.45)',
-                      fontWeight: 600,
-                      letterSpacing: '0.03em',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {profileSlides[photoIdx].tag}
-                  </span>
-                </div>
-                <p
-                  key={`role-${photoIdx}`}
-                  className="about-text-fade"
-                  style={{ fontSize: 'clamp(0.74rem, 1.8vw, 0.84rem)', color: '#DEC89A', margin: 0, fontWeight: 500 }}
-                >
-                  {profileSlides[photoIdx].role}
-                </p>
-              </div>
             </div>
           </div>
 
