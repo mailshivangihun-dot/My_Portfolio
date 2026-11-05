@@ -128,7 +128,7 @@ export default function Navbar({ onOpenBooking, onNavigateHome }) {
             </nav>
           </div>
 
-          {/* Action CTAs */}
+          {/* Action CTAss */}
           <div className="nav-cta-wrapper">
             <button
               onClick={() => onOpenBooking('Navbar Header')}
