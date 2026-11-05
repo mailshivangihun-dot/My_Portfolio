@@ -27,7 +27,8 @@ import {
   Heart,
   TrendingUp,
   Smile,
-  Info
+  Info,
+  Check
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
@@ -44,10 +45,6 @@ export default function DnaKitPage({ onExit }) {
     fullName: '',
     email: '',
     phone: '',
-    address: '',
-    city: '',
-    state: '',
-    pincode: '',
     sport: 'Fitness & Sports Enthusiast',
     goals: ['Personalised Nutrition', 'Fitness & Exercise Response'],
     preferredSlot: 'Weekday Evening (5 PM - 8 PM)',
@@ -136,12 +133,11 @@ export default function DnaKitPage({ onExit }) {
     setIsSubmitting(true);
 
     const refId = `MUHDO-${Math.floor(10000 + Math.random() * 90000)}`;
-    const formattedAddress = `${formData.address}, ${formData.city}, ${formData.state} - ${formData.pincode}`;
-    const detailedNotes = `[MUHDO DNA TEST ORDER - ${refId}]
+    const detailedNotes = `[MUHDO DNA KIT ENQUIRY - ${refId}]
 Profile Focus: ${formData.sport}
 Selected Focus Areas: ${formData.goals.join(', ')}
 Preferred Consultation Slot: ${formData.preferredSlot}
-Shipping Address: ${formattedAddress}
+Collection & Payment: In-Person at Centre for Sports Science (CSS), Gate No. 8, Sree Kanteerava Stadium, Bengaluru
 Client Notes: ${formData.notes || 'None provided'}`;
 
     const newAppointment = {
@@ -347,43 +343,43 @@ Client Notes: ${formData.notes || 'None provided'}`;
   const howSteps = [
     {
       step: 'Step 1',
-      title: 'Book Your DNA Kit',
-      desc: 'Choose your DNA testing package and complete the registration and consent process.',
-      highlight: 'Simple Online Ordering',
+      title: 'Submit Kit Enquiry Online',
+      desc: 'Fill out the enquiry form with your contact details and genetic focus areas to reserve your kit.',
+      highlight: 'Simple Online Enquiry',
       icon: Package
     },
     {
       step: 'Step 2',
+      title: 'Collect Kit & Pay at Centre',
+      desc: 'Visit the Centre for Sports Science (CSS) at Gate No. 8, Sree Kanteerava Stadium to collect your kit and complete payment.',
+      highlight: 'In-Person Collection & Payment at CSS',
+      icon: MapPin
+    },
+    {
+      step: 'Step 3',
       title: 'Collect Your Saliva Sample',
-      desc: 'Receive your collection kit and follow the provided instructions to collect your saliva sample.',
+      desc: 'Follow the instructions provided with your MUHDO kit to collect your painless saliva sample.',
       highlight: 'No blood draw is required for the saliva-based kit',
       icon: Dna
     },
     {
-      step: 'Step 3',
-      title: 'Send Your Sample',
-      desc: "Return your collected sample according to the testing provider's instructions via prepaid courier.",
-      highlight: 'Prepaid Doorstep Return',
-      icon: Truck
-    },
-    {
       step: 'Step 4',
       title: 'Laboratory Analysis',
-      desc: 'Your saliva sample is processed to generate the relevant genetic insights included in your selected package.',
+      desc: 'Your saliva sample is processed in the accredited laboratory to generate deep genetic insights across 187+ traits.',
       highlight: 'Certified Genomic Sequencing',
       icon: Microscope
     },
     {
       step: 'Step 5',
       title: 'Receive Your Genetic Report',
-      desc: 'Access your genetic report through the applicable MUHDO platform or application.',
+      desc: 'Access your full digital genetic report through the MUHDO platform or mobile application.',
       highlight: '187+ Genetic Insights',
       icon: Award
     },
     {
       step: 'Step 6',
       title: 'Understand Your Results',
-      desc: 'Review your results with qualified professionals and explore how relevant insights can be considered alongside your fitness, nutrition, lifestyle and wellness assessments.',
+      desc: 'Review your results 1-on-1 with Sports Nutritionist Shivangi Hun to translate genetic data into your nutrition and performance plan.',
       highlight: '1-on-1 Strategic Guidance',
       icon: User
     }
@@ -616,8 +612,8 @@ Client Notes: ${formData.notes || 'None provided'}`;
                       <span><strong>Simple</strong> Saliva Sample (No Blood Draw)</span>
                     </div>
                     <div className="dna-hero-badge-pill">
-                      <CheckCircle size={15} color="#FAD02C" />
-                      <span><strong>Doorstep</strong> Kit Delivery & Pickup</span>
+                      <MapPin size={15} color="#FAD02C" />
+                      <span><strong>Collect & Pay</strong> at Centre (CSS)</span>
                     </div>
                   </div>
 
@@ -627,7 +623,7 @@ Client Notes: ${formData.notes || 'None provided'}`;
                       onClick={scrollToSection('dna-form')}
                       className="dna-btn-primary"
                     >
-                      <span>BOOK YOUR DNA TEST</span>
+                      <span>ENQUIRE FOR DNA KIT</span>
                       <ArrowRight size={18} />
                     </button>
                     <button
@@ -917,14 +913,14 @@ Client Notes: ${formData.notes || 'None provided'}`;
           <div className="container">
             <div className="dna-section-header reveal-init">
               <div className="dna-section-badge">
-                <Calendar size={14} />
-                <span>SECURE INTAKE & SHIPPING</span>
+                <MapPin size={14} />
+                <span>IN-PERSON COLLECTION & ENQUIRY</span>
               </div>
               <h2 className="dna-section-title">
-                Book Your MUHDO DNA Test Today
+                Enquire for Your MUHDO DNA Kit Today
               </h2>
               <p className="dna-section-subtitle">
-                Complete your details below to order your MUHDO collection kit. All health and delivery data is strictly confidential.
+                Fill in your details below to reserve your MUHDO DNA kit. Kits are collected and paid for in person at the Centre for Sports Science (CSS), Gate No. 8, Sree Kanteerava Stadium.
               </p>
             </div>
 
@@ -936,15 +932,15 @@ Client Notes: ${formData.notes || 'None provided'}`;
                     <CheckCircle size={40} />
                   </div>
 
-                  <h3 className="dna-success-title">MUHDO DNA Test Order Confirmed!</h3>
+                  <h3 className="dna-success-title">MUHDO DNA Kit Enquiry Registered!</h3>
                   <p className="dna-success-lead">
-                    Thank you, <strong>{formData.fullName}</strong>. Your order has been registered. 
-                    Shivangi&apos;s team is preparing your saliva collection kit for priority dispatch.
+                    Thank you, <strong>{formData.fullName}</strong>. Your enquiry has been registered (Ref: <strong>{orderReference}</strong>). 
+                    You can visit the Centre for Sports Science (CSS) at Gate No. 8, Sree Kanteerava Stadium to collect your DNA kit and complete payment.
                   </p>
 
                   <div className="dna-success-receipt">
                     <div className="dna-receipt-row">
-                      <span className="dna-receipt-label">Order Reference:</span>
+                      <span className="dna-receipt-label">Enquiry Reference:</span>
                       <span className="dna-receipt-val">{orderReference}</span>
                     </div>
                     <div className="dna-receipt-row">
@@ -956,8 +952,12 @@ Client Notes: ${formData.notes || 'None provided'}`;
                       <span className="dna-receipt-val">{formData.sport}</span>
                     </div>
                     <div className="dna-receipt-row">
-                      <span className="dna-receipt-label">Delivery To:</span>
-                      <span className="dna-receipt-val">{formData.city}, {formData.state}</span>
+                      <span className="dna-receipt-label">Collection Venue:</span>
+                      <span className="dna-receipt-val">Centre for Sports Science (CSS), Gate No. 8, Sree Kanteerava Stadium, Bengaluru</span>
+                    </div>
+                    <div className="dna-receipt-row">
+                      <span className="dna-receipt-label">Payment Mode:</span>
+                      <span className="dna-receipt-val">Pay in Person at Centre upon Collection</span>
                     </div>
                     <div className="dna-receipt-row">
                       <span className="dna-receipt-label">Consultation Review:</span>
@@ -974,10 +974,6 @@ Client Notes: ${formData.notes || 'None provided'}`;
                           fullName: '',
                           email: '',
                           phone: '',
-                          address: '',
-                          city: '',
-                          state: '',
-                          pincode: '',
                           sport: 'Fitness & Sports Enthusiast',
                           goals: ['Personalised Nutrition'],
                           preferredSlot: 'Weekday Evening (5 PM - 8 PM)',
@@ -986,15 +982,15 @@ Client Notes: ${formData.notes || 'None provided'}`;
                       }}
                       className="dna-btn-reset-order"
                     >
-                      <span>Book Another Kit</span>
+                      <span>Submit Another Enquiry</span>
                     </button>
                   </div>
                 </div>
               ) : (
                 <div className="dna-form-card reveal-init stagger-1">
-                  <h3 className="dna-form-title">Order Your MUHDO DNA Kit</h3>
+                  <h3 className="dna-form-title">MUHDO DNA Kit Enquiry & Reservation</h3>
                   <p className="dna-form-subtitle">
-                    Enter your shipping information and health priorities for your personalized MUHDO genetic testing journey.
+                    Enter your contact details and health goals to reserve your kit. Collect your kit and make payment directly at the Centre for Sports Science (CSS).
                   </p>
 
                   {errorMessage && (
@@ -1086,76 +1082,26 @@ Client Notes: ${formData.notes || 'None provided'}`;
                       </div>
                     </div>
 
-                    {/* Shipping Address */}
-                    <div className="dna-form-group">
-                      <label className="dna-form-label" htmlFor="dna-address">
-                        <MapPin size={14} />
-                        <span>Doorstep Delivery Address</span>
-                        <span className="req">*</span>
-                      </label>
-                      <input
-                        id="dna-address"
-                        type="text"
-                        name="address"
-                        required
-                        value={formData.address}
-                        onChange={handleChange}
-                        placeholder="House / Flat No., Street, Landmark"
-                        className="dna-form-input"
-                      />
-                    </div>
-
-                    {/* City, State, PIN */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.2fr 0.8fr', gap: '14px' }}>
-                      <div className="dna-form-group">
-                        <label className="dna-form-label" htmlFor="dna-city">
-                          <span>City</span>
-                          <span className="req">*</span>
-                        </label>
-                        <input
-                          id="dna-city"
-                          type="text"
-                          name="city"
-                          required
-                          value={formData.city}
-                          onChange={handleChange}
-                          placeholder="Bengaluru"
-                          className="dna-form-input"
-                        />
+                    {/* In-Person Collection & Payment Notice Card */}
+                    <div className="dna-collection-centre-card">
+                      <div className="dna-collection-centre-header">
+                        <div className="dna-collection-badge">
+                          <MapPin size={16} />
+                          <span>Kit Collection & Payment Centre</span>
+                        </div>
+                        <span className="dna-collection-tag">In-Person Only</span>
                       </div>
-
-                      <div className="dna-form-group">
-                        <label className="dna-form-label" htmlFor="dna-state">
-                          <span>State</span>
-                          <span className="req">*</span>
-                        </label>
-                        <input
-                          id="dna-state"
-                          type="text"
-                          name="state"
-                          required
-                          value={formData.state}
-                          onChange={handleChange}
-                          placeholder="Karnataka"
-                          className="dna-form-input"
-                        />
-                      </div>
-
-                      <div className="dna-form-group">
-                        <label className="dna-form-label" htmlFor="dna-pincode">
-                          <span>PIN Code</span>
-                          <span className="req">*</span>
-                        </label>
-                        <input
-                          id="dna-pincode"
-                          type="text"
-                          name="pincode"
-                          required
-                          value={formData.pincode}
-                          onChange={handleChange}
-                          placeholder="560001"
-                          className="dna-form-input"
-                        />
+                      <div className="dna-collection-centre-body">
+                        <div className="dna-centre-venue-title">Centre for Sports Science (CSS)</div>
+                        <div className="dna-centre-venue-address">
+                          Gate No. 8, Sree Kanteerava Stadium, Kasturba Road, Sampangi Rama Nagar, Bengaluru, Karnataka 560001
+                        </div>
+                        <div className="dna-centre-payment-note">
+                          <Info size={16} className="dna-centre-info-icon" />
+                          <span>
+                            <strong>Please note:</strong> The DNA kit is not shipped to your address. This online form registers your enquiry. You will collect your sealed MUHDO kit and make payment in person at the Centre for Sports Science (CSS).
+                          </span>
+                        </div>
                       </div>
                     </div>
 
@@ -1166,16 +1112,26 @@ Client Notes: ${formData.notes || 'None provided'}`;
                         <span>Key Areas You Want To Understand (Select all that apply)</span>
                       </label>
                       <div className="dna-checkbox-group">
-                        {goalOptions.map((g) => (
-                          <label key={g} className="dna-checkbox-label">
-                            <input
-                              type="checkbox"
-                              checked={formData.goals.includes(g)}
-                              onChange={() => handleGoalToggle(g)}
-                            />
-                            <span>{g}</span>
-                          </label>
-                        ))}
+                        {goalOptions.map((g) => {
+                          const isChecked = formData.goals.includes(g);
+                          return (
+                            <label
+                              key={g}
+                              className={`dna-checkbox-label ${isChecked ? 'is-checked' : ''}`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                onChange={() => handleGoalToggle(g)}
+                                className="dna-checkbox-input"
+                              />
+                              <span className="dna-custom-box" aria-hidden="true">
+                                {isChecked && <Check size={12} strokeWidth={3} />}
+                              </span>
+                              <span className="dna-checkbox-text">{g}</span>
+                            </label>
+                          );
+                        })}
                       </div>
                     </div>
 
@@ -1223,12 +1179,12 @@ Client Notes: ${formData.notes || 'None provided'}`;
                       {isSubmitting ? (
                         <>
                           <Loader2 size={18} className="animate-spin" />
-                          <span>Registering Your MUHDO Order...</span>
+                          <span>Submitting Your Kit Enquiry...</span>
                         </>
                       ) : (
                         <>
                           <Dna size={18} />
-                          <span>CONFIRM & BOOK MUHDO DNA TEST</span>
+                          <span>SUBMIT DNA KIT ENQUIRY</span>
                           <ArrowRight size={18} />
                         </>
                       )}
@@ -1245,7 +1201,7 @@ Client Notes: ${formData.notes || 'None provided'}`;
                 <div className="dna-summary-price-box">
                   <div className="dna-summary-price">187+ Genetic Insights</div>
                   <div className="dna-summary-price-note">
-                    Complete saliva kit, prepaid laboratory return courier, comprehensive digital report & professional consultation.
+                    Complete saliva kit, laboratory genomic analysis, comprehensive digital report & professional consultation. In-person collection & payment at CSS.
                   </div>
                 </div>
 
@@ -1261,7 +1217,7 @@ Client Notes: ${formData.notes || 'None provided'}`;
                     <div className="dna-summary-item-icon">
                       <CheckCircle size={13} />
                     </div>
-                    <span>Doorstep kit delivery and prepaid return pickup</span>
+                    <span>In-person kit collection & payment at Centre for Sports Science (CSS)</span>
                   </div>
 
                   <div className="dna-summary-item">
@@ -1374,7 +1330,7 @@ Client Notes: ${formData.notes || 'None provided'}`;
                 className="dna-btn-primary reveal-init stagger-3"
                 style={{ margin: '0 auto', fontSize: '1.05rem', padding: '16px 36px' }}
               >
-                <span>BOOK YOUR MUHDO DNA TEST NOW</span>
+                <span>ENQUIRE FOR MUHDO DNA KIT NOW</span>
                 <ArrowRight size={18} />
               </button>
 
@@ -1411,7 +1367,7 @@ Client Notes: ${formData.notes || 'None provided'}`;
               Shivangi Hun Sports Nutrition & MUHDO DNA Test
             </div>
             <div style={{ fontSize: '0.82rem', color: '#D5DDD8', marginTop: '4px' }}>
-              Centre for Sports Science (CSS), Sree Kanteerava Stadium, Bengaluru, India
+              Centre for Sports Science (CSS), Gate No. 8, Sree Kanteerava Stadium, Bengaluru, India
             </div>
           </div>
 

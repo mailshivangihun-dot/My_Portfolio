@@ -231,7 +231,7 @@ export default function Footer({ onOpenBooking: _onOpenBooking }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.88rem', color: '#D5DDD8' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
                 <MapPin size={18} color="#DEC89A" style={{ flexShrink: 0, marginTop: '2px' }} />
-                <span>Centre for Sports Science (CSS), Sree Kanteerava Stadium, Kasturba Road, Bengaluru, India</span>
+                <span>Centre for Sports Science (CSS), Gate No. 8, Sree Kanteerava Stadium, Kasturba Road, Bengaluru, India</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ color: '#DEC89A', fontWeight: 700 }}>🌐 Virtual:</span>

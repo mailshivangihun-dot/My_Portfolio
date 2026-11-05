@@ -1068,22 +1068,76 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .dna-checkbox-label {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.84rem;
+  gap: 10px;
+  font-size: 0.88rem;
   color: var(--text-secondary, #4A5B52);
   cursor: pointer;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1.5px solid #DCE8DC;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-.dna-checkbox-label input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--color-forest, #16462E);
+.dna-checkbox-label:hover {
+  border-color: var(--color-forest, #16462E);
+  background: rgba(22, 70, 46, 0.03);
+  color: var(--color-forest, #16462E);
+  transform: translateY(-1px);
+}
+
+.dna-checkbox-label.is-checked {
+  background: rgba(22, 70, 46, 0.06);
+  border-color: var(--color-forest, #16462E);
+  color: var(--color-forest, #16462E);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(22, 70, 46, 0.08);
+}
+
+.dna-checkbox-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.dna-custom-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 2px solid #A8B8AD;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+  color: #FFFFFF;
+}
+
+.dna-checkbox-label:hover .dna-custom-box {
+  border-color: var(--color-forest, #16462E);
+}
+
+.dna-checkbox-label.is-checked .dna-custom-box {
+  background: var(--color-forest, #16462E);
+  border-color: var(--color-forest, #16462E);
+  box-shadow: 0 2px 6px rgba(22, 70, 46, 0.25);
+}
+
+.dna-checkbox-text {
+  line-height: 1.35;
+  font-size: 0.88rem;
 }
 
 .dna-submit-btn {
@@ -1599,3 +1653,87 @@
   border-color: rgba(42, 126, 75, 0.35);
 }
 
+
+
+/* =====================================================================
+   CENTRE FOR SPORTS SCIENCE (CSS) IN-PERSON COLLECTION & PAYMENT CARD
+   ===================================================================== */
+.dna-collection-centre-card {
+  background: linear-gradient(145deg, rgba(22, 70, 46, 0.04) 0%, rgba(250, 208, 44, 0.08) 100%);
+  border: 1.5px solid rgba(42, 126, 75, 0.28);
+  border-radius: 16px;
+  padding: 20px 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 18px rgba(22, 70, 46, 0.05);
+  transition: border-color 0.25s ease;
+}
+
+.dna-collection-centre-card:hover {
+  border-color: rgba(42, 126, 75, 0.45);
+}
+
+.dna-collection-centre-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.dna-collection-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-forest, #16462E);
+}
+
+.dna-collection-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FCD34D;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.dna-centre-venue-title {
+  font-family: var(--font-heading, serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-forest, #16462E);
+  margin-bottom: 4px;
+}
+
+.dna-centre-venue-address {
+  font-size: 0.88rem;
+  color: var(--text-secondary, #4B6358);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.dna-centre-payment-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(42, 126, 75, 0.2);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.84rem;
+  color: var(--text-primary, #0E261C);
+  line-height: 1.5;
+}
+
+.dna-centre-info-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-leaf, #2A7E4B);
+}

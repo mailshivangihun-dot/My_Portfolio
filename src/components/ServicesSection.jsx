@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { getStoredPrograms } from '../lib/programsService';
-import { Check, Star, ArrowRight, Trophy, Dna, Sparkles, ShieldCheck, Truck, Microscope } from 'lucide-react';
+import { Check, Star, ArrowRight, Trophy, Dna, Sparkles, ShieldCheck, MapPin, Microscope } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollAnimations';
 
 
@@ -336,8 +336,8 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
                   <span><strong>Simple Saliva Sample:</strong> 100% Painless (No Blood Draw)</span>
                 </div>
                 <div className="dna-chip">
-                  <Truck size={14} color="#FAD02C" />
-                  <span><strong>Doorstep Delivery & Pickup:</strong> Prepaid Return Packaging</span>
+                  <MapPin size={14} color="#FAD02C" />
+                  <span><strong>Centre Collection & Payment:</strong> Collect Kit at Centre for Sports Science (CSS)</span>
                 </div>
                 <div className="dna-chip">
                   <Microscope size={14} color="#FAD02C" />
@@ -353,7 +353,7 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
                   className="dna-showcase-btn-primary"
                 >
                   <Dna size={18} />
-                  <span>Book your DNA Kit Today</span>
+                  <span>Enquire for DNA Kit Today</span>
                   <ArrowRight size={18} />
                 </button>
 

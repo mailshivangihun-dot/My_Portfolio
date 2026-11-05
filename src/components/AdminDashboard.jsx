@@ -314,16 +314,17 @@ export default function AdminDashboard({ onExit }) {
         profileFocus: '',
         focusAreas: [],
         preferredSlot: '',
+        collectionVenue: 'Centre for Sports Science (CSS), Gate No. 8, Sree Kanteerava Stadium, Bengaluru',
         shippingAddress: '',
         clientNotes: '',
       };
     }
     const notes = app.notes || '';
 
-    // Order Reference extraction
+    // Order / Enquiry Reference extraction
     let orderRef = app.orderReference || '';
     if (!orderRef) {
-      const match = notes.match(/\[MUHDO DNA TEST ORDER\s*-\s*([A-Za-z0-9-_]+)\]/i);
+      const match = notes.match(/\[MUHDO DNA (?:TEST ORDER|KIT ENQUIRY)\s*-\s*([A-Za-z0-9-_]+)\]/i);
       if (match) orderRef = match[1];
     }
     if (!orderRef && app._id && String(app._id).startsWith('muhdo_')) {
@@ -350,7 +351,12 @@ export default function AdminDashboard({ onExit }) {
     const slotMatch = notes.match(/Preferred Consultation Slot:\s*([^\n\r]+)/i);
     if (slotMatch) preferredSlot = slotMatch[1].trim();
 
-    // Shipping Address
+    // Collection & Payment Venue
+    let collectionVenue = 'Centre for Sports Science (CSS), Gate No. 8, Sree Kanteerava Stadium, Bengaluru';
+    const venueMatch = notes.match(/Collection & Payment:\s*([^\n\r]+)/i);
+    if (venueMatch) collectionVenue = venueMatch[1].trim();
+
+    // Legacy Shipping Address
     let shippingAddress = '';
     const addrMatch = notes.match(/Shipping Address:\s*([^\n\r]+)/i);
     if (addrMatch) shippingAddress = addrMatch[1].trim();
@@ -370,6 +376,7 @@ export default function AdminDashboard({ onExit }) {
       profileFocus,
       focusAreas,
       preferredSlot,
+      collectionVenue,
       shippingAddress,
       clientNotes,
     };
@@ -1390,19 +1397,20 @@ export default function AdminDashboard({ onExit }) {
   const handleExportCSV = () => {
     if (activeTab === 'dna-bookings') {
       if (dnaBookings.length === 0) {
-        alert('No DNA kit requests to export.');
+        alert('No DNA kit enquiries to export.');
         return;
       }
 
       const headers = [
-        'Order Reference',
+        'Enquiry Reference',
         'Client Name',
         'Email',
         'Phone',
         'Profile Focus / Sport',
         'Focus Areas',
         'Preferred Slot',
-        'Shipping Address',
+        'Collection & Payment Venue',
+        'Legacy Shipping Address',
         'Client Notes',
         'Status',
         'Date Received',
@@ -1418,6 +1426,7 @@ export default function AdminDashboard({ onExit }) {
           `"${(details.profileFocus || '').replace(/"/g, '""')}"`,
           `"${(details.focusAreas.join('; ') || '').replace(/"/g, '""')}"`,
           `"${(details.preferredSlot || '').replace(/"/g, '""')}"`,
+          `"${(details.collectionVenue || '').replace(/"/g, '""')}"`,
           `"${(details.shippingAddress || '').replace(/"/g, '""')}"`,
           `"${(details.clientNotes || '').replace(/"/g, '""')}"`,
           `"${a.status || 'pending'}"`,
@@ -1430,7 +1439,7 @@ export default function AdminDashboard({ onExit }) {
       const encodedUri = encodeURI(csvContent);
       const link = document.createElement('a');
       link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `shivangi_muhdo_dna_orders_${new Date().toISOString().split('T')[0]}.csv`);
+      link.setAttribute('download', `shivangi_muhdo_dna_enquiries_${new Date().toISOString().split('T')[0]}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -1517,6 +1526,7 @@ export default function AdminDashboard({ onExit }) {
       (app.email || '').toLowerCase().includes(q) ||
       (app.phone || '').toLowerCase().includes(q) ||
       details.orderRef.toLowerCase().includes(q) ||
+      details.collectionVenue.toLowerCase().includes(q) ||
       details.shippingAddress.toLowerCase().includes(q) ||
       details.profileFocus.toLowerCase().includes(q) ||
       details.clientNotes.toLowerCase().includes(q);
@@ -2023,7 +2033,7 @@ export default function AdminDashboard({ onExit }) {
             </div>
             <div className="dash-live-alert-body">
               <div className="dash-live-alert-header">
-                <strong>{newRequestToast.isDna ? 'New DNA Kit Order Received!' : 'New Client Enquiry Received!'}</strong>
+                <strong>{newRequestToast.isDna ? 'New DNA Kit Enquiry Received!' : 'New Client Enquiry Received!'}</strong>
                 <span className="dash-live-alert-time">{newRequestToast.timestamp}</span>
               </div>
               <p className="dash-live-alert-text">
@@ -2073,7 +2083,7 @@ export default function AdminDashboard({ onExit }) {
             onClick={() => setActiveTab('dna-bookings')}
           >
             <Dna size={18} />
-            <span>DNA Kit Requests</span>
+            <span>DNA Kit Enquiries</span>
             <span className="dash-tab-count">{dnaBookings.length}</span>
           </button>
 
@@ -2416,9 +2426,9 @@ export default function AdminDashboard({ onExit }) {
             {/* Title & Banner */}
             <div className="dashboard-banner">
               <div>
-                <h1 className="dashboard-title">MUHDO DNA Kit Orders & Logistics</h1>
+                <h1 className="dashboard-title">MUHDO DNA Kit Enquiries & In-Person Collection</h1>
                 <p className="dashboard-subtitle">
-                  Track DNA testing kit orders, delivery addresses, dispatch status, and athlete genetic consultation slots.
+                  Track DNA testing kit enquiries, in-person collection & payment status at Centre for Sports Science (CSS), and athlete consultation slots.
                 </p>
               </div>
 
@@ -2435,7 +2445,7 @@ export default function AdminDashboard({ onExit }) {
                   <Dna size={22} />
                 </div>
                 <div>
-                  <div className="metric-label">Total Kit Orders</div>
+                  <div className="metric-label">Total Kit Enquiries</div>
                   <div className="metric-number">{dnaTotalCount}</div>
                 </div>
               </div>
@@ -2445,7 +2455,7 @@ export default function AdminDashboard({ onExit }) {
                   <Clock size={22} />
                 </div>
                 <div>
-                  <div className="metric-label">Pending Dispatch</div>
+                  <div className="metric-label">Pending Collection & Pay</div>
                   <div className="metric-number">{dnaPendingCount}</div>
                 </div>
               </div>
@@ -2455,17 +2465,17 @@ export default function AdminDashboard({ onExit }) {
                   <MessageCircle size={22} />
                 </div>
                 <div>
-                  <div className="metric-label">Contacted / In Prep</div>
+                  <div className="metric-label">Contacted / Scheduled</div>
                   <div className="metric-number">{dnaContactedCount}</div>
                 </div>
               </div>
 
               <div className="metric-card metric-card-confirmed">
                 <div className="metric-icon-box" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
-                  <Truck size={22} />
+                  <MapPin size={22} />
                 </div>
                 <div>
-                  <div className="metric-label">Dispatched / In Transit</div>
+                  <div className="metric-label">Kit Collected & Paid</div>
                   <div className="metric-number">{dnaConfirmedCount}</div>
                 </div>
               </div>
@@ -2475,7 +2485,7 @@ export default function AdminDashboard({ onExit }) {
                   <CheckCircle size={22} />
                 </div>
                 <div>
-                  <div className="metric-label">Completed</div>
+                  <div className="metric-label">Consultation Completed</div>
                   <div className="metric-number">{dnaCompletedCount}</div>
                 </div>
               </div>
@@ -2487,7 +2497,7 @@ export default function AdminDashboard({ onExit }) {
                 <Search size={18} className="search-icon" />
                 <input
                   type="text"
-                  placeholder="Search by client name, phone, city, or order ref (e.g. MUHDO-)..."
+                  placeholder="Search by client name, phone, enquiry ref (e.g. MUHDO-)..."
                   value={dnaSearchQuery}
                   onChange={(e) => setDnaSearchQuery(e.target.value)}
                   className="search-input"
@@ -2505,10 +2515,10 @@ export default function AdminDashboard({ onExit }) {
 
               <div className="status-filter-pills">
                 {[
-                  { id: 'all', label: 'All Orders' },
-                  { id: 'pending', label: 'Pending Dispatch' },
+                  { id: 'all', label: 'All Enquiries' },
+                  { id: 'pending', label: 'Pending Collection' },
                   { id: 'contacted', label: 'Contacted' },
-                  { id: 'confirmed', label: 'Dispatched' },
+                  { id: 'confirmed', label: 'Kit Collected & Paid' },
                   { id: 'completed', label: 'Completed' },
                 ].map((st) => (
                   <button
@@ -2531,11 +2541,11 @@ export default function AdminDashboard({ onExit }) {
             ) : filteredDnaBookings.length === 0 ? (
               <div className="dashboard-empty-state">
                 <Dna size={54} color="#64748b" />
-                <h3>No DNA kit requests found</h3>
+                <h3>No DNA kit enquiries found</h3>
                 <p>
                   {dnaSearchQuery || dnaStatusFilter !== 'all'
-                    ? 'No DNA kit requests matched your search filters. Try resetting the filters.'
-                    : 'No DNA kit bookings have been submitted yet. They will appear here immediately once a client books their MUHDO DNA kit on the website.'}
+                    ? 'No DNA kit enquiries matched your search filters. Try resetting the filters.'
+                    : 'No DNA kit enquiries have been submitted yet. They will appear here immediately once a client submits a MUHDO DNA kit enquiry on the website.'}
                 </p>
                 {(dnaSearchQuery || dnaStatusFilter !== 'all') && (
                   <button
@@ -2555,11 +2565,11 @@ export default function AdminDashboard({ onExit }) {
                 {filteredDnaBookings.map((app) => {
                   const details = parseDnaOrder(app);
                   const cleanPhone = (app.phone || '').replace(/[^\d]/g, '');
-                  const waText = `Hi ${app.fullName || ''}, this is Shivangi Hun's clinical sports nutrition team regarding your MUHDO DNA Kit Order (${details.orderRef}). We are preparing your kit for dispatch.`;
+                  const waText = `Hi ${app.fullName || ''}, this is Shivangi Hun's team regarding your MUHDO DNA Kit Enquiry (${details.orderRef}). Your kit is reserved for collection and payment at the Centre for Sports Science (CSS), Gate No. 8, Sree Kanteerava Stadium.`;
                   const waUrl = cleanPhone
                     ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`
                     : null;
-                  const mailtoUrl = `mailto:${app.email}?subject=MUHDO%20DNA%20Test%20Order%20${encodeURIComponent(details.orderRef)}&body=Dear%20${encodeURIComponent(app.fullName || 'Athlete')},%0A%0AWe%20have%20received%20your%20MUHDO%20DNA%20Kit%20order%20(${encodeURIComponent(details.orderRef)}).`;
+                  const mailtoUrl = `mailto:${app.email}?subject=MUHDO%20DNA%20Kit%20Enquiry%20${encodeURIComponent(details.orderRef)}&body=Dear%20${encodeURIComponent(app.fullName || 'Athlete')},%0A%0AWe%20have%20received%20your%20MUHDO%20DNA%20Kit%20enquiry%20(${encodeURIComponent(details.orderRef)}).`;
                   const status = app.status || 'pending';
 
                   return (
@@ -2580,14 +2590,14 @@ export default function AdminDashboard({ onExit }) {
                                   type="button"
                                   className="dna-copy-ref-btn"
                                   onClick={() => handleCopy(details.orderRef, app._id, 'ref')}
-                                  title="Copy Order Reference"
+                                  title="Copy Enquiry Reference"
                                 >
                                   {copiedRefId === app._id ? <Check size={12} color="#4ade80" /> : <Copy size={12} />}
                                 </button>
                               </div>
                             </div>
                             <div className="enquiry-timestamp">
-                              Order placed on {formatTimestamp(app.createdAt)}
+                              Enquiry received on {formatTimestamp(app.createdAt)}
                             </div>
                           </div>
                         </div>
@@ -2599,18 +2609,18 @@ export default function AdminDashboard({ onExit }) {
                               onChange={(e) => handleStatusChange(app._id, e.target.value)}
                               className={`status-badge-select status-${status}`}
                             >
-                              <option value="pending">🟡 Pending Dispatch</option>
-                              <option value="contacted">🔵 Contacted / In Prep</option>
-                              <option value="confirmed">🚚 Dispatched / In Transit</option>
-                              <option value="completed">🟢 Delivered & Completed</option>
+                              <option value="pending">🟡 Pending Collection & Payment</option>
+                              <option value="contacted">🔵 Contacted / Scheduled</option>
+                              <option value="confirmed">🟢 Kit Collected & Paid at Centre</option>
+                              <option value="completed">🟣 Consultation Completed</option>
                               <option value="cancelled">⚪ Cancelled</option>
                             </select>
                           </div>
 
                           <button
-                            onClick={() => handleDeleteAppointment(app._id, `${app.fullName} (Order ${details.orderRef})`)}
+                            onClick={() => handleDeleteAppointment(app._id, `${app.fullName} (Enquiry ${details.orderRef})`)}
                             className="delete-card-btn"
-                            title="Delete DNA order from database"
+                            title="Delete DNA enquiry from database"
                           >
                             <Trash2 size={16} />
                           </button>
@@ -2644,7 +2654,7 @@ export default function AdminDashboard({ onExit }) {
                                 title="Chat on WhatsApp"
                               >
                                 <MessageCircle size={14} />
-                                <span>WhatsApp Dispatch Notice</span>
+                                <span>WhatsApp Client Update</span>
                               </a>
                             )}
                           </div>
@@ -2676,37 +2686,28 @@ export default function AdminDashboard({ onExit }) {
                           )}
                         </div>
 
-                        {/* Shipping & Delivery Address */}
+                        {/* Kit Collection & Payment Venue */}
                         <div className="detail-item detail-notes-full">
                           <div className="dna-shipping-header">
-                            <span className="detail-label">Delivery & Shipping Address</span>
-                            {details.shippingAddress && (
-                              <button
-                                type="button"
-                                className="dna-copy-address-btn"
-                                onClick={() => handleCopy(details.shippingAddress, app._id, 'addr')}
-                                title="Copy full address for courier / shipping label"
-                              >
-                                {copiedAddressId === app._id ? (
-                                  <>
-                                    <Check size={13} color="#4ade80" />
-                                    <span>Copied!</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Copy size={13} />
-                                    <span>Copy Address</span>
-                                  </>
-                                )}
-                              </button>
-                            )}
+                            <span className="detail-label">Kit Collection & Payment Venue</span>
+                            <span className="dna-collection-centre-chip" style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '999px', background: 'rgba(42, 126, 75, 0.15)', color: '#2A7E4B', fontWeight: 600 }}>
+                              In-Person at Centre
+                            </span>
                           </div>
                           <div className="dna-shipping-box">
                             <MapPin size={18} className="dna-pin-icon" />
                             <div className="dna-shipping-address-text">
-                              {details.shippingAddress || 'No shipping address specified'}
+                              <strong>Centre for Sports Science (CSS)</strong> — Gate No. 8, Sree Kanteerava Stadium, Kasturba Road, Sampangi Rama Nagar, Bengaluru, Karnataka 560001
+                              <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '4px' }}>
+                                ℹ️ Kit is collected and paid for in person at the centre desk.
+                              </div>
                             </div>
                           </div>
+                          {details.shippingAddress && (
+                            <div style={{ marginTop: '8px', fontSize: '0.8rem', color: '#94a3b8' }}>
+                              Legacy address recorded earlier: {details.shippingAddress}
+                            </div>
+                          )}
                         </div>
 
                         {/* Client Notes if any */}
