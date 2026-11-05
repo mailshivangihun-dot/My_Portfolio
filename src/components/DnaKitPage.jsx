@@ -22,7 +22,6 @@ import {
   Zap,
   Award,
   Leaf,
-  MessageCircle,
   Loader2,
   AlertCircle,
   Heart,
@@ -33,7 +32,7 @@ import {
 import confetti from 'canvas-confetti';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useScrollProgress, useParallax } from '../hooks/useScrollAnimations';
-import DnaHelixCanvas from './DnaHelixCanvas';
+
 import './DnaKitPage.css';
 
 export default function DnaKitPage({ onExit }) {
@@ -190,7 +189,15 @@ Client Notes: ${formData.notes || 'None provided'}`;
         const existing = JSON.parse(localStorage.getItem('shivangi_appointments') || '[]');
         existing.unshift(newAppointment);
         localStorage.setItem('shivangi_appointments', JSON.stringify(existing));
+        window.dispatchEvent(new CustomEvent('new_request_submitted', { detail: newAppointment }));
         window.dispatchEvent(new Event('storage'));
+        try {
+          const bc = new BroadcastChannel('shivangi_clinic_sync');
+          bc.postMessage({ type: 'NEW_REQUEST', detail: newAppointment });
+          bc.close();
+        } catch {
+          // fallback
+        }
       } catch (err) {
         console.warn('LocalStorage error:', err);
       }
@@ -633,9 +640,35 @@ Client Notes: ${formData.notes || 'None provided'}`;
                   </div>
                 </div>
 
-                {/* Hero Visual Card: 3D Moving DNA Video Simulation */}
+                {/* Hero Visual Card: Real 3D Scientific DNA Video */}
                 <div className="dna-hero-visual reveal-scale stagger-2" style={{ overflow: 'hidden', minHeight: '380px' }}>
-                  <DnaHelixCanvas />
+                  <video
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    poster="/dna-poster.jpg"
+                    className="dna-hero-img dna-hero-video"
+                    aria-label="Real DNA double helix scientific footage"
+                  >
+                    <source src="/dna-helix.mp4" type="video/mp4" />
+                    Your browser does not support the video tag.
+                  </video>
+                  <div className="dna-hero-visual-overlay">
+                    <div className="dna-visual-top-badge">
+                      <ShieldCheck size={14} />
+                      <span>OFFICIAL MUHDO DNA TESTING</span>
+                    </div>
+                    <div className="dna-visual-bottom-card">
+                      <div className="dna-visual-card-title">
+                        <Sparkles size={16} />
+                        <span>187+ Genetic Insights</span>
+                      </div>
+                      <p className="dna-visual-card-desc">
+                        Comprehensive evaluation across Fitness, Nutrition, Vitamins, Recovery, Health & Healthy Ageing.
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -933,18 +966,6 @@ Client Notes: ${formData.notes || 'None provided'}`;
                   </div>
 
                   <div className="dna-success-actions">
-                    <a
-                      href={`https://wa.me/919999999999?text=${encodeURIComponent(
-                        `Hi Shivangi, I just placed an order for the MUHDO DNA Test (Ref: ${orderReference}). Please verify my kit dispatch!`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="dna-btn-wa"
-                    >
-                      <MessageCircle size={18} />
-                      <span>Message on WhatsApp for Instant Confirmation</span>
-                    </a>
-
                     <button
                       type="button"
                       onClick={() => {
@@ -963,7 +984,7 @@ Client Notes: ${formData.notes || 'None provided'}`;
                           notes: ''
                         });
                       }}
-                      className="dna-back-link"
+                      className="dna-btn-reset-order"
                     >
                       <span>Book Another Kit</span>
                     </button>

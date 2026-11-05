@@ -1,12 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { getStoredPrograms } from '../lib/programsService';
 import { Check, Star, ArrowRight, Trophy, Dna, Sparkles, ShieldCheck, Truck, Microscope } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollAnimations';
-import DnaHelixCanvas from './DnaHelixCanvas';
+
 
 export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
   const [sectionRef, isRevealed] = useScrollReveal({ threshold: 0.12 });
   const [programs, setPrograms] = useState(() => getStoredPrograms());
+  const dnaVideoRef = useRef(null);
+
+  useEffect(() => {
+    if (dnaVideoRef.current) {
+      dnaVideoRef.current.play().catch(() => {});
+    }
+  }, []);
 
   useEffect(() => {
     const handleUpdate = () => {
@@ -360,16 +367,42 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
               </div>
             </div>
 
-            {/* Right Visual: Real-time 3D Moving DNA Helix Video Simulation */}
+            {/* Right Visual: Real Scientific DNA Helix Video */}
             <div 
               className="dna-showcase-media" 
               onClick={handleDnaClick} 
               role="button" 
               tabIndex={0} 
               onKeyDown={(e) => { if (e.key === 'Enter') handleDnaClick(); }}
-              aria-label="Interactive 3D MUHDO DNA Double Helix Model"
+              aria-label="Real Scientific MUHDO DNA Double Helix Video"
             >
-              <DnaHelixCanvas onExplore={handleDnaClick} />
+              <video
+                ref={dnaVideoRef}
+                autoPlay
+                loop
+                muted
+                playsInline
+                poster="/dna-poster.jpg"
+                className="dna-showcase-video"
+                aria-label="Real DNA double helix scientific footage"
+              >
+                <source src="/dna-helix.mp4" type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+              <div className="dna-showcase-overlay">
+                <div className="dna-showcase-badge-top">
+                  <ShieldCheck size={14} />
+                  <span>MUHDO DNA TESTING • 100% CONFIDENTIAL</span>
+                </div>
+                <div className="dna-showcase-floating-box">
+                  <div className="dna-floating-box-title">Personalised. Precise. Powerful.</div>
+                  <div className="dna-floating-box-genes">Fitness • Nutrition • Vitamins • Recovery • Healthy Ageing</div>
+                  <div className="dna-floating-box-link">
+                    <span>Click to explore MUHDO DNA Test</span>
+                    <ArrowRight size={14} />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -681,14 +714,17 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
           border-color: rgba(250, 208, 44, 0.7);
         }
 
+        .dna-showcase-video,
         .dna-showcase-img {
           width: 100%;
-          height: clamp(260px, 32vw, 360px);
+          height: 100%;
+          min-height: clamp(340px, 34vw, 420px);
           object-fit: cover;
           display: block;
           transition: transform 0.6s ease;
         }
 
+        .dna-showcase-media:hover .dna-showcase-video,
         .dna-showcase-media:hover .dna-showcase-img {
           transform: scale(1.06);
         }
@@ -701,6 +737,12 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
           flex-direction: column;
           justify-content: space-between;
           padding: 20px;
+          pointer-events: none;
+        }
+
+        .dna-showcase-badge-top,
+        .dna-showcase-floating-box {
+          pointer-events: auto;
         }
 
         .dna-showcase-badge-top {

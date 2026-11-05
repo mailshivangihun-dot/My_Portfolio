@@ -1963,3 +1963,553 @@
   margin-top: auto;
 }
 
+
+
+/* =====================================================================
+   REAL-TIME DESKTOP NOTIFICATIONS & DNA KIT MANAGEMENT STYLES
+   ===================================================================== */
+
+/* Notification Status Button in Navbar */
+.dash-notif-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dash-notif-btn.notif-granted {
+  background: rgba(16, 185, 129, 0.16);
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.35);
+}
+
+.dash-notif-btn.notif-granted:hover {
+  background: rgba(16, 185, 129, 0.25);
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.2);
+}
+
+.dash-notif-btn.notif-default {
+  background: rgba(222, 200, 154, 0.15);
+  color: #DEC89A;
+  border-color: rgba(222, 200, 154, 0.35);
+  animation: pulseNotifPrompt 2.5s infinite ease-in-out;
+}
+
+@keyframes pulseNotifPrompt {
+  0%, 100% { box-shadow: 0 0 0 rgba(222, 200, 154, 0); }
+  50% { box-shadow: 0 0 14px rgba(222, 200, 154, 0.35); }
+}
+
+.dash-notif-btn.notif-default:hover {
+  background: rgba(222, 200, 154, 0.25);
+}
+
+.dash-notif-btn.notif-denied {
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.25);
+  opacity: 0.85;
+}
+
+/* Notification Permission Banner */
+.dash-notif-banner {
+  background: linear-gradient(135deg, #133324 0%, #0d2218 100%);
+  border: 1px solid rgba(222, 200, 154, 0.35);
+  border-radius: 18px;
+  padding: 16px 22px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: #FAF8F5;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  animation: slideDownBanner 0.35s ease-out;
+}
+
+@keyframes slideDownBanner {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dash-notif-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.dash-notif-banner-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(222, 200, 154, 0.18);
+  border: 1px solid rgba(222, 200, 154, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dash-notif-banner-title {
+  display: block;
+  font-family: var(--font-heading, serif);
+  font-size: 1.05rem;
+  color: #FAF8F5;
+  margin-bottom: 3px;
+}
+
+.dash-notif-banner-desc {
+  font-size: 0.86rem;
+  color: rgba(250, 248, 245, 0.78);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.dash-notif-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.dash-btn-sm {
+  padding: 9px 18px;
+  font-size: 0.86rem;
+}
+
+.dash-notif-banner-close {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(250, 248, 245, 0.8);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dash-notif-banner-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+/* Floating Real-Time In-App Alert Toast */
+.dash-live-alert-toast {
+  position: fixed;
+  top: 84px;
+  right: 24px;
+  z-index: 9999;
+  background: #0E261C;
+  border: 1px solid #DEC89A;
+  border-radius: 16px;
+  padding: 16px 20px;
+  max-width: 440px;
+  width: calc(100vw - 48px);
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.35), 0 0 24px rgba(222, 200, 154, 0.2);
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  animation: slideInToastAlert 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  color: #FAF8F5;
+}
+
+@keyframes slideInToastAlert {
+  from { opacity: 0; transform: translateY(-20px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.dash-live-alert-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(222, 200, 154, 0.15);
+  border: 1px solid rgba(222, 200, 154, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dash-live-alert-body {
+  flex: 1;
+}
+
+.dash-live-alert-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.dash-live-alert-header strong {
+  font-size: 0.95rem;
+  color: #DEC89A;
+}
+
+.dash-live-alert-time {
+  font-size: 0.74rem;
+  color: rgba(250, 248, 245, 0.55);
+}
+
+.dash-live-alert-text {
+  font-size: 0.86rem;
+  color: rgba(250, 248, 245, 0.85);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.dash-live-alert-name {
+  font-weight: 700;
+  color: #FAF8F5;
+}
+
+.dash-live-alert-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 6px;
+}
+
+.dash-live-alert-view-btn {
+  background: #DEC89A;
+  color: #0E261C;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dash-live-alert-view-btn:hover {
+  background: #E8D8B6;
+  transform: translateY(-1px);
+}
+
+.dash-live-alert-close-btn {
+  background: none;
+  border: none;
+  color: rgba(250, 248, 245, 0.6);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.dash-live-alert-close-btn:hover {
+  color: #FAF8F5;
+}
+
+/* -------------------------------------------------------------
+   DNA KIT REQUESTS CARDS & DETAILS
+   ------------------------------------------------------------- */
+.dna-order-card {
+  border-left-width: 5px;
+}
+
+.dna-avatar {
+  background: linear-gradient(135deg, #1f5038 0%, #143827 100%) !important;
+  color: #DEC89A !important;
+  border: 1px solid rgba(222, 200, 154, 0.3);
+}
+
+.dna-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dna-order-ref-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(222, 200, 154, 0.18);
+  border: 1px solid rgba(222, 200, 154, 0.35);
+  color: #B89B66;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.dna-copy-ref-btn {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  margin-left: 2px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.dna-copy-ref-btn:hover {
+  background: rgba(222, 200, 154, 0.3);
+  color: #0E261C;
+}
+
+.dna-focus-tags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dna-focus-tag {
+  background: #F4F1EB;
+  border: 1px solid #D9D2C5;
+  color: #16462E;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.dna-shipping-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.dna-copy-address-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFFFFF;
+  border: 1px solid #D9D2C5;
+  color: #16462E;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dna-copy-address-btn:hover {
+  background: #16462E;
+  color: #FAF8F5;
+  border-color: #16462E;
+}
+
+.dna-shipping-box {
+  background: #FAF8F5;
+  border: 1px solid #E2DCD0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.dna-pin-icon {
+  color: #C27803;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.dna-shipping-address-text {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #0E261C;
+  line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .dash-notif-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .dash-notif-banner-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .dash-live-alert-toast {
+    top: 70px;
+    right: 12px;
+    width: calc(100vw - 24px);
+  }
+}
+
+/* -------------------------------------------------------------
+   PERMISSION MODAL & TEST ALERT BUTTON STYLES
+   ------------------------------------------------------------- */
+.dash-test-notif-btn {
+  background: rgba(222, 200, 154, 0.12);
+  color: #DEC89A;
+  border-color: rgba(222, 200, 154, 0.3);
+}
+
+.dash-test-notif-btn:hover {
+  background: rgba(222, 200, 154, 0.22);
+  transform: translateY(-1px);
+}
+
+.dash-notif-banner-blocked {
+  background: linear-gradient(135deg, #2a1215 0%, #1a0b0d 100%);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.dash-permission-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(5, 14, 10, 0.85);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeInModal 0.25s ease-out;
+}
+
+@keyframes fadeInModal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.dash-permission-modal {
+  background: #FFFFFF;
+  border-radius: 24px;
+  width: 100%;
+  max-width: 580px;
+  padding: 30px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+  color: #0E261C;
+  animation: scaleInModal 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes scaleInModal {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.dash-permission-modal-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.dash-permission-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #FEE2E2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dash-permission-title {
+  font-family: var(--font-heading, serif);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #0E261C;
+  margin: 0 0 4px;
+}
+
+.dash-permission-subtitle {
+  font-size: 0.88rem;
+  color: #64748b;
+  margin: 0;
+}
+
+.dash-permission-close-btn {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.dash-permission-close-btn:hover {
+  background: #f1f5f9;
+  color: #0E261C;
+}
+
+.dash-permission-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.dash-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: #FAF8F5;
+  border: 1px solid #EADDC7;
+  padding: 14px 18px;
+  border-radius: 14px;
+}
+
+.dash-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-forest, #16462E);
+  color: #FAF8F5;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dash-step-content strong {
+  display: block;
+  font-size: 0.94rem;
+  color: #0E261C;
+  margin-bottom: 3px;
+}
+
+.dash-step-content p {
+  font-size: 0.84rem;
+  color: #475569;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.dash-step-content code {
+  background: #e2e8f0;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  color: #0E261C;
+  font-weight: 600;
+}
+
+.dash-permission-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+}

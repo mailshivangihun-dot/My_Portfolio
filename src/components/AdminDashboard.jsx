@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Lock, 
   ShieldCheck, 
@@ -35,7 +35,15 @@ import {
   ExternalLink,
   Globe,
   Package,
-  RotateCcw
+  RotateCcw,
+  Dna,
+  Bell,
+  BellRing,
+  BellOff,
+  Truck,
+  MapPin,
+  Copy,
+  Check
 } from 'lucide-react';
 import './AdminDashboard.css';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
@@ -77,8 +85,29 @@ export default function AdminDashboard({ onExit }) {
   const [unsyncedCount, setUnsyncedCount] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
 
-  // Tab navigation state: 'enquiries' | 'stories'
+  // Tab navigation state: 'enquiries' | 'dna-bookings' | 'stories' | 'programs'
   const [activeTab, setActiveTab] = useState('enquiries');
+
+  // DNA Kit requests state
+  const [dnaSearchQuery, setDnaSearchQuery] = useState('');
+  const [dnaStatusFilter, setDnaStatusFilter] = useState('all');
+  const [copiedRefId, setCopiedRefId] = useState(null);
+  const [copiedAddressId, setCopiedAddressId] = useState(null);
+
+  // Browser desktop notification state
+  const [notificationPermission, setNotificationPermission] = useState(() => {
+    if (typeof window !== 'undefined' && 'Notification' in window) {
+      return Notification.permission;
+    }
+    return 'denied';
+  });
+  const [dismissedNotifBanner, setDismissedNotifBanner] = useState(false);
+  const [newRequestToast, setNewRequestToast] = useState(null);
+  const [showPermissionGuide, setShowPermissionGuide] = useState(false);
+
+  // Tracking known IDs to alert only on genuinely new incoming requests
+  const knownIdsRef = useRef(new Set());
+  const isInitialLoadRef = useRef(true);
 
   // Stories management state
   const [storiesList, setStoriesList] = useState([]);
@@ -218,20 +247,416 @@ export default function AdminDashboard({ onExit }) {
     }
   }, [isAuthenticated]);
 
-  // Real-time Supabase database listener
+  // ==========================================
+  // REAL-TIME NOTIFICATIONS & DNA HELPERS
+  // ==========================================
+
+  // Synthesize acoustic chime using Web Audio API (cross-browser, zero external assets required)
+  const playNotificationChime = () => {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      if (ctx.state === 'suspended') {
+        ctx.resume();
+      }
+      const now = ctx.currentTime;
+
+      // Note 1: 587.33Hz (D5)
+      const osc1 = ctx.createOscillator();
+      const gain1 = ctx.createGain();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(587.33, now);
+      gain1.gain.setValueAtTime(0.2, now);
+      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+      osc1.connect(gain1);
+      gain1.connect(ctx.destination);
+      osc1.start(now);
+      osc1.stop(now + 0.32);
+
+      // Note 2: 880Hz (A5)
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(880, now + 0.12);
+      gain2.gain.setValueAtTime(0.25, now + 0.12);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.start(now + 0.12);
+      osc2.stop(now + 0.6);
+    } catch (e) {
+      console.warn('Audio chime notice:', e);
+    }
+  };
+
+  // Helper to distinguish MUHDO DNA kit requests from standard consultation enquiries
+  const isDnaBooking = (item) => {
+    if (!item) return false;
+    const prog = (item.program || '').toLowerCase();
+    const notes = (item.notes || '').toLowerCase();
+    const id = String(item._id || item.id || '').toLowerCase();
+    return (
+      prog.includes('dna') ||
+      prog.includes('muhdo') ||
+      notes.includes('muhdo') ||
+      notes.includes('dna test') ||
+      notes.includes('dna order') ||
+      id.startsWith('muhdo_')
+    );
+  };
+
+  // Helper to parse detailed DNA information from notes or direct properties
+  const parseDnaOrder = (app) => {
+    if (!app) {
+      return {
+        orderRef: '',
+        profileFocus: '',
+        focusAreas: [],
+        preferredSlot: '',
+        shippingAddress: '',
+        clientNotes: '',
+      };
+    }
+    const notes = app.notes || '';
+
+    // Order Reference extraction
+    let orderRef = app.orderReference || '';
+    if (!orderRef) {
+      const match = notes.match(/\[MUHDO DNA TEST ORDER\s*-\s*([A-Za-z0-9-_]+)\]/i);
+      if (match) orderRef = match[1];
+    }
+    if (!orderRef && app._id && String(app._id).startsWith('muhdo_')) {
+      orderRef = 'MUHDO-' + String(app._id).replace('muhdo_', '').slice(-5);
+    }
+    if (!orderRef) {
+      orderRef = 'DNA-' + String(app._id || 'KIT').slice(-5);
+    }
+
+    // Profile Focus / Sport
+    let profileFocus = app.dietPreference || '';
+    const focusMatch = notes.match(/Profile Focus:\s*([^\n\r]+)/i);
+    if (focusMatch) profileFocus = focusMatch[1].trim();
+
+    // Selected Focus Areas
+    let focusAreas = [];
+    const areasMatch = notes.match(/Selected Focus Areas:\s*([^\n\r]+)/i);
+    if (areasMatch) {
+      focusAreas = areasMatch[1].split(',').map((s) => s.trim()).filter(Boolean);
+    }
+
+    // Preferred Consultation Slot
+    let preferredSlot = app.preferredDate || '';
+    const slotMatch = notes.match(/Preferred Consultation Slot:\s*([^\n\r]+)/i);
+    if (slotMatch) preferredSlot = slotMatch[1].trim();
+
+    // Shipping Address
+    let shippingAddress = '';
+    const addrMatch = notes.match(/Shipping Address:\s*([^\n\r]+)/i);
+    if (addrMatch) shippingAddress = addrMatch[1].trim();
+
+    // Client Notes
+    let clientNotes = '';
+    const clientNotesMatch = notes.match(/Client Notes:\s*([\s\S]+)$/i);
+    if (clientNotesMatch) {
+      const text = clientNotesMatch[1].trim();
+      if (text.toLowerCase() !== 'none provided') {
+        clientNotes = text;
+      }
+    }
+
+    return {
+      orderRef,
+      profileFocus,
+      focusAreas,
+      preferredSlot,
+      shippingAddress,
+      clientNotes,
+    };
+  };
+
+  // Register Service Worker for ultra-reliable background desktop notifications
   useEffect(() => {
-    if (isAuthenticated && isSupabaseConfigured() && supabase) {
-      const channel = supabase
-        .channel('appointments-realtime')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments' }, () => {
+    if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch((err) => {
+        console.warn('SW registration notice:', err);
+      });
+
+      const handleSwMessage = (e) => {
+        if (e.data?.type === 'SWITCH_TAB' && e.data.tab) {
+          setActiveTab(e.data.tab);
+        }
+      };
+      navigator.serviceWorker.addEventListener('message', handleSwMessage);
+      return () => navigator.serviceWorker.removeEventListener('message', handleSwMessage);
+    }
+  }, []);
+
+  // Request browser notification permissions
+  const requestNotificationPermission = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      alert('This browser does not support desktop notifications.');
+      return 'denied';
+    }
+
+    if (Notification.permission === 'denied') {
+      setShowPermissionGuide(true);
+      return 'denied';
+    }
+
+    try {
+      let res;
+      try {
+        res = await Notification.requestPermission();
+      } catch {
+        res = await new Promise((resolve) => Notification.requestPermission(resolve));
+      }
+      setNotificationPermission(res);
+
+      if (res === 'granted') {
+        setActionMessage('🔔 Real-Time Browser Notifications Enabled!');
+        playNotificationChime();
+        triggerBrowserNotification(
+          {
+            _id: 'test_welcome_' + Date.now(),
+            fullName: 'Shivangi Hun Clinic',
+            program: 'Real-time alert engine active',
+          },
+          true
+        );
+        setTimeout(() => setActionMessage(''), 4000);
+      } else if (res === 'denied') {
+        setShowPermissionGuide(true);
+      }
+      return res;
+    } catch (err) {
+      console.error('Permission error:', err);
+      return 'denied';
+    }
+  };
+
+  // Trigger sound, native desktop notification, and in-app toast
+  const triggerBrowserNotification = async (item, isTest = false) => {
+    if (!item) return;
+    const isDna = isDnaBooking(item);
+    playNotificationChime();
+
+    const clientName = item.fullName || (isTest ? 'Demo Athlete' : 'New Client');
+    const progTitle = item.program || (isDna ? 'MUHDO DNA Test (187+ Genetic Insights)' : 'Consultation Enquiry');
+
+    // 1. In-app floating alert
+    setNewRequestToast({
+      id: item._id || Date.now(),
+      fullName: clientName,
+      program: progTitle,
+      isDna,
+      isTest,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    });
+
+    // 2. Native HTML5 / ServiceWorker desktop notification
+    if (typeof window !== 'undefined' && 'Notification' in window) {
+      let currentPerm = Notification.permission;
+      if (currentPerm === 'default' && isTest) {
+        currentPerm = await requestNotificationPermission();
+      }
+
+      if (currentPerm === 'granted') {
+        const title = isTest
+          ? `🧬 Test Alert: Desktop Notifications Active!`
+          : isDna
+          ? `🧬 New MUHDO DNA Kit Request: ${clientName}`
+          : `🌿 New Client Enquiry: ${clientName}`;
+
+        const body = isTest
+          ? `Your browser is successfully configured to receive real-time request alerts.`
+          : `${progTitle} • Click to open in Practitioner Portal`;
+
+        const targetTab = isDna ? 'dna-bookings' : 'enquiries';
+
+        let shownBySw = false;
+        try {
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.ready;
+            if (reg && reg.showNotification) {
+              await reg.showNotification(title, {
+                body,
+                icon: '/favicon.png',
+                badge: '/favicon.png',
+                tag: isTest ? 'test-alert' : `req-${item._id || Date.now()}`,
+                renotify: true,
+                requireInteraction: true,
+                data: {
+                  url: '/#dashboard',
+                  tab: targetTab,
+                },
+              });
+              shownBySw = true;
+            }
+          }
+        } catch (swErr) {
+          console.warn('SW notification fallback to window Notification:', swErr);
+        }
+
+        if (!shownBySw) {
+          try {
+            const notif = new Notification(title, {
+              body,
+              icon: '/favicon.png',
+              tag: isTest ? 'test-alert' : `req-${item._id || Date.now()}`,
+              renotify: true,
+              requireInteraction: true,
+            });
+
+            notif.onclick = () => {
+              window.focus();
+              setActiveTab(targetTab);
+              notif.close();
+            };
+          } catch (err) {
+            console.warn('Native notification error:', err);
+          }
+        }
+      } else if (isTest && currentPerm === 'denied') {
+        setShowPermissionGuide(true);
+      }
+    }
+
+    // 3. Document title flash
+    const originalTitle = document.title;
+    document.title = isDna ? '🔔 (1) New DNA Kit Request!' : '🔔 (1) New Client Enquiry!';
+    setTimeout(() => {
+      document.title = originalTitle;
+    }, 8000);
+  };
+
+  // Copy to clipboard helper
+  const handleCopy = (text, id, type = 'ref') => {
+    if (!text) return;
+    try {
+      navigator.clipboard.writeText(text);
+      if (type === 'ref') {
+        setCopiedRefId(id);
+        setTimeout(() => setCopiedRefId(null), 2500);
+      } else {
+        setCopiedAddressId(id);
+        setTimeout(() => setCopiedAddressId(null), 2500);
+      }
+    } catch (e) {
+      console.warn('Clipboard copy error:', e);
+    }
+  };
+
+  // Real-time Supabase database listener + BroadcastChannel + storage events + polling
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    // 1. Supabase Realtime channel
+    let channel = null;
+    if (isSupabaseConfigured() && supabase) {
+      channel = supabase
+        .channel('appointments-realtime-channel')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'appointments' }, (payload) => {
+          if (payload.new && payload.new.id) {
+            const idStr = String(payload.new.id);
+            if (!knownIdsRef.current.has(idStr)) {
+              knownIdsRef.current.add(idStr);
+              const mappedItem = {
+                _id: payload.new.id,
+                fullName: payload.new.full_name,
+                email: payload.new.email,
+                phone: payload.new.phone,
+                program: payload.new.program,
+                dietPreference: payload.new.diet_preference,
+                preferredDate: payload.new.preferred_date,
+                timeSlot: payload.new.time_slot,
+                notes: payload.new.notes,
+                status: payload.new.status || 'pending',
+                createdAt: payload.new.created_at,
+              };
+              triggerBrowserNotification(mappedItem);
+            }
+          }
+          fetchAppointments();
+        })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'appointments' }, () => {
+          fetchAppointments();
+        })
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'appointments' }, () => {
           fetchAppointments();
         })
         .subscribe();
-
-      return () => {
-        supabase.removeChannel(channel);
-      };
     }
+
+    // 2. BroadcastChannel for instant cross-tab sync in same browser
+    let bc = null;
+    try {
+      bc = new BroadcastChannel('shivangi_clinic_sync');
+      bc.onmessage = (event) => {
+        if (event.data?.type === 'NEW_REQUEST' && event.data.detail) {
+          const item = event.data.detail;
+          const idStr = String(item._id || item.id || Date.now());
+          if (!knownIdsRef.current.has(idStr)) {
+            knownIdsRef.current.add(idStr);
+            triggerBrowserNotification(item);
+          }
+          fetchAppointments();
+        }
+      };
+    } catch (bcErr) {
+      console.warn('BroadcastChannel notice:', bcErr);
+    }
+
+    // 3. Storage event handler parsing directly from e.newValue for instant alert
+    const handleStorageEvent = (e) => {
+      if (e.key === 'shivangi_appointments' && e.newValue) {
+        try {
+          const list = JSON.parse(e.newValue);
+          if (Array.isArray(list) && list.length > 0) {
+            const newest = list[0];
+            const idStr = String(newest._id || newest.id || '');
+            if (idStr && !knownIdsRef.current.has(idStr)) {
+              knownIdsRef.current.add(idStr);
+              triggerBrowserNotification(newest);
+            }
+          }
+        } catch {
+          // ignore
+        }
+      }
+      fetchAppointments();
+    };
+    window.addEventListener('storage', handleStorageEvent);
+
+    // 4. Background polling every 12 seconds
+    const pollInterval = setInterval(() => {
+      fetchAppointments();
+    }, 12000);
+
+    // 5. Listen to local custom event dispatched in current window
+    const handleNewRequest = (e) => {
+      if (e.detail) {
+        const idStr = String(e.detail._id || e.detail.id || Date.now());
+        if (!knownIdsRef.current.has(idStr)) {
+          knownIdsRef.current.add(idStr);
+          triggerBrowserNotification(e.detail);
+        }
+        fetchAppointments();
+      }
+    };
+    window.addEventListener('new_request_submitted', handleNewRequest);
+
+    return () => {
+      if (channel && supabase) {
+        supabase.removeChannel(channel);
+      }
+      if (bc) {
+        bc.close();
+      }
+      clearInterval(pollInterval);
+      window.removeEventListener('new_request_submitted', handleNewRequest);
+      window.removeEventListener('storage', handleStorageEvent);
+    };
   }, [isAuthenticated]);
 
   // Inspect local storage for offline records
@@ -308,10 +733,43 @@ export default function AdminDashboard({ onExit }) {
           status: row.status || 'pending',
           createdAt: row.created_at,
         }));
+
+        if (isInitialLoadRef.current) {
+          mapped.forEach((item) => {
+            if (item._id) knownIdsRef.current.add(String(item._id));
+          });
+          isInitialLoadRef.current = false;
+        } else {
+          mapped.forEach((item) => {
+            const idStr = String(item._id);
+            if (item._id && !knownIdsRef.current.has(idStr)) {
+              knownIdsRef.current.add(idStr);
+              triggerBrowserNotification(item);
+            }
+          });
+        }
+
         setAppointments(mapped);
       } else {
         const stored = localStorage.getItem('shivangi_appointments');
         const list = stored ? JSON.parse(stored) : [];
+
+        if (isInitialLoadRef.current) {
+          list.forEach((item) => {
+            const id = String(item._id || item.id || '');
+            if (id) knownIdsRef.current.add(id);
+          });
+          isInitialLoadRef.current = false;
+        } else {
+          list.forEach((item) => {
+            const id = String(item._id || item.id || '');
+            if (id && !knownIdsRef.current.has(id)) {
+              knownIdsRef.current.add(id);
+              triggerBrowserNotification(item);
+            }
+          });
+        }
+
         setAppointments(list);
       }
     } catch (err) {
@@ -930,11 +1388,61 @@ export default function AdminDashboard({ onExit }) {
 
   // Export to CSV
   const handleExportCSV = () => {
-    if (appointments.length === 0) {
+    if (activeTab === 'dna-bookings') {
+      if (dnaBookings.length === 0) {
+        alert('No DNA kit requests to export.');
+        return;
+      }
+
+      const headers = [
+        'Order Reference',
+        'Client Name',
+        'Email',
+        'Phone',
+        'Profile Focus / Sport',
+        'Focus Areas',
+        'Preferred Slot',
+        'Shipping Address',
+        'Client Notes',
+        'Status',
+        'Date Received',
+      ];
+
+      const rows = dnaBookings.map((a) => {
+        const details = parseDnaOrder(a);
+        return [
+          `"${details.orderRef}"`,
+          `"${(a.fullName || '').replace(/"/g, '""')}"`,
+          `"${a.email || ''}"`,
+          `"${a.phone || ''}"`,
+          `"${(details.profileFocus || '').replace(/"/g, '""')}"`,
+          `"${(details.focusAreas.join('; ') || '').replace(/"/g, '""')}"`,
+          `"${(details.preferredSlot || '').replace(/"/g, '""')}"`,
+          `"${(details.shippingAddress || '').replace(/"/g, '""')}"`,
+          `"${(details.clientNotes || '').replace(/"/g, '""')}"`,
+          `"${a.status || 'pending'}"`,
+          `"${a.createdAt ? new Date(a.createdAt).toLocaleString() : ''}"`,
+        ];
+      });
+
+      const csvContent =
+        'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `shivangi_muhdo_dna_orders_${new Date().toISOString().split('T')[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return;
+    }
+
+    if (generalEnquiries.length === 0 && appointments.length === 0) {
       alert('No enquiries to export.');
       return;
     }
 
+    const itemsToExport = generalEnquiries.length > 0 ? generalEnquiries : appointments;
     const headers = [
       'ID',
       'Full Name',
@@ -948,7 +1456,7 @@ export default function AdminDashboard({ onExit }) {
       'Received At'
     ];
 
-    const rows = appointments.map((a) => [
+    const rows = itemsToExport.map((a) => [
       `"${a._id || ''}"`,
       `"${(a.fullName || '').replace(/"/g, '""')}"`,
       `"${a.email || ''}"`,
@@ -971,8 +1479,12 @@ export default function AdminDashboard({ onExit }) {
     document.body.removeChild(link);
   };
 
-  // Filter & Search
-  const filteredAppointments = appointments.filter((app) => {
+  // Separate MUHDO DNA kit requests from general client consultation enquiries
+  const dnaBookings = appointments.filter(isDnaBooking);
+  const generalEnquiries = appointments.filter((app) => !isDnaBooking(app));
+
+  // Filter & Search for General Enquiries
+  const filteredAppointments = generalEnquiries.filter((app) => {
     const matchesSearch =
       (app.fullName || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (app.email || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -986,14 +1498,39 @@ export default function AdminDashboard({ onExit }) {
     return matchesSearch && matchesStatus && matchesProgram;
   });
 
-  // Calculate metrics
-  const totalCount = appointments.length;
-  const pendingCount = appointments.filter((a) => (a.status || 'pending') === 'pending').length;
-  const contactedCount = appointments.filter((a) => a.status === 'contacted').length;
-  const confirmedCount = appointments.filter((a) => a.status === 'confirmed').length;
+  // Calculate metrics for General Enquiries
+  const totalCount = generalEnquiries.length;
+  const pendingCount = generalEnquiries.filter((a) => (a.status || 'pending') === 'pending').length;
+  const contactedCount = generalEnquiries.filter((a) => a.status === 'contacted').length;
+  const confirmedCount = generalEnquiries.filter((a) => a.status === 'confirmed').length;
 
   // Extract unique programs for filter dropdown
-  const uniquePrograms = Array.from(new Set(appointments.map((a) => a.program).filter(Boolean)));
+  const uniquePrograms = Array.from(new Set(generalEnquiries.map((a) => a.program).filter(Boolean)));
+
+  // Filter & Search for DNA Kit Requests
+  const filteredDnaBookings = dnaBookings.filter((app) => {
+    const details = parseDnaOrder(app);
+    const q = dnaSearchQuery.toLowerCase().trim();
+    const matchesSearch =
+      !q ||
+      (app.fullName || '').toLowerCase().includes(q) ||
+      (app.email || '').toLowerCase().includes(q) ||
+      (app.phone || '').toLowerCase().includes(q) ||
+      details.orderRef.toLowerCase().includes(q) ||
+      details.shippingAddress.toLowerCase().includes(q) ||
+      details.profileFocus.toLowerCase().includes(q) ||
+      details.clientNotes.toLowerCase().includes(q);
+
+    const matchesStatus = dnaStatusFilter === 'all' || (app.status || 'pending') === dnaStatusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  // Calculate metrics for DNA Kit Requests
+  const dnaTotalCount = dnaBookings.length;
+  const dnaPendingCount = dnaBookings.filter((a) => (a.status || 'pending') === 'pending').length;
+  const dnaContactedCount = dnaBookings.filter((a) => a.status === 'contacted').length;
+  const dnaConfirmedCount = dnaBookings.filter((a) => a.status === 'confirmed').length;
+  const dnaCompletedCount = dnaBookings.filter((a) => a.status === 'completed').length;
 
   // Format date helper
   const formatDate = (dateStr) => {
@@ -1228,6 +1765,54 @@ export default function AdminDashboard({ onExit }) {
               </button>
             )}
 
+            {/* Real-time browser notification permission trigger */}
+            <button
+              onClick={requestNotificationPermission}
+              className={`dash-btn dash-notif-btn notif-${notificationPermission}`}
+              title={
+                notificationPermission === 'granted'
+                  ? 'Real-Time Browser Desktop Notifications Active'
+                  : notificationPermission === 'denied'
+                  ? 'Browser notifications are blocked in browser settings (Click for help)'
+                  : 'Click to enable real-time browser desktop notifications'
+              }
+            >
+              {notificationPermission === 'granted' ? (
+                <>
+                  <BellRing size={15} color="#4ade80" />
+                  <span>Notifications Active</span>
+                </>
+              ) : notificationPermission === 'denied' ? (
+                <>
+                  <BellOff size={15} color="#f87171" />
+                  <span>Notifications Blocked</span>
+                </>
+              ) : (
+                <>
+                  <Bell size={15} color="#DEC89A" />
+                  <span>Enable Notifications</span>
+                </>
+              )}
+            </button>
+
+            {/* Test Alert Button */}
+            <button
+              onClick={() =>
+                triggerBrowserNotification(
+                  {
+                    fullName: 'Athlete Sarah Jenkins',
+                    program: 'MUHDO DNA Test (187+ Genetic Insights)',
+                  },
+                  true
+                )
+              }
+              className="dash-btn dash-test-notif-btn"
+              title="Trigger a test browser notification and sound chime right now"
+            >
+              <Sparkles size={14} color="#DEC89A" />
+              <span>Test Alert</span>
+            </button>
+
             <button
               onClick={fetchAppointments}
               className="dash-btn dash-btn-secondary"
@@ -1280,6 +1865,198 @@ export default function AdminDashboard({ onExit }) {
           </div>
         )}
 
+        {/* Notification Permission Request Banner */}
+        {notificationPermission === 'default' && !dismissedNotifBanner && (
+          <div className="dash-notif-banner">
+            <div className="dash-notif-banner-left">
+              <div className="dash-notif-banner-icon">
+                <Bell size={22} color="#DEC89A" />
+              </div>
+              <div className="dash-notif-banner-text">
+                <strong className="dash-notif-banner-title">
+                  Enable Real-Time Browser Desktop Notifications
+                </strong>
+                <p className="dash-notif-banner-desc">
+                  Stay updated instantly with desktop alerts and chime audio whenever a client books a MUHDO DNA Kit or submits a Consultation Enquiry.
+                </p>
+              </div>
+            </div>
+            <div className="dash-notif-banner-actions">
+              <button
+                type="button"
+                onClick={requestNotificationPermission}
+                className="dash-btn-primary dash-btn-sm"
+              >
+                <Bell size={15} />
+                <span>Allow Notifications</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  triggerBrowserNotification(
+                    {
+                      fullName: 'Demo Athlete',
+                      program: 'MUHDO DNA Test (187+ Genetic Insights)',
+                    },
+                    true
+                  )
+                }
+                className="dash-btn dash-btn-sm dash-btn-secondary"
+                title="Send a sample test notification right now"
+              >
+                <Sparkles size={14} />
+                <span>Test Alert</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDismissedNotifBanner(true)}
+                className="dash-notif-banner-close"
+                title="Dismiss banner"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* If notifications are blocked by the browser */}
+        {notificationPermission === 'denied' && (
+          <div className="dash-notif-banner dash-notif-banner-blocked">
+            <div className="dash-notif-banner-left">
+              <div className="dash-notif-banner-icon" style={{ background: 'rgba(239, 68, 68, 0.2)', borderColor: 'rgba(239, 68, 68, 0.4)' }}>
+                <BellOff size={22} color="#f87171" />
+              </div>
+              <div className="dash-notif-banner-text">
+                <strong className="dash-notif-banner-title" style={{ color: '#fca5a5' }}>
+                  Desktop Notifications Are Blocked in Your Browser
+                </strong>
+                <p className="dash-notif-banner-desc">
+                  Chrome or your browser has notifications set to "Block" for this site. Click "How to Allow" to enable alerts in 2 clicks.
+                </p>
+              </div>
+            </div>
+            <div className="dash-notif-banner-actions">
+              <button
+                type="button"
+                onClick={() => setShowPermissionGuide(true)}
+                className="dash-btn-primary dash-btn-sm"
+                style={{ background: '#b91c1c', borderColor: '#ef4444' }}
+              >
+                <span>How to Allow</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Permission Help Modal */}
+        {showPermissionGuide && (
+          <div className="dash-permission-modal-overlay" onClick={() => setShowPermissionGuide(false)}>
+            <div className="dash-permission-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="dash-permission-modal-header">
+                <div className="dash-permission-icon-box">
+                  <BellOff size={24} color="#ef4444" />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <h3 className="dash-permission-title">How to Enable Browser Notifications</h3>
+                  <p className="dash-permission-subtitle">
+                    Chrome has notifications set to "Block" for localhost:5173
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowPermissionGuide(false)}
+                  className="dash-permission-close-btn"
+                  title="Close guidance"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="dash-permission-steps">
+                <div className="dash-step-item">
+                  <div className="dash-step-num">1</div>
+                  <div className="dash-step-content">
+                    <strong>Click the Site Settings / Lock Icon</strong>
+                    <p>At the top left of Chrome, right inside the address bar next to <code>localhost:5173</code>, click the tune settings icon (or lock icon).</p>
+                  </div>
+                </div>
+
+                <div className="dash-step-item">
+                  <div className="dash-step-num">2</div>
+                  <div className="dash-step-content">
+                    <strong>Turn "Notifications" to "Allow"</strong>
+                    <p>Toggle the <strong>Notifications</strong> switch to <strong>On</strong> (or change the dropdown from <em>Block</em> to <em>Allow</em>).</p>
+                  </div>
+                </div>
+
+                <div className="dash-step-item">
+                  <div className="dash-step-num">3</div>
+                  <div className="dash-step-content">
+                    <strong>Windows Focus Assist / Do Not Disturb Check</strong>
+                    <p>Ensure Windows notifications for Google Chrome are enabled and Windows "Do Not Disturb" (Focus Assist) is turned off.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="dash-permission-modal-footer">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPermissionGuide(false);
+                    window.location.reload();
+                  }}
+                  className="dash-btn-primary"
+                >
+                  <RefreshCw size={15} />
+                  <span>Reload Page After Allowing</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Real-Time Request Alert Floating Toast */}
+        {newRequestToast && (
+          <div className="dash-live-alert-toast">
+            <div className="dash-live-alert-icon">
+              {newRequestToast.isDna ? <Dna size={22} color="#DEC89A" /> : <UserCheck size={22} color="#4ade80" />}
+            </div>
+            <div className="dash-live-alert-body">
+              <div className="dash-live-alert-header">
+                <strong>{newRequestToast.isDna ? 'New DNA Kit Order Received!' : 'New Client Enquiry Received!'}</strong>
+                <span className="dash-live-alert-time">{newRequestToast.timestamp}</span>
+              </div>
+              <p className="dash-live-alert-text">
+                <span className="dash-live-alert-name">{newRequestToast.fullName}</span> • {newRequestToast.program}
+              </p>
+            </div>
+            <div className="dash-live-alert-actions">
+              <button
+                type="button"
+                onClick={() => {
+                  if (newRequestToast.isDna) {
+                    setActiveTab('dna-bookings');
+                  } else {
+                    setActiveTab('enquiries');
+                  }
+                  setNewRequestToast(null);
+                }}
+                className="dash-live-alert-view-btn"
+              >
+                View
+              </button>
+              <button
+                type="button"
+                onClick={() => setNewRequestToast(null)}
+                className="dash-live-alert-close-btn"
+                title="Dismiss alert"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Practitioner Portal Navigation Tabs */}
         <div className="dash-tabs-bar">
           <button 
@@ -1288,7 +2065,16 @@ export default function AdminDashboard({ onExit }) {
           >
             <UserCheck size={18} />
             <span>Client Enquiries</span>
-            <span className="dash-tab-count">{appointments.length}</span>
+            <span className="dash-tab-count">{generalEnquiries.length}</span>
+          </button>
+
+          <button 
+            className={`dash-tab-btn ${activeTab === 'dna-bookings' ? 'active' : ''}`}
+            onClick={() => setActiveTab('dna-bookings')}
+          >
+            <Dna size={18} />
+            <span>DNA Kit Requests</span>
+            <span className="dash-tab-count">{dnaBookings.length}</span>
           </button>
 
           <button 
@@ -1624,7 +2410,322 @@ export default function AdminDashboard({ onExit }) {
           </div>
         )}
 
-        {/* My Stories Section */}
+        {/* DNA Kit Requests Section */}
+        {activeTab === 'dna-bookings' && (
+          <div className="dash-dna-view">
+            {/* Title & Banner */}
+            <div className="dashboard-banner">
+              <div>
+                <h1 className="dashboard-title">MUHDO DNA Kit Orders & Logistics</h1>
+                <p className="dashboard-subtitle">
+                  Track DNA testing kit orders, delivery addresses, dispatch status, and athlete genetic consultation slots.
+                </p>
+              </div>
+
+              <div className="dashboard-banner-tag">
+                <ShieldCheck size={18} color="#DEC89A" />
+                <span>100% Confidential Genetic Data</span>
+              </div>
+            </div>
+
+            {/* DNA KPI Metrics Cards */}
+            <div className="metrics-grid">
+              <div className="metric-card metric-card-total">
+                <div className="metric-icon-box" style={{ background: 'rgba(222, 200, 154, 0.2)', color: '#DEC89A' }}>
+                  <Dna size={22} />
+                </div>
+                <div>
+                  <div className="metric-label">Total Kit Orders</div>
+                  <div className="metric-number">{dnaTotalCount}</div>
+                </div>
+              </div>
+
+              <div className="metric-card metric-card-pending">
+                <div className="metric-icon-box" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b' }}>
+                  <Clock size={22} />
+                </div>
+                <div>
+                  <div className="metric-label">Pending Dispatch</div>
+                  <div className="metric-number">{dnaPendingCount}</div>
+                </div>
+              </div>
+
+              <div className="metric-card metric-card-contacted">
+                <div className="metric-icon-box" style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#3b82f6' }}>
+                  <MessageCircle size={22} />
+                </div>
+                <div>
+                  <div className="metric-label">Contacted / In Prep</div>
+                  <div className="metric-number">{dnaContactedCount}</div>
+                </div>
+              </div>
+
+              <div className="metric-card metric-card-confirmed">
+                <div className="metric-icon-box" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
+                  <Truck size={22} />
+                </div>
+                <div>
+                  <div className="metric-label">Dispatched / In Transit</div>
+                  <div className="metric-number">{dnaConfirmedCount}</div>
+                </div>
+              </div>
+
+              <div className="metric-card" style={{ borderLeft: '4px solid #8b5cf6' }}>
+                <div className="metric-icon-box" style={{ background: 'rgba(139, 92, 246, 0.15)', color: '#8b5cf6' }}>
+                  <CheckCircle size={22} />
+                </div>
+                <div>
+                  <div className="metric-label">Completed</div>
+                  <div className="metric-number">{dnaCompletedCount}</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Filters and Search Bar for DNA Orders */}
+            <div className="filter-toolbar">
+              <div className="search-box">
+                <Search size={18} className="search-icon" />
+                <input
+                  type="text"
+                  placeholder="Search by client name, phone, city, or order ref (e.g. MUHDO-)..."
+                  value={dnaSearchQuery}
+                  onChange={(e) => setDnaSearchQuery(e.target.value)}
+                  className="search-input"
+                />
+                {dnaSearchQuery && (
+                  <button
+                    className="search-clear-btn"
+                    onClick={() => setDnaSearchQuery('')}
+                    title="Clear search"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+
+              <div className="status-filter-pills">
+                {[
+                  { id: 'all', label: 'All Orders' },
+                  { id: 'pending', label: 'Pending Dispatch' },
+                  { id: 'contacted', label: 'Contacted' },
+                  { id: 'confirmed', label: 'Dispatched' },
+                  { id: 'completed', label: 'Completed' },
+                ].map((st) => (
+                  <button
+                    key={st.id}
+                    className={`filter-pill ${dnaStatusFilter === st.id ? 'active' : ''}`}
+                    onClick={() => setDnaStatusFilter(st.id)}
+                  >
+                    {st.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* List of DNA Kit Requests */}
+            {isLoading ? (
+              <div className="dashboard-loading">
+                <RefreshCw size={36} className="animate-spin" color="#DEC89A" />
+                <p>Loading DNA kit bookings...</p>
+              </div>
+            ) : filteredDnaBookings.length === 0 ? (
+              <div className="dashboard-empty-state">
+                <Dna size={54} color="#64748b" />
+                <h3>No DNA kit requests found</h3>
+                <p>
+                  {dnaSearchQuery || dnaStatusFilter !== 'all'
+                    ? 'No DNA kit requests matched your search filters. Try resetting the filters.'
+                    : 'No DNA kit bookings have been submitted yet. They will appear here immediately once a client books their MUHDO DNA kit on the website.'}
+                </p>
+                {(dnaSearchQuery || dnaStatusFilter !== 'all') && (
+                  <button
+                    onClick={() => {
+                      setDnaSearchQuery('');
+                      setDnaStatusFilter('all');
+                    }}
+                    className="dash-btn dash-btn-secondary"
+                    style={{ marginTop: '16px' }}
+                  >
+                    Reset Filters
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="enquiries-list">
+                {filteredDnaBookings.map((app) => {
+                  const details = parseDnaOrder(app);
+                  const cleanPhone = (app.phone || '').replace(/[^\d]/g, '');
+                  const waText = `Hi ${app.fullName || ''}, this is Shivangi Hun's clinical sports nutrition team regarding your MUHDO DNA Kit Order (${details.orderRef}). We are preparing your kit for dispatch.`;
+                  const waUrl = cleanPhone
+                    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`
+                    : null;
+                  const mailtoUrl = `mailto:${app.email}?subject=MUHDO%20DNA%20Test%20Order%20${encodeURIComponent(details.orderRef)}&body=Dear%20${encodeURIComponent(app.fullName || 'Athlete')},%0A%0AWe%20have%20received%20your%20MUHDO%20DNA%20Kit%20order%20(${encodeURIComponent(details.orderRef)}).`;
+                  const status = app.status || 'pending';
+
+                  return (
+                    <div key={app._id} className={`enquiry-card status-border-${status} dna-order-card`}>
+                      {/* Card Header: Client Identity, Order Ref & Status Controls */}
+                      <div className="enquiry-card-header">
+                        <div className="client-identity">
+                          <div className="client-avatar dna-avatar">
+                            <Dna size={18} />
+                          </div>
+                          <div>
+                            <div className="dna-title-row">
+                              <h3 className="client-name">{app.fullName}</h3>
+                              <div className="dna-order-ref-pill">
+                                <Package size={13} />
+                                <span>{details.orderRef}</span>
+                                <button
+                                  type="button"
+                                  className="dna-copy-ref-btn"
+                                  onClick={() => handleCopy(details.orderRef, app._id, 'ref')}
+                                  title="Copy Order Reference"
+                                >
+                                  {copiedRefId === app._id ? <Check size={12} color="#4ade80" /> : <Copy size={12} />}
+                                </button>
+                              </div>
+                            </div>
+                            <div className="enquiry-timestamp">
+                              Order placed on {formatTimestamp(app.createdAt)}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="card-header-right">
+                          <div className="status-selector-wrap">
+                            <select
+                              value={status}
+                              onChange={(e) => handleStatusChange(app._id, e.target.value)}
+                              className={`status-badge-select status-${status}`}
+                            >
+                              <option value="pending">🟡 Pending Dispatch</option>
+                              <option value="contacted">🔵 Contacted / In Prep</option>
+                              <option value="confirmed">🚚 Dispatched / In Transit</option>
+                              <option value="completed">🟢 Delivered & Completed</option>
+                              <option value="cancelled">⚪ Cancelled</option>
+                            </select>
+                          </div>
+
+                          <button
+                            onClick={() => handleDeleteAppointment(app._id, `${app.fullName} (Order ${details.orderRef})`)}
+                            className="delete-card-btn"
+                            title="Delete DNA order from database"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Card Details Grid */}
+                      <div className="enquiry-details-grid">
+                        {/* Contact Information */}
+                        <div className="detail-item">
+                          <span className="detail-label">Contact Details</span>
+                          <div className="contact-actions-row">
+                            <a href={mailtoUrl} className="contact-pill contact-email" title="Send Email">
+                              <Mail size={14} />
+                              <span>{app.email}</span>
+                            </a>
+
+                            {app.phone && (
+                              <span className="contact-pill contact-phone">
+                                <Phone size={14} />
+                                <span>{app.phone}</span>
+                              </span>
+                            )}
+
+                            {waUrl && (
+                              <a
+                                href={waUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="contact-pill contact-whatsapp"
+                                title="Chat on WhatsApp"
+                              >
+                                <MessageCircle size={14} />
+                                <span>WhatsApp Dispatch Notice</span>
+                              </a>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Profile & Focus Areas */}
+                        <div className="detail-item">
+                          <span className="detail-label">Athlete Profile & Focus</span>
+                          <div className="chips-row">
+                            <span className="info-chip program-chip">
+                              <Zap size={14} color="#DEC89A" />
+                              <span>{details.profileFocus || 'General Fitness'}</span>
+                            </span>
+                            {details.preferredSlot && (
+                              <span className="info-chip" style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.2)' }}>
+                                <Calendar size={14} />
+                                <span>Slot: {details.preferredSlot}</span>
+                              </span>
+                            )}
+                          </div>
+                          {details.focusAreas && details.focusAreas.length > 0 && (
+                            <div className="dna-focus-tags-wrap" style={{ marginTop: '8px' }}>
+                              {details.focusAreas.map((area, idx) => (
+                                <span key={idx} className="dna-focus-tag">
+                                  {area}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Shipping & Delivery Address */}
+                        <div className="detail-item detail-notes-full">
+                          <div className="dna-shipping-header">
+                            <span className="detail-label">Delivery & Shipping Address</span>
+                            {details.shippingAddress && (
+                              <button
+                                type="button"
+                                className="dna-copy-address-btn"
+                                onClick={() => handleCopy(details.shippingAddress, app._id, 'addr')}
+                                title="Copy full address for courier / shipping label"
+                              >
+                                {copiedAddressId === app._id ? (
+                                  <>
+                                    <Check size={13} color="#4ade80" />
+                                    <span>Copied!</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy size={13} />
+                                    <span>Copy Address</span>
+                                  </>
+                                )}
+                              </button>
+                            )}
+                          </div>
+                          <div className="dna-shipping-box">
+                            <MapPin size={18} className="dna-pin-icon" />
+                            <div className="dna-shipping-address-text">
+                              {details.shippingAddress || 'No shipping address specified'}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Client Notes if any */}
+                        {details.clientNotes && (
+                          <div className="detail-item detail-notes-full">
+                            <span className="detail-label">Client Notes & Requirements</span>
+                            <div className="notes-box">
+                              "{details.clientNotes}"
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
         {activeTab === 'stories' && (
           <div className="dash-stories-view">
             {/* Header Banner */}

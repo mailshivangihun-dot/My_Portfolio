@@ -113,6 +113,15 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
         const existing = JSON.parse(localStorage.getItem('shivangi_appointments') || '[]');
         existing.unshift(newAppointment);
         localStorage.setItem('shivangi_appointments', JSON.stringify(existing));
+        window.dispatchEvent(new CustomEvent('new_request_submitted', { detail: newAppointment }));
+        window.dispatchEvent(new Event('storage'));
+        try {
+          const bc = new BroadcastChannel('shivangi_clinic_sync');
+          bc.postMessage({ type: 'NEW_REQUEST', detail: newAppointment });
+          bc.close();
+        } catch {
+          // fallback
+        }
       } catch (storageErr) {
         console.warn('LocalStorage error:', storageErr);
       }
