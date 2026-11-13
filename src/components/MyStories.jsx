@@ -346,7 +346,7 @@ export default function MyStories({ onOpenBooking }) {
           </h2>
 
           <p className="section-subtitle">
-            Real athlete transformations, clinical breakthroughs, and precision fueling protocols 
+            Real athlete transformations, clinical breakthroughs and precision fueling protocols 
             documented from Shivangi&apos;s practice.
           </p>
         </div>

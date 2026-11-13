@@ -1276,7 +1276,7 @@ Client Notes: ${formData.notes || 'None provided'}`;
                 Frequently Asked Questions
               </h2>
               <p className="dna-section-subtitle">
-                Clear answers to common questions about the MUHDO DNA Test process, inclusions, and interpretation.
+                Clear answers to common questions about the MUHDO DNA Test process, inclusions and interpretation.
               </p>
             </div>
 

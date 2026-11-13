@@ -34,8 +34,8 @@ So come as you are, with your doubts, your cravings, your “silly” questions 
     excerpt: 'Every September, India comes together for Rashtriya Poshan Maah, a month dedicated to nutrition awareness. For us, It was a chance to take nutrition out of the clinic and put it into people’s hands.',
     content: `We celebrated because good nutrition is the foundation of everything: growth, performance, recovery, immunity and long-term health. And too often, the people who need this information most are the ones who never get it in a way that feels simple, practical and kind.
 So we built the month around real conversations. We focused on:
-Athlete nutrition and RED-S: what happens when energy intake doesn’t match training demands, and why it matters long before performance drops.
-Hydration: because “drink more water” is not a plan, and small gaps add up.
+Athlete nutrition and RED-S: what happens when energy intake doesn’t match training demands and why it matters long before performance drops.
+Hydration: because “drink more water” is not a plan and small gaps add up.
 Supplements and anti-doping: helping athletes make safe, informed choices instead of guessing.
 The female athlete: menstrual health, bone health and fuelling needs that deserve to be talked about openly.
 Recovery nutrition: because training doesn’t end when the session does.

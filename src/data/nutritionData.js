@@ -3,8 +3,8 @@ export const nutritionistProfile = {
   headline: "Sports Nutritionist & Clinical Dietitian",
   subheadline: "MSc Physiology & Nutrition of Sports & Exercise (Loughborough UK) | MSc Food Science & Nutrition | B.Sc. Nutrition & Dietetics",
   currentRole: "Lead Sports Nutritionist at Centre of Sports Science (CSS), Sree Kanteerava Stadium, Bengaluru",
-  bio: "Shivangi is the Lead Sports Nutritionist at the Centre of Sports Science (CSS), Sree Kanteerava Stadium, Bengaluru, where she leads nutrition support for athletes across cricket, sailing, shooting, gymnastics, and other disciplines. Her work spans performance nutrition, recovery and injury-rehabilitation support, hydration strategy and anti-doping compliance, designing individualised, evidence-based plans that meet the demands of training, competition and travel.",
-  bioExtended: "Before joining CSS, Shivangi worked with the Paralympic Committee of India, supporting Javelin Throw athletes on performance nutrition and RED-S prevention and gained clinical experience at Fortis Hospital and QUA Nutrition across medical nutrition therapy, inpatient care and corporate wellness. She also has a digital consultancy delivering personalised nutrition protocols to clients worldwide.",
+  bio: "Shivangi is the Lead Sports Nutritionist at the Centre of Sports Science (CSS), Sree Kanteerava Stadium, Bengaluru, where she leads nutrition support for athletes across cricket, sailing, shooting, gymnastics and other disciplines. Her work spans performance nutrition, recovery and injury-rehabilitation support, hydration strategy and anti-doping compliance, designing individualised, evidence-based plans that meet the demands of training, competition and travel.",
+  bioExtended: "Before joining CSS, Shivangi worked with the Paralympic Committee of India, supporting Javelin Throw athletes on performance nutrition and RED-S prevention and gained clinical experience at Fortis Hospital and QUA Nutrition across medical nutrition therapy, inpatient care and corporate wellness. ",
   philosophy: "Shivangi's approach is rooted in translating rigorous sports science into practical, athlete-specific nutrition strategies — bridging performance optimisation with long-term athlete health and well-being.",
   location: "Centre of Sports Science (CSS), Sree Kanteerava Stadium, Bengaluru & Global Virtual Consultations",
   disciplines: ["Cricket", "Sailing", "Shooting", "Gymnastics", "Javelin Throw & Athletics"],
@@ -26,21 +26,21 @@ export const nutritionistProfile = {
     {
       degree: "MSc in Physiology and Nutrition of Sports and Exercise",
       institution: "Loughborough University, United Kingdom",
-      details: "Ranked #1 globally for sports science. Rigorous training in exercise metabolism, athlete biomarker profiling, recovery, and elite performance fueling.",
+      details: "Ranked #1 globally for sports science. Rigorous training in exercise metabolism, athlete biomarker profiling, recovery and elite performance fueling.",
       year: "Master's Degree",
       badge: "World #1 Sports Science"
     },
     {
       degree: "MSc in Food Science and Nutrition",
       institution: "Mount Carmel College, Bengaluru",
-      details: "Advanced postgraduate specialization in human nutritional biochemistry, food systems, clinical nutrition therapy, and metabolic dietetics.",
+      details: "Advanced postgraduate specialization in human nutritional biochemistry, food systems, clinical nutrition therapy and metabolic dietetics.",
       year: "Master's Degree",
       badge: "Postgraduate"
     },
     {
       degree: "Certified Anti-Doping & Clean Sport Practitioner",
       institution: "UK Anti-Doping (UKAD) — Clean Sport Hub",
-      details: "Accredited clean sport practitioner ensuring anti-doping compliance, prohibited substances screening, and supplement safety for national and international athletes.",
+      details: "Accredited clean sport practitioner ensuring anti-doping compliance, prohibited substances screening and supplement safety for national and international athletes.",
       year: "Certification",
       badge: "UKAD Accredited",
       isCert: true
@@ -60,7 +60,7 @@ export const fourPillars = [
     id: 1,
     title: "Periodized Bio-Fueling",
     tagline: "Fueling matches your training intensity",
-    description: "Your nutritional requirements dynamically shift between heavy training blocks, competition tapers, and active recovery. We synchronize carbohydrate and protein timing precisely with your circadian rhythm and energy output.",
+    description: "Your nutritional requirements dynamically shift between heavy training blocks, competition tapers and active recovery. We synchronize carbohydrate and protein timing precisely with your circadian rhythm and energy output.",
     icon: "Zap",
     accent: "#E05315",
     softBg: "#FFF3EB",
@@ -72,7 +72,7 @@ export const fourPillars = [
     id: 2,
     title: "Cellular Recovery & Gut Health",
     tagline: "Total anti-inflammatory restoration",
-    description: "Peak performance starts in the gut. By leveraging polyphenols, prebiotic fibers, and targeted electrolytes, we reduce systemic inflammation, accelerate muscle repair, and fortify immunity against overtraining syndrome.",
+    description: "Peak performance starts in the gut. By leveraging polyphenols, prebiotic fibers and targeted electrolytes, we reduce systemic inflammation, accelerate muscle repair and fortify immunity against overtraining syndrome.",
     icon: "HeartPulse",
     accent: "#2A7E4B",
     softBg: "#E8F5EB",
@@ -84,7 +84,7 @@ export const fourPillars = [
     id: 3,
     title: "Metabolic & Biomarker Accuracy",
     tagline: "Driven by science, not guesswork",
-    description: "Every body possesses a unique metabolic fingerprint. We analyze blood lipid profiles, ferritin, thyroid, HbA1c, and body composition scans (DEXA) to craft interventions tailored to your exact biology.",
+    description: "Every body possesses a unique metabolic fingerprint. We analyze blood lipid profiles, ferritin, thyroid, HbA1c and body composition scans (DEXA) to craft interventions tailored to your exact biology.",
     icon: "Activity",
     accent: "#0D9488",
     softBg: "#F0FDFA",
@@ -96,7 +96,7 @@ export const fourPillars = [
     id: 4,
     title: "Culinary & Lifestyle Integration",
     tagline: "Anti-fad, culturally adaptable nutrition",
-    description: "The best nutrition plan is the one you actually enjoy following. We integrate traditional whole foods, Indian and international cuisines, flexible dining out strategies, and eliminate guilt around nourishment.",
+    description: "The best nutrition plan is the one you actually enjoy following. We integrate traditional whole foods, Indian and international cuisines, flexible dining out strategies and eliminate guilt around nourishment.",
     icon: "UtensilsCrossed",
     accent: "#BE185D",
     softBg: "#FDF2F8",
@@ -133,7 +133,7 @@ export const interactivePlates = {
   },
   metabolic: {
     title: "Metabolic Balance & Fat Oxidation Plate",
-    subtitle: "High satiety, insulin sensitivity optimization, and stable all-day cellular energy.",
+    subtitle: "High satiety, insulin sensitivity optimization and stable all-day cellular energy.",
     breakdown: { carbs: 25, protein: 35, veggies: 30, fats: 10 },
     plateVisual: {
       carbs: { label: "Slow-Release Low-GI Carbs (25%)", desc: "Millet (ragi/jowar), lentils, sprouted mung beans, berries", color: "#E05315" },
@@ -145,7 +145,7 @@ export const interactivePlates = {
   },
   longevity: {
     title: "Vitality, Longevity & Gut Microbiome Plate",
-    subtitle: "Diverse phytonutrients, fermented probiotics, and cardioprotective micronutrients.",
+    subtitle: "Diverse phytonutrients, fermented probiotics and cardioprotective micronutrients.",
     breakdown: { carbs: 30, protein: 25, veggies: 35, fats: 10 },
     plateVisual: {
       carbs: { label: "Prebiotic Resistant Starches (30%)", desc: "Cool boiled potatoes, chickpeas, barley, wild berries", color: "#E05315" },
@@ -196,7 +196,7 @@ export const superfoods = [
     category: "Vascular Stamina",
     microNutrient: "Betaine & Organic Nitrates",
     metric: "+16% Time to Exhaustion",
-    desc: "Elevates plasma nitrite levels, dilates blood vessels, and optimizes muscle tissue perfusion during intense sprints.",
+    desc: "Elevates plasma nitrite levels, dilates blood vessels and optimizes muscle tissue perfusion during intense sprints.",
     icon: "Heart",
     color: "#BE185D",
     softBg: "#FDF2F8",
@@ -207,7 +207,7 @@ export const superfoods = [
     category: "Brain & Joint Protection",
     microNutrient: "Plant ALA Omega-3 Fatty Acids",
     metric: "High Polyphenol Density",
-    desc: "Supports joint lubrication, blunts post-workout delayed onset muscle soreness (DOMS), and nourishes neuronal membranes.",
+    desc: "Supports joint lubrication, blunts post-workout delayed onset muscle soreness (DOMS) and nourishes neuronal membranes.",
     icon: "ShieldCheck",
     color: "#854D0E",
     softBg: "#FEFCE8",
@@ -235,18 +235,18 @@ export const services = [
     price: "₹4,999",
     period: "/ month",
     subtitle: "Custom Monthly Coaching (1 month · 4 sessions · 30 min each)",
-    description: "A sports nutrition program for competitive athletes who want to perform at their peak and recover faster. Your fueling, hydration, and recovery are planned around your training load and competition calendar.",
+    description: "A sports nutrition program for competitive athletes who want to perform at their peak and recover faster. Your fueling, hydration and recovery are planned around your training load and competition calendar.",
     features: [
       "4 one-on-one sessions (30 minutes each) over the month",
       "Performance nutrition plan matched to your training phase",
       "Recovery nutrition protocol for post-training and post-competition",
-      "Competition-day timing (pre-event, during-event, and recovery fuel)",
+      "Competition-day timing (pre-event, during-event and recovery fuel)",
       "Hydration and sweat-loss guidance",
       "Supplement review and safe-use guidance",
       "Body composition check-ins",
       "Chat support between sessions"
     ],
-    idealFor: "State and national-level athletes, sprinters, endurance runners, swimmers, and team-sport players training at a competitive level.",
+    idealFor: "State and national-level athletes, sprinters, endurance runners, swimmers and team-sport players training at a competitive level.",
     cta: "Select Elite Program"
   },
   {
@@ -257,17 +257,17 @@ export const services = [
     price: "₹2,999",
     period: "/ month",
     subtitle: "Performance + Habit Building (1 month · 4 sessions · 30 min each)",
-    description: "Young athletes need nutrition that supports growth, energy, and sport, without restriction or fad diets. This program builds lasting healthy eating habits while fueling training and school life.",
+    description: "Young athletes need nutrition that supports growth, energy and sport, without restriction or fad diets. This program builds lasting healthy eating habits while fueling training and school life.",
     features: [
       "4 sessions (30 minutes each) with the athlete and parents",
-      "Age-appropriate fueling plan for training, school, and match days",
-      "Healthy habit building: meals, snacks, hydration, and sleep routines",
+      "Age-appropriate fueling plan for training, school and match days",
+      "Healthy habit building: meals, snacks, hydration and sleep routines",
       "Simple, kid-friendly meal ideas using home-cooked foods",
-      "Guidance for parents on tiffin boxes, tournament days, and travel",
+      "Guidance for parents on tiffin boxes, tournament days and travel",
       "Growth and energy tracking",
       "Chat support for parents between sessions"
     ],
-    idealFor: "School-going athletes (5–15 years) in academies, school teams, or district and state-level training, and parents who want to build the right food habits early.",
+    idealFor: "School-going athletes (5–15 years) in academies, school teams, or district and state-level training and parents who want to build the right food habits early.",
     cta: "Select Young Athlete Program"
   },
   {
@@ -278,16 +278,16 @@ export const services = [
     price: "₹1,499",
     period: "/ month",
     subtitle: "Sustainable Fat Loss & Muscle Tone (1 month · 2 sessions · 30 min each)",
-    description: "A practical, no-crash-diet program to help you lose fat, build lean muscle, and improve body composition using the food you already eat. Sessions are spaced every 14 days so you have time to apply the plan and see progress.",
+    description: "A practical, no-crash-diet program to help you lose fat, build lean muscle and improve body composition using the food you already eat. Sessions are spaced every 14 days so you have time to apply the plan and see progress.",
     features: [
       "2 one-on-one sessions (30 minutes each), once every 14 days",
       "Personalised calorie and macro targets",
       "Meal plan built around local, home-cooked food",
-      "Guidance on hunger, cravings, and eating out",
+      "Guidance on hunger, cravings and eating out",
       "Progress review and plan adjustment at the second session",
       "Simple habit goals to follow between sessions"
     ],
-    idealFor: "Busy professionals, students, and anyone who wants steady fat loss or muscle gain without extreme diets.",
+    idealFor: "Busy professionals, students and anyone who wants steady fat loss or muscle gain without extreme diets.",
     cta: "Select Weight Management Program"
   }
 ];
@@ -325,7 +325,7 @@ export const clientTestimonials = [
     name: "Meera Sen",
     role: "Architect & Mother",
     achievement: "PCOS Symptoms Reversed & HbA1c Normalised",
-    quote: "Shivangi does not do fad diets or toxic restrictions. Her empathy, biological explanations, and easy recipes made healthy eating second nature for our whole family.",
+    quote: "Shivangi does not do fad diets or toxic restrictions. Her empathy, biological explanations and easy recipes made healthy eating second nature for our whole family.",
     rating: 5,
     tag: "Clinical Nutrition"
   }
@@ -398,15 +398,15 @@ export const coreFaqs = [
 export const faqs = [
   {
     q: "Do I need to follow a boring or restrictive diet like plain boiled food?",
-    a: "Absolutely not! Shivangi's scientific philosophy embraces real, flavorful food—including traditional Indian, Mediterranean, and continental dishes. We optimize macronutrient ratios and cooking techniques without eliminating cultural delicacies."
+    a: "Absolutely not! Shivangi's scientific philosophy embraces real, flavorful food—including traditional Indian, Mediterranean and continental dishes. We optimize macronutrient ratios and cooking techniques without eliminating cultural delicacies."
   },
   {
     q: "Can I consult virtually if I do not live in Bengaluru?",
-    a: "Yes! Over 60% of Shivangi's clients and athletes consult virtually across India, the UK, UAE, and North America via high-definition video sessions and continuous digital check-ins."
+    a: "Yes! Over 60% of Shivangi's clients and athletes consult virtually across India, the UK, UAE and North America via high-definition video sessions and continuous digital check-ins."
   },
   {
     q: "How does sports nutrition differ from standard dieting?",
-    a: "Standard diets simply count calories. Sports nutrition at Shivangi's level (backed by Loughborough University sports science) treats food as physiological signals—periodizing fuel around workout intensities, glycogen replenishment, hydration osmolarity, and cellular protein synthesis."
+    a: "Standard diets simply count calories. Sports nutrition at Shivangi's level (backed by Loughborough University sports science) treats food as physiological signals—periodizing fuel around workout intensities, glycogen replenishment, hydration osmolarity and cellular protein synthesis."
   },
   {
     q: "What credentials does Shivangi Hun hold?",

@@ -9,7 +9,7 @@ import React, { useState, useEffect } from 'react';
  * - Clean hand-drawn architectural/botanical sketch line-art in signature Forest Green
  * - 0 colors: pure monochrome ink matching the website's linen theme
  * - Zero heavy SVG feDropShadow filters (prevents WebKit/Safari GPU throttling and flickering)
- * - Hardware-accelerated 3D parallax, waltz, and floating wander
+ * - Hardware-accelerated 3D parallax, waltz and floating wander
  */
 export default function FloatingNutritionBg() {
   const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });

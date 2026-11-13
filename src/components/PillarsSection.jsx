@@ -60,7 +60,7 @@ export default function PillarsSection() {
             The 4 Pillars of <span style={{ fontStyle: 'italic', color: 'var(--color-forest)' }}>High-Performance</span> Fueling
           </h2>
           <p className="section-subtitle">
-            How Shivangi translates complex exercise biochemistry, clinical gut physiology, 
+            How Shivangi translates complex exercise biochemistry, clinical gut physiology 
             and behavioral psychology into sustainable, high-energy daily living.
           </p>
         </div>

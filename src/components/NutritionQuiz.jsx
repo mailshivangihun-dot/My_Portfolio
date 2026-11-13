@@ -47,7 +47,7 @@ export default function NutritionQuiz({ onOpenBooking }) {
       return {
         title: "Cellular Restoration & Gut Microbiome Reset",
         badge: "Clinical & Gut Health Archetype",
-        advice: "Your symptoms point toward intestinal permeability and micronutrient malabsorption. We recommend eliminating common hidden inflammatory triggers while flooding the system with polyphenols, fermented cultured foods, and collagen precursors.",
+        advice: "Your symptoms point toward intestinal permeability and micronutrient malabsorption. We recommend eliminating common hidden inflammatory triggers while flooding the system with polyphenols, fermented cultured foods and collagen precursors.",
         focus: ["30+ diverse plant species per week", "Glutamine & bone broth/amino acid gut repair", "Targeted ferritin & vitamin D3 blood panel"]
       };
     }

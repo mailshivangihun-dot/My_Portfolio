@@ -461,7 +461,7 @@ export default function AdminDashboard({ onExit }) {
     }
   };
 
-  // Trigger sound, native desktop notification, and in-app toast
+  // Trigger sound, native desktop notification and in-app toast
   const triggerBrowserNotification = async (item, isTest = false) => {
     if (!item) return;
     const isDna = isDnaBooking(item);
@@ -1260,7 +1260,7 @@ export default function AdminDashboard({ onExit }) {
       subtitle: 'Custom Coaching (1 month · 4 sessions · 30 min each)',
       description: 'Comprehensive sports nutrition and metabolic fueling strategy tailored to your athletic calendar and routine.',
       featuresText: '4 one-on-one sessions (30 minutes each) over the month\nPerformance nutrition plan matched to your training phase\nRecovery nutrition protocol for post-training and post-competition\nHydration and sweat-loss guidance\nSupplement review and safe-use guidance\nBody composition check-ins\nChat support between sessions',
-      idealFor: 'Athletes, competitive runners, and fitness enthusiasts aiming for peak performance.',
+      idealFor: 'Athletes, competitive runners and fitness enthusiasts aiming for peak performance.',
       cta: 'Select Program',
       published: true,
     });
@@ -2411,7 +2411,7 @@ export default function AdminDashboard({ onExit }) {
               <div>
                 <h1 className="dashboard-title">MUHDO DNA Kit Enquiries & In-Person Collection</h1>
                 <p className="dashboard-subtitle">
-                  Track DNA testing kit enquiries, in-person collection & payment status at Centre for Sports Science (CSS), and athlete consultation slots.
+                  Track DNA testing kit enquiries, in-person collection & payment status at Centre for Sports Science (CSS) and athlete consultation slots.
                 </p>
               </div>
 
@@ -2717,7 +2717,7 @@ export default function AdminDashboard({ onExit }) {
               <div>
                 <h1 className="dashboard-title">My Stories & Athlete Case Studies</h1>
                 <p className="dashboard-subtitle">
-                  Create, update, and publish athlete stories and clinical insights to the "My Stories" section on your website.
+                  Create, update and publish athlete stories and clinical insights to the "My Stories" section on your website.
                 </p>
               </div>
 
@@ -2899,7 +2899,7 @@ export default function AdminDashboard({ onExit }) {
               <div>
                 <h1 className="dashboard-title">Packages & Consultation Programs</h1>
                 <p className="dashboard-subtitle">
-                  Add, edit, or remove nutrition packages, pricing tiers, and session perks displayed in the Programs section on the live website.
+                  Add, edit, or remove nutrition packages, pricing tiers and session perks displayed in the Programs section on the live website.
                 </p>
               </div>
 
@@ -3385,7 +3385,7 @@ export default function AdminDashboard({ onExit }) {
                 <div>
                   <h3>{editingProgramId ? 'Modify Package' : 'Add New Consultation Package'}</h3>
                   <p style={{ margin: '3px 0 0', fontSize: '0.8rem', color: '#72847A' }}>
-                    Configure the title, badge, pricing, inclusions, and CTA button displayed on the live website.
+                    Configure the title, badge, pricing, inclusions and CTA button displayed on the live website.
                   </p>
                 </div>
                 <button

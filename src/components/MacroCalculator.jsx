@@ -78,7 +78,7 @@ export default function MacroCalculator({ onOpenBooking }) {
             Smart Fuel & <span style={{ fontStyle: 'italic', color: 'var(--color-forest)' }}>Macronutrient</span> Calculator
           </h2>
           <p className="section-subtitle">
-            Calculate your personalized Total Daily Energy Expenditure (TDEE), targeted glycogen load, 
+            Calculate your personalized Total Daily Energy Expenditure (TDEE), targeted glycogen load 
             and leucine-optimized protein distribution using Loughborough sports science formulas.
           </p>
         </div>

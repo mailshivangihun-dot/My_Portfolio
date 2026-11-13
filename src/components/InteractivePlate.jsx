@@ -37,7 +37,7 @@ export default function InteractivePlate() {
           </h2>
           <p className="section-subtitle">
             Experience how Shivangi reconfigures macronutrient architecture based on your training block, 
-            glycogen oxidation demand, and cellular recovery targets.
+            glycogen oxidation demand and cellular recovery targets.
           </p>
         </div>
 

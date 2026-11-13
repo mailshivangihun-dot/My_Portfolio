@@ -116,8 +116,8 @@ export default function Hero({ onOpenBooking }) {
             >
               I’m <strong>Shivangi Hun</strong> (MSc Loughborough University, UK). 
               I design bespoke nutritional systems for national champions, 
-              paralympians, and driven achievers—translating physiological biochemistry 
-              into effortless stamina, clear focus, and sustainable vitality.
+              paralympians and driven achievers—translating physiological biochemistry 
+              into effortless stamina, clear focus and sustainable vitality.
             </p>
 
             {/* Hero CTAs */}

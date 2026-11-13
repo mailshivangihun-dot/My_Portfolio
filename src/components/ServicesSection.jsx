@@ -87,7 +87,7 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
             Transform Your Fueling With <span style={{ fontStyle: 'italic', color: 'var(--color-leaf)' }}>Shivangi</span>
           </h2>
           <p className="section-subtitle">
-            Scientific, goal-oriented sports nutrition programs and clinical genetic testing tailored around your training load, biomarkers, and personal routine.
+            Scientific, goal-oriented sports nutrition programs and clinical genetic testing tailored around your training load, biomarkers and personal routine.
           </p>
         </div>
 
@@ -356,7 +356,7 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
 
               <p className="dna-showcase-lead">
                 Move beyond generic recommendations. The MUHDO DNA Test uses a simple saliva sample to unlock <strong>187+ genetic insights</strong> across 
-                fitness, exercise response, personalised nutrition, vitamins, recovery, and healthy ageing.
+                fitness, exercise response, personalised nutrition, vitamins, recovery and healthy ageing.
               </p>
 
               {/* Highlights Chips */}

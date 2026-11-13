@@ -86,7 +86,7 @@ export default function FAQSection({ onOpenBooking }) {
               lineHeight: 1.65,
             }}
           >
-            Everything you need to know about working with Shivangi Hun, personalized meal planning, and ongoing consultations.
+            Everything you need to know about working with Shivangi Hun, personalized meal planning and ongoing consultations.
           </p>
         </div>
 
