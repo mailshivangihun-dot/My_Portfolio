@@ -6,7 +6,6 @@ import AboutShivangi from './components/AboutShivangi';
 import MyStories from './components/MyStories';
 import ServicesSection from './components/ServicesSection';
 import NutritionQuiz from './components/NutritionQuiz';
-import Testimonials from './components/Testimonials';
 import FAQSection from './components/FAQSection';
 import Footer from './components/Footer';
 import BookingModal from './components/BookingModal';
@@ -181,9 +180,6 @@ export default function App() {
 
         {/* Interactive Feature 3: 60-Second Nutrition Diagnostic Quiz */}
         <NutritionQuiz onOpenBooking={handleOpenBooking} />
-
-        {/* Verified Athlete & Client Testimonials */}
-        <Testimonials />
 
         {/* Frequently Asked Questions */}
         <FAQSection onOpenBooking={handleOpenBooking} />

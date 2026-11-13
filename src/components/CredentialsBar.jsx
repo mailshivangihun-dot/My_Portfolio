@@ -32,7 +32,7 @@ export default function CredentialsBar() {
     },
     {
       institution: "Mount Carmel College, Bengaluru",
-      subtext: "MSc Food Science & Nutrition | B.Sc. Nutrition & Dietetics",
+      subtext: "MSc in Food Science & Nutrition",
       icon: Building2,
       color: "#E05315",
       softBg: "#FFF3EB",

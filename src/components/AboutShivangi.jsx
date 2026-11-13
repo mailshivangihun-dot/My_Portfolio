@@ -22,14 +22,6 @@ const profileSlides = [
     objectPosition: 'center 20%',
   },
   {
-    src: '/shivangi-boxing.jpg',
-    alt: 'Shivangi Hun at Boxing Federation of India South India Championship',
-    location: 'South India Boxing Championship, Bengaluru',
-    role: 'Official Nutritionist • Boxing Federation of India',
-    tag: 'Combat Sports Fueling',
-    objectPosition: 'center 48%',
-  },
-  {
     src: '/shivangi-track.jpg',
     alt: 'Shivangi Hun on track with sprinters at Sree Kanteerava Stadium',
     location: 'Centre of Sports Science (CSS), Sree Kanteerava Stadium',
@@ -283,7 +275,7 @@ export default function AboutShivangi({ onOpenBooking }) {
             </h2>
 
             {/* Main Bio Paragraphs */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '24px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '32px' }}>
               <p style={{ fontSize: '1.02rem', color: 'var(--text-secondary)', lineHeight: 1.72, margin: 0 }}>
                 {nutritionistProfile.bio}
               </p>
@@ -291,29 +283,6 @@ export default function AboutShivangi({ onOpenBooking }) {
               <p style={{ fontSize: '1rem', color: 'var(--text-secondary)', lineHeight: 1.72, margin: 0 }}>
                 {nutritionistProfile.bioExtended}
               </p>
-            </div>
-
-            {/* Philosophy Callout Quote */}
-            <div
-              style={{
-                background: '#FFFFFF',
-                borderRadius: '0 16px 16px 0',
-                padding: '20px 24px',
-                boxShadow: 'var(--shadow-sm)',
-                marginBottom: '26px',
-                border: '1px solid var(--card-border)',
-                borderLeftWidth: '4px',
-                borderLeftColor: 'var(--color-leaf)',
-              }}
-            >
-              <p style={{ fontFamily: 'var(--font-heading)', fontStyle: 'italic', color: 'var(--text-primary)', fontSize: '1.08rem', lineHeight: 1.58, margin: 0 }}>
-                "{nutritionistProfile.philosophy}"
-              </p>
-              <div style={{ marginTop: '10px', fontSize: '0.84rem', fontWeight: 700, color: 'var(--color-leaf)', fontFamily: 'var(--font-body)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>— Shivangi Hun</span>
-                <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>•</span>
-                <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Lead Sports Nutritionist, CSS</span>
-              </div>
             </div>
 
             {/* Action Buttons */}
@@ -412,12 +381,12 @@ export default function AboutShivangi({ onOpenBooking }) {
             </div>
           </div>
 
-          {/* 4 Cards Arranged HORIZONTALLY in a Row */}
+          {/* 3 Cards Arranged HORIZONTALLY in a Row */}
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(4, 1fr)',
-              gap: '18px',
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gap: '20px',
             }}
             className="about-credentials-horizontal-grid"
           >
@@ -826,9 +795,9 @@ export default function AboutShivangi({ onOpenBooking }) {
           }
         }
 
-        @media (max-width: 1080px) {
+        @media (max-width: 900px) {
           .about-credentials-horizontal-grid {
-            grid-template-columns: repeat(2, 1fr) !important;
+            grid-template-columns: 1fr !important;
           }
         }
 

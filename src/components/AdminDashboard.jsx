@@ -1646,7 +1646,11 @@ export default function AdminDashboard({ onExit }) {
           {/* Brand Header */}
           <div className="auth-brand-header">
             <div className="auth-brand-icon">
-              <Leaf size={24} />
+              <img
+                src="/sh-logo.png"
+                alt="Shivangi Hun Logo"
+                className="auth-brand-logo-img"
+              />
             </div>
             <div>
               <h1 className="auth-brand-title">Shivangi Hun</h1>
@@ -1795,7 +1799,11 @@ export default function AdminDashboard({ onExit }) {
 
           <div className="dashboard-brand-wrap">
             <div className="dashboard-brand-logo">
-              <Leaf size={22} color="#DEC89A" />
+              <img
+                src="/sh-logo.png"
+                alt="Shivangi Hun Logo"
+                className="dashboard-brand-img"
+              />
             </div>
             <div>
               <div className="dashboard-brand-title">

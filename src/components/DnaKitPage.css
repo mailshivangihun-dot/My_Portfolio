@@ -112,15 +112,24 @@
 }
 
 .dna-header-logo {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
-  background: var(--color-forest, #16462E);
+  background: #FFFFFF;
+  border: 1px solid rgba(20, 56, 43, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #FAF8F5;
-  box-shadow: 0 3px 10px rgba(22, 70, 46, 0.2);
+  box-shadow: 0 3px 10px rgba(22, 70, 46, 0.08);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.dna-header-img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
 }
 
 .dna-header-brand-title {

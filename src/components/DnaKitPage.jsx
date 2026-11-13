@@ -523,7 +523,11 @@ Client Notes: ${formData.notes || 'None provided'}`;
               }}
             >
               <div className="dna-header-logo">
-                <Leaf size={19} />
+                <img
+                  src="/sh-logo.png"
+                  alt="Shivangi Hun Logo"
+                  className="dna-header-img"
+                />
               </div>
               <div>
                 <div className="dna-header-brand-title">Shivangi Hun</div>

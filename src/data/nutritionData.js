@@ -38,13 +38,6 @@ export const nutritionistProfile = {
       badge: "Postgraduate"
     },
     {
-      degree: "Bachelor's in Nutrition and Dietetics",
-      institution: "Mount Carmel College, Bengaluru",
-      details: "Comprehensive undergraduate foundation in human physiology, clinical dietetics, biochemistry, and therapeutic medical nutrition.",
-      year: "Undergraduate",
-      badge: "Degree"
-    },
-    {
       degree: "Certified Anti-Doping & Clean Sport Practitioner",
       institution: "UK Anti-Doping (UKAD) — Clean Sport Hub",
       details: "Accredited clean sport practitioner ensuring anti-doping compliance, prohibited substances screening, and supplement safety for national and international athletes.",
@@ -417,6 +410,6 @@ export const faqs = [
   },
   {
     q: "What credentials does Shivangi Hun hold?",
-    a: "Shivangi holds two Master's degrees — in Physiology and Nutrition of Sports and Exercise from Loughborough University, UK (ranked #1 globally for sports science) and in Food Science and Nutrition from Mount Carmel College, Bengaluru, alongside a Bachelor's in Nutrition and Dietetics. She is also a certified anti-doping and clean sport practitioner through UK Anti-Doping's Clean Sport Hub and serves as the Lead Sports Nutritionist at the Centre of Sports Science (CSS), Sree Kanteerava Stadium, Bengaluru."
+    a: "Shivangi holds two Master's degrees — in Physiology and Nutrition of Sports and Exercise from Loughborough University, UK (ranked #1 globally for sports science) and in Food Science and Nutrition from Mount Carmel College, Bengaluru. She is also a certified anti-doping and clean sport practitioner through UK Anti-Doping's Clean Sport Hub and serves as the Lead Sports Nutritionist at the Centre of Sports Science (CSS), Sree Kanteerava Stadium, Bengaluru."
   }
 ];

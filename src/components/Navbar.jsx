@@ -14,11 +14,10 @@ export default function Navbar({ onOpenBooking, onNavigateHome }) {
     { name: 'How It Works', href: '#how-it-works' },
     { name: 'My Stories', href: '#my-stories' },
     { name: 'Programs & Services', href: '#services' },
-    { name: 'Review', href: '#testimonials' },
   ];
 
   useEffect(() => {
-    const sectionIds = ['how-it-works', 'about', 'my-stories', 'services', 'testimonials'];
+    const sectionIds = ['how-it-works', 'about', 'my-stories', 'services'];
 
     const handleScroll = () => {
       const scrollY = window.scrollY;
