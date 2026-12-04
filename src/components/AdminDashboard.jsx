@@ -1809,14 +1809,6 @@ export default function AdminDashboard({ onExit }) {
               <div className="dashboard-brand-title">
                 Shivangi Hun <span className="clinic-badge">Practitioner Portal</span>
               </div>
-              <div className="dashboard-status-indicator">
-                <span className="live-pulse-dot" style={{ backgroundColor: isSupabaseConfigured() ? '#10b981' : '#f59e0b' }} />
-                <span>
-                  {isSupabaseConfigured()
-                    ? 'Supabase Cloud Connected • Real-time Sync Active'
-                    : 'Local Mode • Connect Supabase in .env for Cloud Sync'}
-                </span>
-              </div>
             </div>
           </div>
 

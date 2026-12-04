@@ -12,7 +12,7 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
 
   useEffect(() => {
     if (dnaVideoRef.current) {
-      dnaVideoRef.current.play().catch(() => {});
+      dnaVideoRef.current.play().catch(() => { });
     }
   }, []);
 
@@ -98,17 +98,17 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
               key={plan.id}
               className={`deck-card reveal-init stagger-${idx + 1} ${isRevealed ? 'revealed' : ''}`}
               style={{
-                background: plan.featured 
-                  ? 'linear-gradient(145deg, var(--color-forest) 0%, #0F3320 100%)' 
+                background: plan.featured
+                  ? 'linear-gradient(145deg, var(--color-forest) 0%, #0F3320 100%)'
                   : '#FFFFFF',
                 color: plan.featured ? 'var(--bg-primary)' : 'var(--text-primary)',
                 borderRadius: '26px',
                 padding: 'clamp(24px, 3vw, 36px)',
-                border: plan.featured 
-                  ? '1px solid rgba(42, 126, 75, 0.4)' 
+                border: plan.featured
+                  ? '1px solid rgba(42, 126, 75, 0.4)'
                   : '1px solid var(--card-border)',
-                boxShadow: plan.featured 
-                  ? '0 20px 48px rgba(22, 70, 46, 0.28)' 
+                boxShadow: plan.featured
+                  ? '0 20px 48px rgba(22, 70, 46, 0.28)'
                   : 'var(--shadow-sm)',
                 display: 'flex',
                 flexDirection: 'column',
@@ -142,18 +142,18 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
                       letterSpacing: '0.06em',
                       padding: '5px 13px',
                       borderRadius: '999px',
-                      background: plan.featured 
-                        ? 'rgba(194, 120, 3, 0.22)' 
+                      background: plan.featured
+                        ? 'rgba(194, 120, 3, 0.22)'
                         : plan.badge === 'MOST POPULAR'
                           ? 'rgba(194, 120, 3, 0.12)'
                           : 'rgba(42, 126, 75, 0.1)',
-                      color: plan.featured 
-                        ? '#FAD02C' 
+                      color: plan.featured
+                        ? '#FAD02C'
                         : plan.badge === 'MOST POPULAR'
                           ? '#B45309'
                           : 'var(--color-leaf)',
-                      border: plan.featured 
-                        ? '1px solid rgba(250, 208, 44, 0.4)' 
+                      border: plan.featured
+                        ? '1px solid rgba(250, 208, 44, 0.4)'
                         : plan.badge === 'MOST POPULAR'
                           ? '1px solid rgba(245, 158, 11, 0.35)'
                           : '1px solid rgba(42, 126, 75, 0.25)',
@@ -161,20 +161,13 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
                   >
                     {plan.badge}
                   </span>
-
-                  {plan.featured && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#FAD02C', fontSize: '0.8rem', fontWeight: 700 }}>
-                      <Star size={13} fill="#FAD02C" />
-                      <span>Lead CSS Program</span>
-                    </div>
-                  )}
                 </div>
 
                 {/* Title */}
-                <h3 
-                  style={{ 
-                    fontSize: 'clamp(1.28rem, 2vw, 1.55rem)', 
-                    fontWeight: 600, 
+                <h3
+                  style={{
+                    fontSize: 'clamp(1.28rem, 2vw, 1.55rem)',
+                    fontWeight: 600,
                     marginBottom: '10px',
                     color: plan.featured ? 'var(--bg-primary)' : 'var(--text-primary)',
                     fontFamily: 'var(--font-heading)',
@@ -192,10 +185,10 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
                     <div style={{ marginBottom: '18px' }}>
                       {hasPrice && (
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginBottom: plan.subtitle ? '6px' : '0' }}>
-                          <span 
-                            style={{ 
-                              fontSize: 'clamp(1.75rem, 2.2vw, 2.1rem)', 
-                              fontWeight: 800, 
+                          <span
+                            style={{
+                              fontSize: 'clamp(1.75rem, 2.2vw, 2.1rem)',
+                              fontWeight: 800,
                               color: plan.featured ? '#FAD02C' : 'var(--color-forest)',
                               fontFamily: 'var(--font-heading)',
                               letterSpacing: '-0.02em',
@@ -204,11 +197,11 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
                             {plan.price}
                           </span>
                           {plan.period && String(plan.period).trim() && (
-                            <span 
-                              style={{ 
-                                fontSize: '0.92rem', 
-                                fontWeight: 600, 
-                                color: plan.featured ? '#D5DDD8' : 'var(--text-muted)' 
+                            <span
+                              style={{
+                                fontSize: '0.92rem',
+                                fontWeight: 600,
+                                color: plan.featured ? '#D5DDD8' : 'var(--text-muted)'
                               }}
                             >
                               {plan.period}
@@ -217,10 +210,10 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
                         </div>
                       )}
                       {plan.subtitle && (
-                        <div 
-                          style={{ 
-                            fontSize: '0.84rem', 
-                            fontWeight: 600, 
+                        <div
+                          style={{
+                            fontSize: '0.84rem',
+                            fontWeight: 600,
                             color: plan.featured ? '#E8EFEA' : 'var(--color-leaf)',
                             lineHeight: 1.45,
                           }}
@@ -233,10 +226,10 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
                 })()}
 
                 {/* Description */}
-                <p 
-                  style={{ 
-                    fontSize: '0.92rem', 
-                    lineHeight: 1.6, 
+                <p
+                  style={{
+                    fontSize: '0.92rem',
+                    lineHeight: 1.6,
                     marginBottom: '22px',
                     color: plan.featured ? '#E8EFEA' : 'var(--text-secondary)'
                   }}
@@ -246,14 +239,14 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
 
                 {/* What's included header & Features List */}
                 <div style={{ marginBottom: '28px' }}>
-                  <div 
-                    style={{ 
-                      fontSize: '0.76rem', 
-                      fontWeight: 700, 
-                      textTransform: 'uppercase', 
-                      letterSpacing: '0.07em', 
-                      color: plan.featured ? '#FAD02C' : 'var(--color-forest)', 
-                      marginBottom: '12px' 
+                  <div
+                    style={{
+                      fontSize: '0.76rem',
+                      fontWeight: 700,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.07em',
+                      color: plan.featured ? '#FAD02C' : 'var(--color-forest)',
+                      marginBottom: '12px'
                     }}
                   >
                     What&rsquo;s included:
@@ -262,7 +255,7 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     {plan.features.map((feat, fIdx) => (
                       <div key={fIdx} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                        <div 
+                        <div
                           style={{
                             width: '18px',
                             height: '18px',
@@ -278,9 +271,9 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
                         >
                           <Check size={11} strokeWidth={3} />
                         </div>
-                        <span 
-                          style={{ 
-                            fontSize: '0.88rem', 
+                        <span
+                          style={{
+                            fontSize: '0.88rem',
                             color: plan.featured ? '#FAF8F5' : 'var(--text-primary)',
                             lineHeight: 1.45
                           }}
@@ -295,7 +288,7 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
 
               {/* Bottom Target & Button */}
               <div style={{ marginTop: 'auto' }}>
-                <div 
+                <div
                   style={{
                     fontSize: '0.82rem',
                     color: plan.featured ? '#D5DDD8' : 'var(--text-secondary)',
@@ -341,21 +334,12 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
           <div className="dna-showcase-grid">
             {/* Left Content */}
             <div className="dna-showcase-content">
-              <div className="dna-showcase-pill">
-                <span className="dna-pill-beacon" aria-hidden="true">
-                  <span className="dna-beacon-ping" />
-                  <span className="dna-beacon-dot" />
-                </span>
-                <Dna size={15} />
-                <span>MUHDO DNA TEST • 187+ GENETIC INSIGHTS</span>
-              </div>
-
               <h3 className="dna-showcase-title">
                 MUHDO DNA Test: <span className="dna-title-glow">Discover What Makes You Unique</span>
               </h3>
 
               <p className="dna-showcase-lead">
-                Move beyond generic recommendations. The MUHDO DNA Test uses a simple saliva sample to unlock <strong>187+ genetic insights</strong> across 
+                Move beyond generic recommendations. The MUHDO DNA Test uses a simple saliva sample to unlock <strong>187+ genetic insights</strong> across
                 fitness, exercise response, personalised nutrition, vitamins, recovery and healthy ageing.
               </p>
 
@@ -402,11 +386,11 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
             </div>
 
             {/* Right Visual: Real Scientific DNA Helix Video */}
-            <div 
-              className="dna-showcase-media" 
-              onClick={handleDnaClick} 
-              role="button" 
-              tabIndex={0} 
+            <div
+              className="dna-showcase-media"
+              onClick={handleDnaClick}
+              role="button"
+              tabIndex={0}
               onKeyDown={(e) => { if (e.key === 'Enter') handleDnaClick(); }}
               aria-label="Real Scientific MUHDO DNA Double Helix Video"
             >
@@ -423,20 +407,6 @@ export default function ServicesSection({ onOpenBooking, onOpenDnaPage }) {
                 <source src="/dna-helix.mp4" type="video/mp4" />
                 Your browser does not support the video tag.
               </video>
-              <div className="dna-showcase-overlay">
-                <div className="dna-showcase-badge-top">
-                  <ShieldCheck size={14} />
-                  <span>MUHDO DNA TESTING • 100% CONFIDENTIAL</span>
-                </div>
-                <div className="dna-showcase-floating-box">
-                  <div className="dna-floating-box-title">Personalised. Precise. Powerful.</div>
-                  <div className="dna-floating-box-genes">Fitness • Nutrition • Vitamins • Recovery • Healthy Ageing</div>
-                  <div className="dna-floating-box-link">
-                    <span>Click to explore MUHDO DNA Test</span>
-                    <ArrowRight size={14} />
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>

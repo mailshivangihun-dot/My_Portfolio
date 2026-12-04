@@ -336,11 +336,6 @@ export default function MyStories({ onOpenBooking }) {
       <div className="container">
         {/* Section Header */}
         <div className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}>
-          <div className="pill-badge pill-badge-forest">
-            <BookOpen size={14} />
-            <span>PRACTICE JOURNAL & CASE STUDIES</span>
-          </div>
-
           <h2 className="section-title">
             My <span style={{ fontStyle: 'italic', color: 'var(--color-forest)' }}>Stories</span>
           </h2>
@@ -426,13 +421,6 @@ export default function MyStories({ onOpenBooking }) {
                 }
               }}
             />
-          </div>
-
-          <div className="container">
-            <div className="stories-carousel-hint">
-              <Sparkles size={14} color="var(--color-forest)" />
-              <span>Drag or swipe to rotate the 3D ring • Click any card to read full clinical case study</span>
-            </div>
           </div>
         </div>
       ) : (

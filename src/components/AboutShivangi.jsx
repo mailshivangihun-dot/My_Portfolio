@@ -265,11 +265,6 @@ export default function AboutShivangi({ onOpenBooking }) {
 
           {/* Right Column: Bio, Philosophy & Action Buttons */}
           <div className={`reveal-init stagger-1 ${isRevealed ? 'revealed' : ''}`}>
-            <div className="pill-badge pill-badge-forest">
-              <Award size={14} />
-              <span>MEET YOUR NUTRITIONIST</span>
-            </div>
-
             <h2 className="section-title" style={{ textAlign: 'left', marginBottom: '18px' }}>
               Turning Nutritional Biochemistry into <span style={{ fontStyle: 'italic', color: 'var(--color-leaf)' }}>Championship Energy</span>
             </h2>
@@ -359,9 +354,6 @@ export default function AboutShivangi({ onOpenBooking }) {
                 <h3 style={{ fontSize: 'clamp(1.18rem, 2.4vw, 1.4rem)', fontWeight: 700, color: 'var(--text-primary)', margin: 0, fontFamily: 'var(--font-heading)' }}>
                   Academic Degrees & Professional Certifications
                 </h3>
-                <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: '2px 0 0 0' }}>
-                  Two Master's degrees from Loughborough University (UK) & Mount Carmel College alongside UK Anti-Doping accreditation
-                </p>
               </div>
             </div>
 

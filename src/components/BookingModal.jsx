@@ -162,7 +162,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
   };
 
   return (
-    <div 
+    <div
       style={{
         position: 'fixed',
         inset: 0,
@@ -197,7 +197,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
           text-overflow: ellipsis;
         }
       `}</style>
-      <div 
+      <div
         style={{
           background: '#ffffff',
           borderRadius: 'clamp(18px, 3vw, 26px)',
@@ -242,29 +242,9 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
           <div>
             {/* Modal Header */}
             <div style={{ marginBottom: '22px' }}>
-              <div 
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '4px 12px',
-                  borderRadius: '999px',
-                  background: 'rgba(16, 185, 129, 0.12)',
-                  color: '#059669',
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  marginBottom: '10px',
-                }}
-              >
-                <Sparkles size={14} />
-                <span>CONFIDENTIAL 1-ON-1 ENQUIRY</span>
-              </div>
               <h2 style={{ fontSize: 'clamp(1.3rem, 3.8vw, 1.75rem)', fontWeight: 800, color: '#0f1f17', marginBottom: '6px', lineHeight: 1.25 }}>
                 Enquiry with Shivangi Hun
               </h2>
-              <p style={{ fontSize: '0.9rem', color: '#64748b', margin: 0, marginBottom: '6px', lineHeight: 1.5 }}>
-                Sports Nutritionist at CSS Sree Kanteerava. Virtual & in-person sessions available.
-              </p>
             </div>
 
             {/* Form */}
@@ -424,7 +404,6 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                 <textarea
                   id={notesTextareaId}
                   rows="3"
-                  placeholder="e.g. Training for Tata Mumbai Marathon, suffering from gastrointestinal cramps at km 28, or looking to reverse pre-diabetes..."
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   style={{
@@ -462,9 +441,9 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
                 type="submit"
                 disabled={isSubmitting}
                 className="btn btn-primary"
-                style={{ 
-                  padding: '16px', 
-                  fontSize: '1rem', 
+                style={{
+                  padding: '16px',
+                  fontSize: '1rem',
                   marginTop: '8px',
                   display: 'flex',
                   alignItems: 'center',
@@ -488,7 +467,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
         ) : (
           /* Confirmation Success State */
           <div style={{ textAlign: 'center', padding: '20px 0' }}>
-            <div 
+            <div
               style={{
                 width: '72px',
                 height: '72px',
@@ -505,7 +484,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
               <CheckCircle size={40} />
             </div>
 
-            <span 
+            <span
               style={{
                 fontSize: '0.78rem',
                 fontWeight: 700,
@@ -524,12 +503,12 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
             </h3>
 
             <p style={{ fontSize: '0.96rem', color: '#64748b', lineHeight: 1.6, maxWidth: '460px', margin: '0 auto 24px' }}>
-              Shivangi’s clinical team will review your inquiry and dispatch your calendar video link 
+              Shivangi’s clinical team will review your inquiry and dispatch your calendar video link
               and initial 3-day nutritional diary template to <strong>{formData.email}</strong>.
             </p>
 
             {/* Booking Details Card */}
-            <div 
+            <div
               style={{
                 background: '#f8fafc',
                 border: '1px solid #e2e8f0',

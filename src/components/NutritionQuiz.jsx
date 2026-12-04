@@ -60,10 +60,6 @@ export default function NutritionQuiz({ onOpenBooking }) {
       <div className="container">
         {/* Header */}
         <div className={`section-header reveal-init ${isRevealed ? 'revealed' : ''}`}>
-          <div className="pill-badge pill-badge-forest">
-            <HelpCircle size={14} />
-            <span>INTERACTIVE NUTRITION DIAGNOSTIC</span>
-          </div>
           <h2 className="section-title">
             Discover Your <span style={{ fontStyle: 'italic', color: 'var(--color-forest)' }}>Nutritional Gap</span> in 60 Seconds
           </h2>

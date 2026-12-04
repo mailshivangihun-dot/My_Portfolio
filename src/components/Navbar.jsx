@@ -95,7 +95,6 @@ export default function Navbar({ onOpenBooking, onNavigateHome }) {
                 alt="Shivangi Hun Logo"
                 className="nav-brand-img"
               />
-              <span className="nav-gold-dot" />
             </div>
             <div className="nav-brand-text">
               <div className="nav-brand-name-row">
