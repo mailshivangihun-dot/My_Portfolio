@@ -138,7 +138,7 @@ export default function AdminDashboard({ onExit }) {
           updated_at: nowIso,
         };
         const { error } = await supabase
-          .from('appointments')
+          .from('enquiries')
           .update(updatePayload)
           .eq('id', clientId);
 
@@ -674,8 +674,8 @@ export default function AdminDashboard({ onExit }) {
     let channel = null;
     if (isSupabaseConfigured() && supabase) {
       channel = supabase
-        .channel('appointments-realtime-channel')
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'appointments' }, (payload) => {
+        .channel('enquiries-realtime-channel')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'enquiries' }, (payload) => {
           if (payload.new && payload.new.id) {
             const idStr = String(payload.new.id);
             if (!knownIdsRef.current.has(idStr)) {
@@ -698,10 +698,10 @@ export default function AdminDashboard({ onExit }) {
           }
           fetchAppointments();
         })
-        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'appointments' }, () => {
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'enquiries' }, () => {
           fetchAppointments();
         })
-        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'appointments' }, () => {
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'enquiries' }, () => {
           fetchAppointments();
         })
         .subscribe();
@@ -810,7 +810,7 @@ export default function AdminDashboard({ onExit }) {
         status: item.status || 'pending',
       }));
 
-      const { error } = await supabase.from('appointments').insert(rowsToInsert);
+      const { error } = await supabase.from('enquiries').insert(rowsToInsert);
       if (error) throw error;
 
       localStorage.removeItem('shivangi_appointments');
@@ -833,7 +833,7 @@ export default function AdminDashboard({ onExit }) {
     try {
       if (isSupabaseConfigured() && supabase) {
         const { data, error } = await supabase
-          .from('appointments')
+          .from('enquiries')
           .select('*')
           .order('created_at', { ascending: false });
 
@@ -1014,7 +1014,7 @@ export default function AdminDashboard({ onExit }) {
     try {
       if (isSupabaseConfigured() && supabase) {
         const { error } = await supabase
-          .from('appointments')
+          .from('enquiries')
           .update({ status: newStatus })
           .eq('id', id);
 
@@ -1040,7 +1040,7 @@ export default function AdminDashboard({ onExit }) {
     try {
       if (isSupabaseConfigured() && supabase) {
         const { error } = await supabase
-          .from('appointments')
+          .from('enquiries')
           .update({
             preferred_date: updates.preferredDate,
             time_slot: updates.timeSlot,
@@ -1092,7 +1092,7 @@ export default function AdminDashboard({ onExit }) {
     try {
       if (isSupabaseConfigured() && supabase) {
         const { error } = await supabase
-          .from('appointments')
+          .from('enquiries')
           .delete()
           .eq('id', id);
 

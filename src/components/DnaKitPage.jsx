@@ -156,8 +156,11 @@ Client Notes: ${formData.notes || 'None provided'}`;
 
     try {
       if (isSupabaseConfigured() && supabase) {
-        const { data, error } = await supabase.from('appointments').insert([
+        // Visitors cannot read enquiries back, so the id is created here
+        newAppointment._id = crypto.randomUUID();
+        const { error } = await supabase.from('enquiries').insert([
           {
+            id: newAppointment._id,
             full_name: newAppointment.fullName,
             email: newAppointment.email,
             phone: newAppointment.phone,
@@ -168,15 +171,11 @@ Client Notes: ${formData.notes || 'None provided'}`;
             notes: detailedNotes,
             status: 'pending'
           }
-        ]).select();
+        ]);
 
         if (error) {
           console.error('Supabase MUHDO DNA insertion error:', error);
           throw new Error(error.message || 'Failed to submit booking');
-        }
-
-        if (data && data[0]) {
-          newAppointment._id = data[0].id;
         }
       }
 

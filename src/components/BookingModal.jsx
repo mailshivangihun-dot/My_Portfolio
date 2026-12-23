@@ -90,8 +90,11 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
       };
 
       if (isSupabaseConfigured() && supabase) {
-        const { data, error } = await supabase.from('appointments').insert([
+        // Visitors cannot read enquiries back, so the id is created here
+        newAppointment._id = crypto.randomUUID();
+        const { error } = await supabase.from('enquiries').insert([
           {
+            id: newAppointment._id,
             full_name: newAppointment.fullName,
             email: newAppointment.email,
             phone: newAppointment.phone,
@@ -102,15 +105,11 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
             notes: newAppointment.notes,
             status: 'pending',
           }
-        ]).select();
+        ]);
 
         if (error) {
           console.error('Supabase error inserting appointment:', error);
           throw new Error(error.message || 'Failed to save appointment in Supabase');
-        }
-
-        if (data && data[0]) {
-          newAppointment._id = data[0].id;
         }
       } else {
         newAppointment._id = 'app_' + Date.now();
