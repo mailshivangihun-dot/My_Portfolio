@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { ArrowLeft, Menu, X } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 
 function PortalBrand() {
   return (
@@ -26,7 +26,7 @@ export default function PortalSidebar({
   activePage,
   onNavigate,
   userEmail,
-  onExit,
+  onLogout,
   isOpen,
   onOpenChange,
 }) {
@@ -125,9 +125,9 @@ export default function PortalSidebar({
               {userEmail || 'Shivangi Hun'}
             </span>
           </div>
-          <button type="button" className="portal-exit-btn" onClick={onExit}>
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span>Exit portal</span>
+          <button type="button" className="portal-logout-btn" onClick={() => { onOpenChange(false); onLogout(); }}>
+            <LogOut size={16} aria-hidden="true" />
+            <span>Log out</span>
           </button>
         </div>
       </aside>
