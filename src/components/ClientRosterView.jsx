@@ -3,271 +3,275 @@ import {
   Users,
   Search,
   Phone,
-  Mail,
-  Calendar,
-  Clock,
-  Zap,
-  Leaf,
-  MessageCircle,
-  CheckCircle,
-  AlertCircle,
+  CalendarCheck,
   CalendarPlus,
+  Hourglass,
+  AlertCircle,
+  Loader2,
 } from 'lucide-react';
+import { normalizeWhatsAppPhone } from '../lib/whatsappService';
 import {
-  formatAppointmentDateLabel,
-  formatAppointmentTimeLabel,
-} from '../lib/whatsappService';
+  ClientCell,
+  ListState,
+  PageHeader,
+  PhoneText,
+  PreferredDate,
+  SearchField,
+  SummaryCards,
+  getBooking,
+} from './PortalUI';
+
+function WhatsAppSenderCard({ savedNumber, onSave }) {
+  const [draft, setDraft] = useState(savedNumber);
+  const [syncedNumber, setSyncedNumber] = useState(savedNumber);
+  const [feedback, setFeedback] = useState(null); // { type: 'success' | 'error', text }
+
+  // The booking modal can also change the saved number; keep the field in step.
+  if (savedNumber !== syncedNumber) {
+    setSyncedNumber(savedNumber);
+    setDraft(savedNumber);
+  }
+
+  const hasSavedNumber = Boolean(savedNumber.trim());
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const value = draft.trim();
+    const isClearing = !value && hasSavedNumber;
+
+    // Same minimum length the booking modal requires before sending
+    if (!isClearing && normalizeWhatsAppPhone(value).length < 8) {
+      setFeedback({
+        type: 'error',
+        text: 'Enter a valid number with country code, e.g. +919876543210.',
+      });
+      return;
+    }
+
+    onSave(value);
+    setDraft(value);
+    setFeedback({ type: 'success', text: isClearing ? 'Number removed.' : 'Number saved.' });
+  };
+
+  return (
+    <form
+      className={`roster-card roster-sender ${hasSavedNumber ? '' : 'needs-number'}`}
+      onSubmit={handleSubmit}
+      noValidate
+    >
+      <div className="roster-sender-text">
+        <label htmlFor="roster-sender-number" className="roster-sender-label">
+          WhatsApp sender number
+        </label>
+        <p id="roster-sender-help" className="roster-muted">
+          {hasSavedNumber
+            ? 'Appointment confirmations are sent from this number.'
+            : 'Add the number that appointment confirmations will be sent from.'}
+        </p>
+      </div>
+
+      <div className="roster-sender-controls">
+        <div className="roster-field">
+          <Phone size={16} className="roster-field-icon" aria-hidden="true" />
+          <input
+            id="roster-sender-number"
+            type="tel"
+            autoComplete="tel"
+            className="roster-input"
+            value={draft}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              setFeedback(null);
+            }}
+            placeholder="e.g. +919876543210"
+            aria-describedby="roster-sender-help roster-sender-feedback"
+            aria-invalid={feedback?.type === 'error'}
+          />
+        </div>
+        <button type="submit" className="roster-btn roster-btn-primary">
+          Save number
+        </button>
+        <p
+          id="roster-sender-feedback"
+          className={`roster-sender-feedback ${feedback?.type || ''}`}
+          role="status"
+        >
+          {feedback?.text}
+        </p>
+      </div>
+    </form>
+  );
+}
 
 export default function ClientRosterView({
   confirmedClients,
-  formatTimestamp,
+  isLoading = false,
+  loadError = '',
+  onRetry,
   formatDate,
   practitionerWhatsApp,
   onChangePractitionerWhatsApp,
   onOpenBookAppointment,
   bookedAppointmentsMap = {},
+  notificationStrip = null,
 }) {
   const [rosterSearch, setRosterSearch] = useState('');
 
-  const filteredClients = confirmedClients.filter((client) => {
-    if (!rosterSearch.trim()) return true;
-    const q = rosterSearch.toLowerCase();
+  const query = rosterSearch.trim().toLowerCase();
+  const filteredClients = confirmedClients.filter((client) =>
+    [client.fullName, client.email, client.phone, client.program].some((value) =>
+      (value || '').toLowerCase().includes(query)
+    )
+  );
+
+  const bookedCount = confirmedClients.filter((client) => Boolean(getBooking(client, bookedAppointmentsMap))).length;
+  const hasClients = confirmedClients.length > 0;
+  const countsUnknown = !hasClients && (isLoading || Boolean(loadError));
+
+  const summary = [
+    { label: 'Confirmed clients', value: confirmedClients.length, icon: Users },
+    { label: 'Appointments booked', value: bookedCount, icon: CalendarCheck },
+    { label: 'Awaiting booking', value: confirmedClients.length - bookedCount, icon: Hourglass },
+  ];
+
+  const renderClients = () => {
+    if (!hasClients && loadError) {
+      return (
+        <ListState icon={AlertCircle} title="Could not load clients" text={loadError}>
+          <button type="button" className="roster-btn roster-btn-outline" onClick={onRetry}>
+            Try again
+          </button>
+        </ListState>
+      );
+    }
+    if (!hasClients && isLoading) {
+      return <ListState icon={Loader2} title="Loading clients…" spin />;
+    }
+    if (!hasClients) {
+      return (
+        <ListState
+          icon={Users}
+          title="No confirmed clients yet"
+          text="Set an enquiry's status to Confirmed on the Dashboard and the client will appear here."
+        />
+      );
+    }
+    if (filteredClients.length === 0) {
+      return (
+        <ListState
+          icon={Search}
+          title="No clients match your search"
+          text={`Nothing found for “${rosterSearch.trim()}”.`}
+        >
+          <button
+            type="button"
+            className="roster-btn roster-btn-outline"
+            onClick={() => setRosterSearch('')}
+          >
+            Clear search
+          </button>
+        </ListState>
+      );
+    }
+
     return (
-      (client.fullName || '').toLowerCase().includes(q) ||
-      (client.email || '').toLowerCase().includes(q) ||
-      (client.phone || '').toLowerCase().includes(q) ||
-      (client.program || '').toLowerCase().includes(q)
+      <div
+        className="roster-table-scroll"
+        role="region"
+        aria-labelledby="roster-clients-title"
+        tabIndex={0}
+      >
+        <table className="roster-table">
+          <thead>
+            <tr>
+              <th scope="col">Client</th>
+              <th scope="col">Contact</th>
+              <th scope="col">Program and diet</th>
+              <th scope="col">Preferred date</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredClients.map((client) => (
+              <tr key={client._id}>
+                <th scope="row">
+                  <ClientCell
+                    name={client.fullName}
+                    meta={client.createdAt && `Added ${formatDate(client.createdAt)}`}
+                  />
+                </th>
+                <td>
+                  {client.email && (
+                    <a href={`mailto:${client.email}`} className="roster-email">
+                      {client.email}
+                    </a>
+                  )}
+                  <PhoneText phone={client.phone} />
+                </td>
+                <td>
+                  <span className="roster-cell-main">
+                    {client.program || 'General Consultation'}
+                  </span>
+                  <span className="roster-cell-sub">{client.dietPreference || 'Standard'}</span>
+                </td>
+                <td>
+                  <PreferredDate
+                    preferredDate={client.preferredDate}
+                    booking={getBooking(client, bookedAppointmentsMap)}
+                    formatDate={formatDate}
+                  />
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    className={`roster-btn ${
+                      getBooking(client, bookedAppointmentsMap)
+                        ? 'roster-btn-outline'
+                        : 'roster-btn-primary'
+                    }`}
+                    onClick={() => onOpenBookAppointment(client)}
+                    aria-label={`Book appointment for ${client.fullName || 'unnamed client'}`}
+                  >
+                    <CalendarPlus size={16} aria-hidden="true" />
+                    <span>Book appointment</span>
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     );
-  });
+  };
 
   return (
-    <div className="dash-enquiries-view">
-      {/* Header Banner */}
-      <div className="dashboard-banner">
-        <div>
-          <h1 className="dashboard-title">Client Roster</h1>
-          <p className="dashboard-subtitle">
-            Confirmed clients ready for consultation scheduling and automated WhatsApp appointment booking.
-          </p>
-        </div>
+    <div className="roster-page">
+      <PageHeader
+        title="Client roster"
+        subtitle="Schedule consultations and send WhatsApp confirmations."
+      >
+        {notificationStrip}
+      </PageHeader>
 
-        <div className="dashboard-banner-tag">
-          <Users size={18} color="#4ade80" />
-          <span>{confirmedClients.length} Confirmed {confirmedClients.length === 1 ? 'Client' : 'Clients'}</span>
-        </div>
-      </div>
+      <SummaryCards items={summary} unknown={countsUnknown} />
 
-      {/* Practitioner WhatsApp Sender Configuration Card */}
-      <div className="roster-sender-card">
-        <div className="roster-sender-info">
-          <div className="roster-sender-icon">
-            <MessageCircle size={20} color="#059669" />
-          </div>
-          <div>
-            <h3 className="roster-sender-title">Practitioner WhatsApp Sender Number</h3>
-            <p className="roster-sender-desc">
-              Appointment confirmation messages will be sent automatically from this WhatsApp number.
-            </p>
-          </div>
-        </div>
+      <WhatsAppSenderCard
+        savedNumber={practitionerWhatsApp}
+        onSave={onChangePractitionerWhatsApp}
+      />
 
-        <div className="roster-sender-input-wrap">
-          <div className="roster-phone-field">
-            <Phone size={15} className="roster-phone-icon" />
-            <input
-              type="tel"
-              value={practitionerWhatsApp}
-              onChange={(e) => onChangePractitionerWhatsApp(e.target.value)}
-              placeholder="e.g. +919876543210"
-              className="roster-sender-input"
-              aria-label="Practitioner WhatsApp Phone Number"
-            />
-          </div>
-          {practitionerWhatsApp.trim() ? (
-            <span className="roster-sender-status valid">
-              <CheckCircle size={13} />
-              <span>Ready</span>
-            </span>
-          ) : (
-            <span className="roster-sender-status missing">
-              <AlertCircle size={13} />
-              <span>Required to send</span>
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Search Bar */}
-      <div className="controls-bar" style={{ marginBottom: '22px' }}>
-        <div className="search-box" style={{ flex: 1 }}>
-          <Search size={18} className="search-icon" />
-          <input
-            type="text"
-            placeholder="Search confirmed clients by name, email, phone or program..."
+      <section className="roster-card roster-clients" aria-labelledby="roster-clients-title">
+        <div className="roster-clients-head">
+          <h2 id="roster-clients-title">Confirmed clients</h2>
+          <SearchField
             value={rosterSearch}
-            onChange={(e) => setRosterSearch(e.target.value)}
-            className="search-input"
+            onChange={setRosterSearch}
+            placeholder="Search name, email, phone or program"
+            label="Search confirmed clients by name, email, phone or program"
           />
-          {rosterSearch && (
-            <button
-              type="button"
-              onClick={() => setRosterSearch('')}
-              className="search-clear"
-              aria-label="Clear search"
-            >
-              &times;
-            </button>
-          )}
         </div>
-      </div>
-
-      {/* Confirmed Clients List */}
-      {filteredClients.length === 0 ? (
-        <div className="empty-state">
-          <Users size={48} color="#94a3b8" style={{ marginBottom: '16px' }} />
-          <h3>
-            {confirmedClients.length === 0
-              ? 'No Confirmed Clients Yet'
-              : 'No Confirmed Clients Match Your Search'}
-          </h3>
-          <p>
-            {confirmedClients.length === 0
-              ? 'Update a client enquiry status to "Confirmed" in the Dashboard to add them to your Client Roster.'
-              : 'Try adjusting your search query.'}
-          </p>
-        </div>
-      ) : (
-        <div className="enquiries-list">
-          {filteredClients.map((client) => {
-            const bookedInfo =
-              client.preferredDate && client.timeSlot
-                ? { date: client.preferredDate, time: client.timeSlot }
-                : bookedAppointmentsMap[client._id];
-            const hasPhone = Boolean((client.phone || '').trim());
-
-            return (
-              <div key={client._id} className="enquiry-card status-border-confirmed">
-                {/* Card Header */}
-                <div className="enquiry-card-header">
-                  <div className="client-identity">
-                    <div className="client-avatar">
-                      {(client.fullName || 'C').charAt(0).toUpperCase()}
-                    </div>
-                    <div>
-                      <div className="roster-name-row">
-                        <h3 className="client-name">{client.fullName}</h3>
-                        <span className="roster-confirmed-pill">
-                          <CheckCircle size={12} />
-                          <span>Confirmed</span>
-                        </span>
-                      </div>
-                      <div className="enquiry-timestamp">
-                        Added on {formatTimestamp(client.createdAt)}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="card-header-right">
-                    <button
-                      type="button"
-                      onClick={() => onOpenBookAppointment(client)}
-                      className="roster-book-btn"
-                      title={
-                        hasPhone
-                          ? `Book appointment and send WhatsApp confirmation to ${client.fullName}`
-                          : 'Client phone number missing — click to review'
-                      }
-                    >
-                      <CalendarPlus size={16} />
-                      <span>Book Appointment</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Details Grid */}
-                <div className="enquiry-details-grid">
-                  {/* Contact Details */}
-                  <div className="detail-item">
-                    <span className="detail-label">Contact Details</span>
-                    <div className="contact-actions-row">
-                      {client.email && (
-                        <a
-                          href={`mailto:${client.email}`}
-                          className="contact-pill contact-email"
-                          title="Send Email"
-                        >
-                          <Mail size={14} />
-                          <span>{client.email}</span>
-                        </a>
-                      )}
-
-                      {hasPhone ? (
-                        <span className="contact-pill contact-phone">
-                          <Phone size={14} />
-                          <span>{client.phone}</span>
-                        </span>
-                      ) : (
-                        <span className="contact-pill roster-no-phone">
-                          <AlertCircle size={14} />
-                          <span>No phone number on file</span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Program & Nutrition Baseline */}
-                  <div className="detail-item">
-                    <span className="detail-label">Program & Nutrition Baseline</span>
-                    <div className="chips-row">
-                      <span className="info-chip program-chip">
-                        <Zap size={14} color="#DEC89A" />
-                        <span>{client.program || 'General Consultation'}</span>
-                      </span>
-                      <span className="info-chip diet-chip">
-                        <Leaf size={14} color="#4ade80" />
-                        <span>{client.dietPreference || 'Standard'}</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Preferred Date or Booked Appointment */}
-                  {(bookedInfo || client.preferredDate) && (
-                    <div className="detail-item">
-                      <span className="detail-label">
-                        {bookedInfo ? 'Scheduled Appointment' : 'Preferred Date'}
-                      </span>
-                      <div className="timing-row">
-                        {bookedInfo ? (
-                          <div className="timing-chip roster-booked-chip">
-                            <CheckCircle size={14} color="#059669" />
-                            <span>
-                              {formatAppointmentDateLabel(bookedInfo.date)} at{' '}
-                              {formatAppointmentTimeLabel(bookedInfo.time)}
-                            </span>
-                          </div>
-                        ) : (
-                          <div className="timing-chip">
-                            <Calendar size={14} color="#60a5fa" />
-                            <span>{formatDate(client.preferredDate)}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Notes */}
-                  {client.notes && (
-                    <div className="detail-item detail-notes-full">
-                      <span className="detail-label">Client Training Goals & Roadblocks</span>
-                      <div className="notes-box">"{client.notes}"</div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+        {renderClients()}
+      </section>
     </div>
   );
 }

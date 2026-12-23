@@ -1,0 +1,136 @@
+import React, { useEffect, useRef } from 'react';
+import { ArrowLeft, Menu, X } from 'lucide-react';
+
+function PortalBrand() {
+  return (
+    <div className="portal-brand">
+      <span className="portal-brand-logo">
+        <img src="/sh-logo.png" alt="" />
+      </span>
+      <span className="portal-brand-text">
+        <span className="portal-brand-name">Shivangi Hun</span>
+        <span className="portal-brand-role">Practitioner portal</span>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Full-height portal navigation. Below 900px it becomes an off-canvas menu
+ * opened from a compact bar.
+ *
+ * navItems: [{ id, label, icon, count, countLabel }]
+ */
+export default function PortalSidebar({
+  navItems,
+  activePage,
+  onNavigate,
+  userEmail,
+  onExit,
+  isOpen,
+  onOpenChange,
+}) {
+  const menuButtonRef = useRef(null);
+  const closeButtonRef = useRef(null);
+
+  // While the mobile menu is open: move focus in, close on Escape or when the
+  // viewport grows to desktop size, and return focus to the menu button after.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const menuButton = menuButtonRef.current;
+    const desktop = window.matchMedia('(min-width: 901px)');
+    const close = () => onOpenChange(false);
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') close();
+    };
+
+    closeButtonRef.current?.focus();
+    document.addEventListener('keydown', handleKeyDown);
+    desktop.addEventListener('change', close);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      desktop.removeEventListener('change', close);
+      menuButton?.focus();
+    };
+  }, [isOpen, onOpenChange]);
+
+  return (
+    <>
+      <div className="portal-mobile-bar">
+        <PortalBrand />
+        <button
+          ref={menuButtonRef}
+          type="button"
+          className="portal-icon-btn"
+          onClick={() => onOpenChange(true)}
+          aria-label="Open menu"
+          aria-expanded={isOpen}
+          aria-controls="portal-sidebar"
+        >
+          <Menu size={22} aria-hidden="true" />
+        </button>
+      </div>
+
+      {isOpen && (
+        <div className="portal-sidebar-backdrop" onClick={() => onOpenChange(false)} />
+      )}
+
+      <aside
+        id="portal-sidebar"
+        className={`portal-sidebar ${isOpen ? 'open' : ''}`}
+        aria-label="Practitioner portal"
+      >
+        <div className="portal-sidebar-head">
+          <PortalBrand />
+          <button
+            ref={closeButtonRef}
+            type="button"
+            className="portal-icon-btn portal-sidebar-close"
+            onClick={() => onOpenChange(false)}
+            aria-label="Close menu"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+
+        <nav className="portal-nav" aria-label="Portal navigation">
+          {navItems.map(({ id, label, icon: Icon, count, countLabel }) => (
+            <button
+              key={id}
+              type="button"
+              className={`portal-nav-btn ${activePage === id ? 'active' : ''}`}
+              aria-current={activePage === id ? 'page' : undefined}
+              aria-label={`${label}, ${count} ${countLabel}`}
+              onClick={() => {
+                onNavigate(id);
+                onOpenChange(false);
+              }}
+            >
+              <Icon size={18} aria-hidden="true" />
+              <span>{label}</span>
+              <span className="portal-nav-count" title={`${count} ${countLabel}`}>
+                {count}
+              </span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="portal-sidebar-footer">
+          <div className="portal-user">
+            <span className="portal-user-avatar" aria-hidden="true">
+              {(userEmail || 'S').charAt(0).toUpperCase()}
+            </span>
+            <span className="portal-user-email" title={userEmail || undefined}>
+              {userEmail || 'Shivangi Hun'}
+            </span>
+          </div>
+          <button type="button" className="portal-exit-btn" onClick={onExit}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Exit portal</span>
+          </button>
+        </div>
+      </aside>
+    </>
+  );
+}

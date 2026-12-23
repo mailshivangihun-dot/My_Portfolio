@@ -4,8 +4,6 @@ import {
   ShieldCheck,
   RefreshCw,
   Search,
-  Filter,
-  Phone,
   Mail,
   Calendar,
   Clock,
@@ -14,42 +12,43 @@ import {
   CheckCircle,
   AlertCircle,
   ArrowLeft,
-  Leaf,
   Eye,
   EyeOff,
   MessageCircle,
-  FileSpreadsheet,
-  Zap,
   X,
   LogIn,
-  LogOut,
   UserCheck,
   UploadCloud,
-  Sparkles,
   BookOpen,
   Images,
   Star,
   Plus,
   Edit3,
-  ImageIcon,
-  ExternalLink,
   Globe,
   Package,
   RotateCcw,
   Dna,
-  Bell,
-  BellRing,
   BellOff,
-  Truck,
   MapPin,
-  Copy,
-  Check,
   LayoutDashboard,
-  Users
+  Users,
+  Loader2,
 } from 'lucide-react';
 import './AdminDashboard.css';
 import ClientRosterView from './ClientRosterView';
 import CalendarView from './CalendarView';
+import PortalSidebar from './PortalSidebar';
+import NotificationStrip from './NotificationStrip';
+import EnquiryTable from './EnquiryTable';
+import {
+  FilterButtons,
+  ListState,
+  PageHeader,
+  PreferredDate,
+  SearchField,
+  SummaryCards,
+  getBooking,
+} from './PortalUI';
 import BookAppointmentModal from './BookAppointmentModal';
 import {
   getSavedPractitionerWhatsApp,
@@ -94,6 +93,7 @@ export default function AdminDashboard({ onExit }) {
   // Appointments state
   const [appointments, setAppointments] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [fetchError, setFetchError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -106,6 +106,7 @@ export default function AdminDashboard({ onExit }) {
 
   // Sidebar navigation state: 'dashboard' | 'client-roster'
   const [sidebarPage, setSidebarPage] = useState('dashboard');
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   // Client Roster & WhatsApp Appointment Booking state
   const [practitionerWhatsApp, setPractitionerWhatsApp] = useState(() =>
@@ -895,6 +896,7 @@ export default function AdminDashboard({ onExit }) {
       setFetchError(err.message || 'Could not load appointment enquiries');
     } finally {
       setIsLoading(false);
+      setHasLoadedOnce(true);
     }
   };
 
@@ -1941,93 +1943,195 @@ export default function AdminDashboard({ onExit }) {
   // ==========================================
   // RENDER: UNLOCKED DASHBOARD
   // ==========================================
+  // ---- Dashboard page data for the shared portal components ----
+  const dashboardTabs = [
+    { id: 'enquiries', label: 'Client enquiries', icon: UserCheck, count: totalCount },
+    { id: 'dna-bookings', label: 'DNA kit enquiries', icon: Dna, count: dnaTotalCount },
+    { id: 'stories', label: 'My stories', icon: BookOpen, count: storiesList.length },
+    { id: 'programs', label: 'Packages and programs', icon: Package, count: programsList.length },
+  ];
+
+  const hasEnquiryFilters = Boolean(searchQuery) || statusFilter !== 'all' || programFilter !== 'all';
+  const hasDnaFilters = Boolean(dnaSearchQuery) || dnaStatusFilter !== 'all';
+  const countsUnknown = appointments.length === 0 && (!hasLoadedOnce || Boolean(fetchError));
+
+  const enquiryRows = filteredAppointments.map((app) => {
+    // Sanitize phone for WhatsApp
+    const cleanPhone = (app.phone || '').replace(/[^\d]/g, '');
+    const status = app.status || 'pending';
+    return {
+      id: app._id,
+      name: app.fullName,
+      received: `Received ${formatTimestamp(app.createdAt)}`,
+      email: app.email,
+      mailtoUrl: `mailto:${app.email}?subject=Nutrition%20Enquiry%20-%20Shivangi%20Hun%20Nutrition&body=Dear%20${encodeURIComponent(app.fullName || 'Athlete')},%0A%0AThank%20you%20for%20reaching%20out%20to%20Shivangi%20Hun%20Nutrition.%0A%0AWe%20have%20received%20your%20inquiry%20for%20the%20${encodeURIComponent(app.program || 'Nutrition')}%20program.`,
+      phone: app.phone,
+      waUrl: cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=Hi%20${encodeURIComponent(app.fullName || '')},%20this%20is%20Shivangi%20Hun's%20clinical%20team%20regarding%20your%20enquiry.`
+        : null,
+      program: app.program || 'General Enquiry',
+      programDetail: app.dietPreference || 'Standard',
+      date: (
+        <PreferredDate
+          preferredDate={app.preferredDate}
+          booking={getBooking(app, bookedAppointmentsMap)}
+          formatDate={formatDate}
+          flagPassed={status !== 'completed' && status !== 'cancelled'}
+        />
+      ),
+      status,
+      notes: app.notes ? (
+        <p><strong>Goals and roadblocks:</strong> {app.notes}</p>
+      ) : null,
+      deleteLabel: app.fullName,
+    };
+  });
+
+  const dnaRows = filteredDnaBookings.map((app) => {
+    const details = parseDnaOrder(app);
+    const cleanPhone = (app.phone || '').replace(/[^\d]/g, '');
+    const waText = `Hi ${app.fullName || ''}, this is Shivangi Hun's team regarding your MUHDO DNA Kit Enquiry (${details.orderRef}). Your kit is reserved for collection and payment at the Centre for Sports Science (CSS), Gate No. 8, Sree Kanteerava Stadium.`;
+    const hasNotes = details.focusAreas.length > 0 || details.shippingAddress || details.clientNotes;
+    return {
+      id: app._id,
+      name: app.fullName,
+      received: `Received ${formatTimestamp(app.createdAt)}`,
+      reference: details.orderRef,
+      email: app.email,
+      mailtoUrl: `mailto:${app.email}?subject=MUHDO%20DNA%20Kit%20Enquiry%20${encodeURIComponent(details.orderRef)}&body=Dear%20${encodeURIComponent(app.fullName || 'Athlete')},%0A%0AWe%20have%20received%20your%20MUHDO%20DNA%20Kit%20enquiry%20(${encodeURIComponent(details.orderRef)}).`,
+      phone: app.phone,
+      waUrl: cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`
+        : null,
+      program: details.profileFocus || 'General Fitness',
+      date: (
+        <PreferredDate
+          preferredDate={details.preferredSlot}
+          booking={getBooking(app, bookedAppointmentsMap)}
+          formatDate={formatDate}
+          flagPassed={false}
+        />
+      ),
+      status: app.status || 'pending',
+      notes: hasNotes ? (
+        <>
+          {details.focusAreas.length > 0 && (
+            <p><strong>Focus areas:</strong> {details.focusAreas.join(', ')}</p>
+          )}
+          {details.clientNotes && (
+            <p><strong>Notes and requirements:</strong> {details.clientNotes}</p>
+          )}
+          {details.shippingAddress && (
+            <p><strong>Legacy address recorded earlier:</strong> {details.shippingAddress}</p>
+          )}
+        </>
+      ) : null,
+      deleteLabel: `${app.fullName} (Enquiry ${details.orderRef})`,
+    };
+  });
+
+  // Loading, error, empty or no-results state; null when there are rows to show
+  const renderEnquiryState = ({ rows, total, hasFilters, onReset, icon, emptyTitle, emptyText }) => {
+    if (rows.length > 0) return null;
+    if (total === 0 && !hasLoadedOnce) {
+      return <ListState icon={Loader2} title="Loading enquiries…" spin />;
+    }
+    if (total === 0 && fetchError) {
+      return (
+        <ListState icon={AlertCircle} title="Could not load enquiries" text={fetchError}>
+          <button type="button" className="roster-btn roster-btn-outline" onClick={fetchAppointments}>
+            Try again
+          </button>
+        </ListState>
+      );
+    }
+    if (total > 0 && hasFilters) {
+      return (
+        <ListState
+          icon={Search}
+          title="No enquiries match your filters"
+          text="Try a different search or status."
+        >
+          <button type="button" className="roster-btn roster-btn-outline" onClick={onReset}>
+            Reset filters
+          </button>
+        </ListState>
+      );
+    }
+    return <ListState icon={icon} title={emptyTitle} text={emptyText} />;
+  };
+
+  // Shown above existing rows when a background refresh fails
+  const refreshErrorBanner = fetchError && appointments.length > 0 ? (
+    <div className="portal-alert" role="alert">
+      <AlertCircle size={18} aria-hidden="true" />
+      <span>Could not refresh enquiries: {fetchError}</span>
+      <button type="button" className="roster-btn roster-btn-outline" onClick={fetchAppointments}>
+        Retry
+      </button>
+    </div>
+  ) : null;
+
+  const navItems = [
+    {
+      id: 'dashboard',
+      label: 'Dashboard',
+      icon: LayoutDashboard,
+      count: pendingCount + dnaPendingCount,
+      countLabel: 'pending enquiries',
+    },
+    {
+      id: 'client-roster',
+      label: 'Client roster',
+      icon: Users,
+      count: confirmedRosterClients.length,
+      countLabel: 'confirmed clients',
+    },
+    {
+      id: 'calendar',
+      label: 'Calendar',
+      icon: Calendar,
+      count: scheduledCalendarCount,
+      countLabel: 'scheduled appointments',
+    },
+  ];
+
+  const showNotificationStrip = notificationPermission !== 'granted' && !dismissedNotifBanner;
+  const notificationStrip = showNotificationStrip ? (
+    <NotificationStrip
+      permission={notificationPermission}
+      onTurnOn={requestNotificationPermission}
+      onTest={() =>
+        triggerBrowserNotification(
+          {
+            fullName: 'Demo Athlete',
+            program: 'MUHDO DNA Test (187+ Genetic Insights)',
+          },
+          true
+        )
+      }
+      onShowHelp={() => setShowPermissionGuide(true)}
+      onDismiss={() => setDismissedNotifBanner(true)}
+    />
+  ) : null;
+
   return (
     <div className="dashboard-root">
 
-      {/* Top Navigation Bar */}
-      <header className="dashboard-navbar">
-        <div className="dashboard-nav-container">
-
-          <div className="dashboard-brand-wrap">
-            <div className="dashboard-brand-logo">
-              <img
-                src="/sh-logo.png"
-                alt="Shivangi Hun Logo"
-                className="dashboard-brand-img"
-              />
-            </div>
-            <div>
-              <div className="dashboard-brand-title">
-                Shivangi Hun <span className="clinic-badge">Practitioner Portal</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="dashboard-top-actions">
-            {/* Authenticated user badge */}
-            <div className="dash-user-badge">
-              <div className="dash-user-avatar">
-                {currentUser?.email ? currentUser.email.charAt(0).toUpperCase() : 'S'}
-              </div>
-              <div className="dash-user-info">
-                <span className="dash-user-role">Practitioner</span>
-                <span className="dash-user-email" title={currentUser?.email || ''}>
-                  {currentUser?.email || 'Shivangi Hun'}
-                </span>
-              </div>
-            </div>
-
-            <button
-              onClick={onExit}
-              className="dash-btn dash-btn-exit"
-              title="Exit Dashboard and Return to Website"
-            >
-              <ArrowLeft size={16} />
-              <span>Exit Portal</span>
-            </button>
-          </div>
-
-        </div>
-      </header>
-
       {/* Dashboard Shell: Sidebar + Main Content */}
       <div className="dashboard-shell">
-        <aside className="dashboard-sidebar" aria-label="Portal Navigation">
-          <div className="sidebar-section-label">Navigation</div>
-          <nav className="sidebar-nav">
-            <button
-              type="button"
-              className={`sidebar-nav-btn ${sidebarPage === 'dashboard' ? 'active' : ''}`}
-              onClick={() => setSidebarPage('dashboard')}
-            >
-              <LayoutDashboard size={18} />
-              <span>Dashboard</span>
-            </button>
-
-            <button
-              type="button"
-              className={`sidebar-nav-btn ${sidebarPage === 'client-roster' ? 'active' : ''}`}
-              onClick={() => setSidebarPage('client-roster')}
-            >
-              <Users size={18} />
-              <span>Client Roster</span>
-              <span className="sidebar-nav-count">{confirmedRosterClients.length}</span>
-            </button>
-
-            <button
-              type="button"
-              className={`sidebar-nav-btn ${sidebarPage === 'calendar' ? 'active' : ''}`}
-              onClick={() => setSidebarPage('calendar')}
-            >
-              <Calendar size={18} />
-              <span>Calendar</span>
-              <span className="sidebar-nav-count">{scheduledCalendarCount}</span>
-            </button>
-          </nav>
-        </aside>
+        <PortalSidebar
+          navItems={navItems}
+          activePage={sidebarPage}
+          onNavigate={setSidebarPage}
+          userEmail={currentUser?.email}
+          onExit={onExit}
+          isOpen={isMobileNavOpen}
+          onOpenChange={setIsMobileNavOpen}
+        />
 
         {/* Main Dashboard Content */}
-        <main className="dashboard-main dashboard-content-area">
+        <main className="dashboard-main dashboard-content-area" inert={isMobileNavOpen}>
 
           {/* Action toast message */}
           {actionMessage && (
@@ -2037,87 +2141,9 @@ export default function AdminDashboard({ onExit }) {
             </div>
           )}
 
-          {/* Notification Permission Request Banner */}
-          {notificationPermission === 'default' && !dismissedNotifBanner && (
-            <div className="dash-notif-banner">
-              <div className="dash-notif-banner-left">
-                <div className="dash-notif-banner-icon">
-                  <Bell size={22} color="#DEC89A" />
-                </div>
-                <div className="dash-notif-banner-text">
-                  <strong className="dash-notif-banner-title">
-                    Enable Real-Time Browser Desktop Notifications
-                  </strong>
-                  <p className="dash-notif-banner-desc">
-                    Stay updated instantly with desktop alerts and chime audio whenever a client books a MUHDO DNA Kit or submits a Consultation Enquiry.
-                  </p>
-                </div>
-              </div>
-              <div className="dash-notif-banner-actions">
-                <button
-                  type="button"
-                  onClick={requestNotificationPermission}
-                  className="dash-btn-primary dash-btn-sm"
-                >
-                  <Bell size={15} />
-                  <span>Allow Notifications</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    triggerBrowserNotification(
-                      {
-                        fullName: 'Demo Athlete',
-                        program: 'MUHDO DNA Test (187+ Genetic Insights)',
-                      },
-                      true
-                    )
-                  }
-                  className="dash-btn dash-btn-sm dash-btn-secondary"
-                  title="Send a sample test notification right now"
-                >
-                  <Sparkles size={14} />
-                  <span>Test Alert</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDismissedNotifBanner(true)}
-                  className="dash-notif-banner-close"
-                  title="Dismiss banner"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* If notifications are blocked by the browser */}
-          {notificationPermission === 'denied' && (
-            <div className="dash-notif-banner dash-notif-banner-blocked">
-              <div className="dash-notif-banner-left">
-                <div className="dash-notif-banner-icon" style={{ background: 'rgba(239, 68, 68, 0.2)', borderColor: 'rgba(239, 68, 68, 0.4)' }}>
-                  <BellOff size={22} color="#f87171" />
-                </div>
-                <div className="dash-notif-banner-text">
-                  <strong className="dash-notif-banner-title" style={{ color: '#fca5a5' }}>
-                    Desktop Notifications Are Blocked in Your Browser
-                  </strong>
-                  <p className="dash-notif-banner-desc">
-                    Chrome or your browser has notifications set to "Block" for this site. Click "How to Allow" to enable alerts in 2 clicks.
-                  </p>
-                </div>
-              </div>
-              <div className="dash-notif-banner-actions">
-                <button
-                  type="button"
-                  onClick={() => setShowPermissionGuide(true)}
-                  className="dash-btn-primary dash-btn-sm"
-                  style={{ background: '#b91c1c', borderColor: '#ef4444' }}
-                >
-                  <span>How to Allow</span>
-                </button>
-              </div>
-            </div>
+          {/* Booking alerts prompt (Dashboard and Client Roster show it in their headers) */}
+          {notificationStrip && sidebarPage === 'calendar' && (
+            <div className="notif-strip-row">{notificationStrip}</div>
           )}
 
           {/* Permission Help Modal */}
@@ -2234,12 +2260,15 @@ export default function AdminDashboard({ onExit }) {
           {sidebarPage === 'client-roster' && (
             <ClientRosterView
               confirmedClients={confirmedRosterClients}
-              formatTimestamp={formatTimestamp}
+              isLoading={isLoading || !hasLoadedOnce}
+              loadError={fetchError}
+              onRetry={fetchAppointments}
               formatDate={formatDate}
               practitionerWhatsApp={practitionerWhatsApp}
               onChangePractitionerWhatsApp={handlePractitionerWhatsAppChange}
               onOpenBookAppointment={(client) => setBookingModalClient(client)}
               bookedAppointmentsMap={bookedAppointmentsMap}
+              notificationStrip={notificationStrip}
             />
           )}
 
@@ -2254,1048 +2283,524 @@ export default function AdminDashboard({ onExit }) {
           {/* Dashboard View (Existing Tabs & Content) */}
           {sidebarPage === 'dashboard' && (
             <>
-              {/* Practitioner Portal Navigation Tabs */}
-              <div className="dash-tabs-bar">
-                <button
-                  className={`dash-tab-btn ${activeTab === 'enquiries' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('enquiries')}
+              <div className="roster-page">
+                <PageHeader
+                  title="Dashboard"
+                  subtitle="Manage enquiries, stories and the packages on your website."
                 >
-                  <UserCheck size={18} />
-                  <span>Client Enquiries</span>
-                  <span className="dash-tab-count">{generalEnquiries.length}</span>
-                </button>
+                  {notificationStrip}
+                </PageHeader>
 
-                <button
-                  className={`dash-tab-btn ${activeTab === 'dna-bookings' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('dna-bookings')}
-                >
-                  <Dna size={18} />
-                  <span>DNA Kit Enquiries</span>
-                  <span className="dash-tab-count">{dnaBookings.length}</span>
-                </button>
+                <nav className="portal-tabs" aria-label="Dashboard sections">
+                  {dashboardTabs.map(({ id, label, icon: Icon, count }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`portal-tab ${activeTab === id ? 'active' : ''}`}
+                      aria-current={activeTab === id ? 'true' : undefined}
+                      onClick={() => setActiveTab(id)}
+                    >
+                      <Icon size={16} aria-hidden="true" />
+                      <span>{label}</span>
+                      <span className="portal-tab-count">{count}</span>
+                    </button>
+                  ))}
+                </nav>
 
-                <button
-                  className={`dash-tab-btn ${activeTab === 'stories' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('stories')}
-                >
-                  <BookOpen size={18} />
-                  <span>My Stories Management</span>
-                  <span className="dash-tab-count">{storiesList.length}</span>
-                </button>
-
-                <button
-                  className={`dash-tab-btn ${activeTab === 'programs' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('programs')}
-                >
-                  <Sparkles size={18} />
-                  <span>Packages & Programs</span>
-                  <span className="dash-tab-count">{programsList.length}</span>
-                </button>
-              </div>
-
-              {/* Client Enquiries View */}
-              {activeTab === 'enquiries' && (
-                <div className="dash-enquiries-view">
-
-                  {/* Dashboard Title & Overview Banner */}
-                  <div className="dashboard-banner">
-                    <div>
-                      <h1 className="dashboard-title">Client Enquiries & Intakes</h1>
-                    </div>
-                  </div>
-
-                  {/* KPI Metrics Cards */}
-                  <div className="metrics-grid">
-
-                    <div className="metric-card metric-card-total">
-                      <div className="metric-icon-box">
-                        <User size={22} color="#DEC89A" />
-                      </div>
-                      <div>
-                        <div className="metric-label">Total Enquiries</div>
-                        <div className="metric-number">{totalCount}</div>
-                      </div>
-                    </div>
-
-                    <div className="metric-card metric-card-pending">
-                      <div className="metric-icon-box" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b' }}>
-                        <Clock size={22} />
-                      </div>
-                      <div>
-                        <div className="metric-label">Pending Review</div>
-                        <div className="metric-number">{pendingCount}</div>
-                      </div>
-                    </div>
-
-                    <div className="metric-card metric-card-contacted">
-                      <div className="metric-icon-box" style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#3b82f6' }}>
-                        <MessageCircle size={22} />
-                      </div>
-                      <div>
-                        <div className="metric-label">Contacted / In Progress</div>
-                        <div className="metric-number">{contactedCount}</div>
-                      </div>
-                    </div>
-
-                    <div className="metric-card metric-card-confirmed">
-                      <div className="metric-icon-box" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
-                        <CheckCircle size={22} />
-                      </div>
-                      <div>
-                        <div className="metric-label">Confirmed Enquiries</div>
-                        <div className="metric-number">{confirmedCount}</div>
-                      </div>
-                    </div>
-
-                  </div>
-
-                  {/* Filters and Search Bar */}
-                  <div className="filter-toolbar">
-
-                    {/* Search Input */}
-                    <div className="search-box">
-                      <Search size={18} className="search-icon" />
-                      <input
-                        type="text"
-                        placeholder="Search by client name, email, phone or goals..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="search-input"
-                      />
-                      {searchQuery && (
-                        <button
-                          className="search-clear-btn"
-                          onClick={() => setSearchQuery('')}
-                          title="Clear search"
-                        >
-                          <X size={16} />
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Status Filter Buttons */}
-                    <div className="status-filter-pills">
-                      {['all', 'pending', 'contacted', 'confirmed', 'completed'].map((status) => (
-                        <button
-                          key={status}
-                          className={`filter-pill ${statusFilter === status ? 'active' : ''}`}
-                          onClick={() => setStatusFilter(status)}
-                        >
-                          {status.charAt(0).toUpperCase() + status.slice(1)}
-                        </button>
-                      ))}
-                    </div>
-
-                    {/* Program Select Filter */}
-                    {uniquePrograms.length > 0 && (
-                      <div className="program-select-wrapper">
-                        <Filter size={16} className="filter-icon" />
-                        <select
-                          value={programFilter}
-                          onChange={(e) => setProgramFilter(e.target.value)}
-                          className="program-select"
-                        >
-                          <option value="all">All Programs ({appointments.length})</option>
-                          {uniquePrograms.map((prog) => (
-                            <option key={prog} value={prog}>
-                              {prog}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
-
-                  </div>
-
-                  {/* Enquiries List */}
-                  {fetchError && (
-                    <div className="dashboard-error-banner" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '10px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%' }}>
-                        <AlertCircle size={20} style={{ flexShrink: 0 }} />
-                        <div style={{ flex: 1 }}>
-                          <strong>Notice:</strong> {fetchError}
+                {/* Client Enquiries */}
+                {activeTab === 'enquiries' && (
+                  <>
+                    <SummaryCards
+                      unknown={countsUnknown}
+                      items={[
+                        { label: 'Total enquiries', value: totalCount, icon: User },
+                        { label: 'Pending review', value: pendingCount, icon: Clock },
+                        { label: 'Contacted', value: contactedCount, icon: MessageCircle },
+                        { label: 'Confirmed', value: confirmedCount, icon: CheckCircle },
+                      ]}
+                    />
+                    {refreshErrorBanner}
+                    <section className="roster-card roster-clients" aria-labelledby="enquiries-title">
+                      <div className="roster-clients-head">
+                        <h2 id="enquiries-title">Client enquiries</h2>
+                        <SearchField
+                          value={searchQuery}
+                          onChange={setSearchQuery}
+                          placeholder="Search name, email, phone or goals"
+                          label="Search enquiries by client name, email, phone, program or goals"
+                        />
+                        <div className="portal-filter-row">
+                          <FilterButtons
+                            label="Filter by status"
+                            value={statusFilter}
+                            onChange={setStatusFilter}
+                            options={[
+                              { id: 'all', label: 'All' },
+                              { id: 'pending', label: 'Pending' },
+                              { id: 'contacted', label: 'Contacted' },
+                              { id: 'confirmed', label: 'Confirmed' },
+                              { id: 'completed', label: 'Completed' },
+                            ]}
+                          />
+                          {uniquePrograms.length > 0 && (
+                            <select
+                              value={programFilter}
+                              onChange={(e) => setProgramFilter(e.target.value)}
+                              className="portal-select"
+                              aria-label="Filter by program"
+                            >
+                              <option value="all">All programs</option>
+                              {uniquePrograms.map((prog) => (
+                                <option key={prog} value={prog}>
+                                  {prog}
+                                </option>
+                              ))}
+                            </select>
+                          )}
                         </div>
-                        <button
-                          onClick={fetchAppointments}
-                          className="dash-btn"
-                          style={{ background: '#b91c1c', borderColor: '#ef4444', color: '#fff', padding: '6px 14px' }}
-                        >
-                          <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
-                          <span>Retry</span>
-                        </button>
                       </div>
-                    </div>
-                  )}
-
-                  {isLoading ? (
-                    <div className="dashboard-loading">
-                      <RefreshCw size={36} className="animate-spin" color="#DEC89A" />
-                      <p>Loading consultation enquiries...</p>
-                    </div>
-                  ) : filteredAppointments.length === 0 ? (
-                    <div className="dashboard-empty-state">
-                      <User size={54} color="#64748b" />
-                      <h3>No enquiries found</h3>
-                      <p>
-                        {searchQuery || statusFilter !== 'all' || programFilter !== 'all'
-                          ? 'No appointments matched your search filters. Try resetting the filters.'
-                          : 'No enquiries have been submitted yet. They will appear here immediately once a client fills the enquiry form.'}
-                      </p>
-                      {(searchQuery || statusFilter !== 'all' || programFilter !== 'all') && (
-                        <button
-                          onClick={() => {
-                            setSearchQuery('');
-                            setStatusFilter('all');
-                            setProgramFilter('all');
-                          }}
-                          className="dash-btn dash-btn-secondary"
-                          style={{ marginTop: '16px' }}
-                        >
-                          Reset Filters
-                        </button>
+                      {renderEnquiryState({
+                        rows: enquiryRows,
+                        total: totalCount,
+                        hasFilters: hasEnquiryFilters,
+                        onReset: () => {
+                          setSearchQuery('');
+                          setStatusFilter('all');
+                          setProgramFilter('all');
+                        },
+                        icon: User,
+                        emptyTitle: 'No enquiries yet',
+                        emptyText: 'Enquiries appear here as soon as a client submits the enquiry form.',
+                      }) || (
+                        <EnquiryTable
+                          labelledBy="enquiries-title"
+                          rows={enquiryRows}
+                          programHeading="Program and diet"
+                          dateHeading="Preferred date"
+                          statusOptions={[
+                            { value: 'pending', label: 'Pending review' },
+                            { value: 'contacted', label: 'Contacted' },
+                            { value: 'confirmed', label: 'Confirmed' },
+                            { value: 'completed', label: 'Completed' },
+                            { value: 'cancelled', label: 'Cancelled' },
+                          ]}
+                          onStatusChange={handleStatusChange}
+                          onDelete={handleDeleteAppointment}
+                        />
                       )}
-                    </div>
-                  ) : (
-                    <div className="enquiries-list">
-                      {filteredAppointments.map((app) => {
-                        // Sanitize phone for WhatsApp
-                        const cleanPhone = (app.phone || '').replace(/[^\d]/g, '');
-                        const waUrl = cleanPhone
-                          ? `https://wa.me/${cleanPhone}?text=Hi%20${encodeURIComponent(app.fullName || '')},%20this%20is%20Shivangi%20Hun's%20clinical%20team%20regarding%20your%20enquiry.`
-                          : null;
+                    </section>
+                  </>
+                )}
 
-                        const mailtoUrl = `mailto:${app.email}?subject=Nutrition%20Enquiry%20-%20Shivangi%20Hun%20Nutrition&body=Dear%20${encodeURIComponent(app.fullName || 'Athlete')},%0A%0AThank%20you%20for%20reaching%20out%20to%20Shivangi%20Hun%20Nutrition.%0A%0AWe%20have%20received%20your%20inquiry%20for%20the%20${encodeURIComponent(app.program || 'Nutrition')}%20program.`;
+                {/* DNA Kit Enquiries */}
+                {activeTab === 'dna-bookings' && (
+                  <>
+                    <SummaryCards
+                      unknown={countsUnknown}
+                      items={[
+                        { label: 'Total enquiries', value: dnaTotalCount, icon: Dna },
+                        { label: 'Pending collection', value: dnaPendingCount, icon: Clock },
+                        { label: 'Contacted', value: dnaContactedCount, icon: MessageCircle },
+                        { label: 'Collected and paid', value: dnaConfirmedCount, icon: MapPin },
+                        { label: 'Completed', value: dnaCompletedCount, icon: CheckCircle },
+                      ]}
+                    />
+                    {refreshErrorBanner}
+                    <section className="roster-card roster-clients" aria-labelledby="dna-title">
+                      <div className="roster-clients-head">
+                        <div className="portal-section-heading">
+                          <h2 id="dna-title">DNA kit enquiries</h2>
+                          <p className="roster-muted">
+                            Kits are collected and paid for in person at the Centre for Sports Science
+                            (CSS), Gate No. 8, Sree Kanteerava Stadium, Kasturba Road, Sampangi Rama
+                            Nagar, Bengaluru, Karnataka 560001. Genetic data is confidential.
+                          </p>
+                        </div>
+                        <SearchField
+                          value={dnaSearchQuery}
+                          onChange={setDnaSearchQuery}
+                          placeholder="Search name, phone or reference"
+                          label="Search DNA kit enquiries by client name, email, phone or reference"
+                        />
+                        <div className="portal-filter-row">
+                          <FilterButtons
+                            label="Filter by status"
+                            value={dnaStatusFilter}
+                            onChange={setDnaStatusFilter}
+                            options={[
+                              { id: 'all', label: 'All' },
+                              { id: 'pending', label: 'Pending collection' },
+                              { id: 'contacted', label: 'Contacted' },
+                              { id: 'confirmed', label: 'Collected and paid' },
+                              { id: 'completed', label: 'Completed' },
+                            ]}
+                          />
+                        </div>
+                      </div>
+                      {renderEnquiryState({
+                        rows: dnaRows,
+                        total: dnaTotalCount,
+                        hasFilters: hasDnaFilters,
+                        onReset: () => {
+                          setDnaSearchQuery('');
+                          setDnaStatusFilter('all');
+                        },
+                        icon: Dna,
+                        emptyTitle: 'No DNA kit enquiries yet',
+                        emptyText: 'They appear here as soon as a client submits a MUHDO DNA kit enquiry.',
+                      }) || (
+                        <EnquiryTable
+                          labelledBy="dna-title"
+                          rows={dnaRows}
+                          programHeading="Athlete profile"
+                          dateHeading="Preferred slot"
+                          statusOptions={[
+                            { value: 'pending', label: 'Pending collection' },
+                            { value: 'contacted', label: 'Contacted / scheduled' },
+                            { value: 'confirmed', label: 'Collected and paid' },
+                            { value: 'completed', label: 'Completed' },
+                            { value: 'cancelled', label: 'Cancelled' },
+                          ]}
+                          onStatusChange={handleStatusChange}
+                          onDelete={handleDeleteAppointment}
+                          onCopyReference={(reference, id) => handleCopy(reference, id, 'ref')}
+                          copiedId={copiedRefId}
+                        />
+                      )}
+                    </section>
+                  </>
+                )}
 
-                        const status = app.status || 'pending';
+                {/* My Stories */}
+                {activeTab === 'stories' && (
+                  <>
+                    <SummaryCards
+                      items={[
+                        { label: 'Total stories', value: storiesList.length, icon: BookOpen },
+                        {
+                          label: 'Published',
+                          value: storiesList.filter((s) => s.published !== false).length,
+                          icon: CheckCircle,
+                        },
+                        {
+                          label: 'Drafts',
+                          value: storiesList.filter((s) => s.published === false).length,
+                          icon: Clock,
+                        },
+                      ]}
+                    />
+                    <section className="roster-card roster-clients" aria-labelledby="stories-title">
+                      <div className="roster-clients-head">
+                        <div className="portal-section-heading">
+                          <h2 id="stories-title">My stories</h2>
+                          <p className="roster-muted">
+                            Athlete stories and case studies shown on your website.
+                          </p>
+                        </div>
+                        <div className="portal-section-actions">
+                          <button
+                            type="button"
+                            onClick={onExit}
+                            className="roster-btn roster-btn-outline"
+                          >
+                            <Globe size={16} aria-hidden="true" />
+                            <span>View on site</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleOpenNewStory}
+                            className="roster-btn roster-btn-primary"
+                          >
+                            <Plus size={16} aria-hidden="true" />
+                            <span>Write new story</span>
+                          </button>
+                        </div>
+                        <div className="portal-filter-row">
+                          <FilterButtons
+                            label="Filter by category"
+                            value={storyCategoryFilter}
+                            onChange={setStoryCategoryFilter}
+                            options={storyCategories.map((cat) => ({
+                              id: cat,
+                              label: cat === 'all' ? 'All categories' : cat,
+                            }))}
+                          />
+                          <SearchField
+                            value={storySearchQuery}
+                            onChange={setStorySearchQuery}
+                            placeholder="Search title, content or category"
+                            label="Search stories by title, content or category"
+                          />
+                        </div>
+                      </div>
 
-                        return (
-                          <div key={app._id} className={`enquiry-card status-border-${status}`}>
-
-                            {/* Card Header: Client info & Status */}
-                            <div className="enquiry-card-header">
-                              <div className="client-identity">
-                                <div className="client-avatar">
-                                  {(app.fullName || 'A').charAt(0).toUpperCase()}
-                                </div>
-                                <div>
-                                  <h3 className="client-name">{app.fullName}</h3>
-                                  <div className="enquiry-timestamp">
-                                    Received on {formatTimestamp(app.createdAt)}
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="card-header-right">
-                                {/* Status Dropdown */}
-                                <div className="status-selector-wrap">
-                                  <select
-                                    value={status}
-                                    onChange={(e) => handleStatusChange(app._id, e.target.value)}
-                                    className={`status-badge-select status-${status}`}
-                                  >
-                                    <option value="pending">🟡 Pending Review</option>
-                                    <option value="contacted">🔵 Contacted</option>
-                                    <option value="confirmed">🟢 Confirmed</option>
-                                    <option value="completed">🟣 Completed</option>
-                                    <option value="cancelled">⚪ Cancelled</option>
-                                  </select>
-                                </div>
-
-                                {/* Delete Button */}
-                                <button
-                                  onClick={() => handleDeleteAppointment(app._id, app.fullName)}
-                                  className="delete-card-btn"
-                                  title="Delete enquiry from database"
-                                >
-                                  <Trash2 size={16} />
-                                </button>
-                              </div>
-                            </div>
-
-                            {/* Card Details Grid */}
-                            <div className="enquiry-details-grid">
-
-                              {/* Contact Methods */}
-                              <div className="detail-item">
-                                <span className="detail-label">Contact Details</span>
-                                <div className="contact-actions-row">
-                                  <a
-                                    href={mailtoUrl}
-                                    className="contact-pill contact-email"
-                                    title="Send Email"
-                                  >
-                                    <Mail size={14} />
-                                    <span>{app.email}</span>
-                                  </a>
-
-                                  {app.phone && (
-                                    <span className="contact-pill contact-phone">
-                                      <Phone size={14} />
-                                      <span>{app.phone}</span>
-                                    </span>
-                                  )}
-
-                                  {waUrl && (
-                                    <a
-                                      href={waUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="contact-pill contact-whatsapp"
-                                      title="Direct WhatsApp Message"
-                                    >
-                                      <MessageCircle size={14} />
-                                      <span>WhatsApp Client</span>
-                                    </a>
-                                  )}
-                                </div>
-                              </div>
-
-                              {/* Program & Diet */}
-                              <div className="detail-item">
-                                <span className="detail-label">Program & Nutrition Baseline</span>
-                                <div className="chips-row">
-                                  <span className="info-chip program-chip">
-                                    <Zap size={14} color="#DEC89A" />
-                                    <span>{app.program || 'General Enquiry'}</span>
-                                  </span>
-                                  <span className="info-chip diet-chip">
-                                    <Leaf size={14} color="#4ade80" />
-                                    <span>{app.dietPreference || 'Standard'}</span>
-                                  </span>
-                                </div>
-                              </div>
-
-                              {/* Preferred Date */}
-                              {app.preferredDate && (
-                                <div className="detail-item">
-                                  <span className="detail-label">Preferred Date</span>
-                                  <div className="timing-row">
-                                    <div className="timing-chip">
-                                      <Calendar size={14} color="#60a5fa" />
-                                      <span>{formatDate(app.preferredDate)}</span>
+                      {filteredStoriesList.length === 0 ? (
+                        <ListState
+                          icon={BookOpen}
+                          title={storiesList.length === 0 ? 'No stories yet' : 'No stories match your filters'}
+                          text={
+                            storiesList.length === 0
+                              ? 'Write your first athlete case study or article.'
+                              : 'Try a different search or category.'
+                          }
+                        />
+                      ) : (
+                        <div className="dash-stories-grid">
+                          {filteredStoriesList.map((story) => {
+                            const isPublished = story.published !== false;
+                            return (
+                              <article key={story.id} className="dash-story-card">
+                                <div className="dash-story-card-thumb">
+                                  {story.images?.[0] || story.imageUrl ? (
+                                    <img src={story.images?.[0] || story.imageUrl} alt="" />
+                                  ) : (
+                                    <div className="dash-story-card-thumb-placeholder">
+                                      <BookOpen size={36} aria-hidden="true" />
                                     </div>
-                                  </div>
-                                </div>
-                              )}
-
-                              {/* Client Notes / Goals */}
-                              {app.notes && (
-                                <div className="detail-item detail-notes-full">
-                                  <span className="detail-label">Client Training Goals & Roadblocks</span>
-                                  <div className="notes-box">
-                                    "{app.notes}"
-                                  </div>
-                                </div>
-                              )}
-
-                            </div>
-
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                </div>
-              )}
-
-              {/* DNA Kit Requests Section */}
-              {activeTab === 'dna-bookings' && (
-                <div className="dash-dna-view">
-                  {/* Title & Banner */}
-                  <div className="dashboard-banner">
-                    <div>
-                      <h1 className="dashboard-title">MUHDO DNA Kit Enquiries & In-Person Collection</h1>
-                      <p className="dashboard-subtitle">
-                        Track DNA testing kit enquiries, in-person collection & payment status at Centre for Sports Science (CSS) and athlete consultation slots.
-                      </p>
-                    </div>
-
-                    <div className="dashboard-banner-tag">
-                      <ShieldCheck size={18} color="#DEC89A" />
-                      <span>100% Confidential Genetic Data</span>
-                    </div>
-                  </div>
-
-                  {/* DNA KPI Metrics Cards */}
-                  <div className="metrics-grid">
-                    <div className="metric-card metric-card-total">
-                      <div className="metric-icon-box" style={{ background: 'rgba(222, 200, 154, 0.2)', color: '#DEC89A' }}>
-                        <Dna size={22} />
-                      </div>
-                      <div>
-                        <div className="metric-label">Total Kit Enquiries</div>
-                        <div className="metric-number">{dnaTotalCount}</div>
-                      </div>
-                    </div>
-
-                    <div className="metric-card metric-card-pending">
-                      <div className="metric-icon-box" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b' }}>
-                        <Clock size={22} />
-                      </div>
-                      <div>
-                        <div className="metric-label">Pending Collection & Pay</div>
-                        <div className="metric-number">{dnaPendingCount}</div>
-                      </div>
-                    </div>
-
-                    <div className="metric-card metric-card-contacted">
-                      <div className="metric-icon-box" style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#3b82f6' }}>
-                        <MessageCircle size={22} />
-                      </div>
-                      <div>
-                        <div className="metric-label">Contacted / Scheduled</div>
-                        <div className="metric-number">{dnaContactedCount}</div>
-                      </div>
-                    </div>
-
-                    <div className="metric-card metric-card-confirmed">
-                      <div className="metric-icon-box" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
-                        <MapPin size={22} />
-                      </div>
-                      <div>
-                        <div className="metric-label">Kit Collected & Paid</div>
-                        <div className="metric-number">{dnaConfirmedCount}</div>
-                      </div>
-                    </div>
-
-                    <div className="metric-card" style={{ borderLeft: '4px solid #8b5cf6' }}>
-                      <div className="metric-icon-box" style={{ background: 'rgba(139, 92, 246, 0.15)', color: '#8b5cf6' }}>
-                        <CheckCircle size={22} />
-                      </div>
-                      <div>
-                        <div className="metric-label">Consultation Completed</div>
-                        <div className="metric-number">{dnaCompletedCount}</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Filters and Search Bar for DNA Orders */}
-                  <div className="filter-toolbar">
-                    <div className="search-box">
-                      <Search size={18} className="search-icon" />
-                      <input
-                        type="text"
-                        placeholder="Search by client name, phone, enquiry ref (e.g. MUHDO-)..."
-                        value={dnaSearchQuery}
-                        onChange={(e) => setDnaSearchQuery(e.target.value)}
-                        className="search-input"
-                      />
-                      {dnaSearchQuery && (
-                        <button
-                          className="search-clear-btn"
-                          onClick={() => setDnaSearchQuery('')}
-                          title="Clear search"
-                        >
-                          <X size={16} />
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="status-filter-pills">
-                      {[
-                        { id: 'all', label: 'All Enquiries' },
-                        { id: 'pending', label: 'Pending Collection' },
-                        { id: 'contacted', label: 'Contacted' },
-                        { id: 'confirmed', label: 'Kit Collected & Paid' },
-                        { id: 'completed', label: 'Completed' },
-                      ].map((st) => (
-                        <button
-                          key={st.id}
-                          className={`filter-pill ${dnaStatusFilter === st.id ? 'active' : ''}`}
-                          onClick={() => setDnaStatusFilter(st.id)}
-                        >
-                          {st.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* List of DNA Kit Requests */}
-                  {isLoading ? (
-                    <div className="dashboard-loading">
-                      <RefreshCw size={36} className="animate-spin" color="#DEC89A" />
-                      <p>Loading DNA kit bookings...</p>
-                    </div>
-                  ) : filteredDnaBookings.length === 0 ? (
-                    <div className="dashboard-empty-state">
-                      <Dna size={54} color="#64748b" />
-                      <h3>No DNA kit enquiries found</h3>
-                      <p>
-                        {dnaSearchQuery || dnaStatusFilter !== 'all'
-                          ? 'No DNA kit enquiries matched your search filters. Try resetting the filters.'
-                          : 'No DNA kit enquiries have been submitted yet. They will appear here immediately once a client submits a MUHDO DNA kit enquiry on the website.'}
-                      </p>
-                      {(dnaSearchQuery || dnaStatusFilter !== 'all') && (
-                        <button
-                          onClick={() => {
-                            setDnaSearchQuery('');
-                            setDnaStatusFilter('all');
-                          }}
-                          className="dash-btn dash-btn-secondary"
-                          style={{ marginTop: '16px' }}
-                        >
-                          Reset Filters
-                        </button>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="enquiries-list">
-                      {filteredDnaBookings.map((app) => {
-                        const details = parseDnaOrder(app);
-                        const cleanPhone = (app.phone || '').replace(/[^\d]/g, '');
-                        const waText = `Hi ${app.fullName || ''}, this is Shivangi Hun's team regarding your MUHDO DNA Kit Enquiry (${details.orderRef}). Your kit is reserved for collection and payment at the Centre for Sports Science (CSS), Gate No. 8, Sree Kanteerava Stadium.`;
-                        const waUrl = cleanPhone
-                          ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}`
-                          : null;
-                        const mailtoUrl = `mailto:${app.email}?subject=MUHDO%20DNA%20Kit%20Enquiry%20${encodeURIComponent(details.orderRef)}&body=Dear%20${encodeURIComponent(app.fullName || 'Athlete')},%0A%0AWe%20have%20received%20your%20MUHDO%20DNA%20Kit%20enquiry%20(${encodeURIComponent(details.orderRef)}).`;
-                        const status = app.status || 'pending';
-
-                        return (
-                          <div key={app._id} className={`enquiry-card status-border-${status} dna-order-card`}>
-                            {/* Card Header: Client Identity, Order Ref & Status Controls */}
-                            <div className="enquiry-card-header">
-                              <div className="client-identity">
-                                <div className="client-avatar dna-avatar">
-                                  <Dna size={18} />
-                                </div>
-                                <div>
-                                  <div className="dna-title-row">
-                                    <h3 className="client-name">{app.fullName}</h3>
-                                    <div className="dna-order-ref-pill">
-                                      <Package size={13} />
-                                      <span>{details.orderRef}</span>
-                                      <button
-                                        type="button"
-                                        className="dna-copy-ref-btn"
-                                        onClick={() => handleCopy(details.orderRef, app._id, 'ref')}
-                                        title="Copy Enquiry Reference"
-                                      >
-                                        {copiedRefId === app._id ? <Check size={12} color="#4ade80" /> : <Copy size={12} />}
-                                      </button>
-                                    </div>
-                                  </div>
-                                  <div className="enquiry-timestamp">
-                                    Enquiry received on {formatTimestamp(app.createdAt)}
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="card-header-right">
-                                <div className="status-selector-wrap">
-                                  <select
-                                    value={status}
-                                    onChange={(e) => handleStatusChange(app._id, e.target.value)}
-                                    className={`status-badge-select status-${status}`}
-                                  >
-                                    <option value="pending">🟡 Pending Collection & Payment</option>
-                                    <option value="contacted">🔵 Contacted / Scheduled</option>
-                                    <option value="confirmed">🟢 Kit Collected & Paid at Centre</option>
-                                    <option value="completed">🟣 Consultation Completed</option>
-                                    <option value="cancelled">⚪ Cancelled</option>
-                                  </select>
-                                </div>
-
-                                <button
-                                  onClick={() => handleDeleteAppointment(app._id, `${app.fullName} (Enquiry ${details.orderRef})`)}
-                                  className="delete-card-btn"
-                                  title="Delete DNA enquiry from database"
-                                >
-                                  <Trash2 size={16} />
-                                </button>
-                              </div>
-                            </div>
-
-                            {/* Card Details Grid */}
-                            <div className="enquiry-details-grid">
-                              {/* Contact Information */}
-                              <div className="detail-item">
-                                <span className="detail-label">Contact Details</span>
-                                <div className="contact-actions-row">
-                                  <a href={mailtoUrl} className="contact-pill contact-email" title="Send Email">
-                                    <Mail size={14} />
-                                    <span>{app.email}</span>
-                                  </a>
-
-                                  {app.phone && (
-                                    <span className="contact-pill contact-phone">
-                                      <Phone size={14} />
-                                      <span>{app.phone}</span>
+                                  )}
+                                  {story.images?.length > 1 && (
+                                    <span className="dash-story-photo-pill">
+                                      <Images size={11} aria-hidden="true" />
+                                      <span>{story.images.length} photos</span>
                                     </span>
                                   )}
+                                </div>
 
-                                  {waUrl && (
-                                    <a
-                                      href={waUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="contact-pill contact-whatsapp"
-                                      title="Chat on WhatsApp"
+                                <div className="dash-story-card-body">
+                                  <div className="dash-story-meta-row">
+                                    <span>
+                                      {story.category || 'General'}, {story.date || 'Recent'}
+                                    </span>
+                                    <span className={`portal-badge ${isPublished ? 'live' : 'draft'}`}>
+                                      {isPublished ? 'Published' : 'Draft'}
+                                    </span>
+                                  </div>
+
+                                  <h3 className="dash-story-title">{story.title}</h3>
+                                  <p className="dash-story-excerpt">
+                                    {story.excerpt || story.content?.slice(0, 120) + '...'}
+                                  </p>
+
+                                  <div className="dash-story-actions-row">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleOpenEditStory(story)}
+                                      className="dash-story-btn"
+                                      aria-label={`Edit ${story.title}`}
                                     >
-                                      <MessageCircle size={14} />
-                                      <span>WhatsApp Client Update</span>
-                                    </a>
-                                  )}
+                                      <Edit3 size={14} aria-hidden="true" />
+                                      <span>Edit</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleToggleStoryPublish(story.id)}
+                                      className="dash-story-btn"
+                                      aria-label={`${isPublished ? 'Unpublish' : 'Publish'} ${story.title}`}
+                                    >
+                                      {isPublished ? (
+                                        <EyeOff size={14} aria-hidden="true" />
+                                      ) : (
+                                        <Eye size={14} aria-hidden="true" />
+                                      )}
+                                      <span>{isPublished ? 'Unpublish' : 'Publish'}</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteStory(story.id, story.title)}
+                                      className="portal-delete-btn"
+                                      aria-label={`Delete ${story.title}`}
+                                      title="Delete story"
+                                    >
+                                      <Trash2 size={16} aria-hidden="true" />
+                                    </button>
+                                  </div>
                                 </div>
-                              </div>
+                              </article>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </section>
+                  </>
+                )}
 
-                              {/* Profile & Focus Areas */}
-                              <div className="detail-item">
-                                <span className="detail-label">Athlete Profile & Focus</span>
-                                <div className="chips-row">
-                                  <span className="info-chip program-chip">
-                                    <Zap size={14} color="#DEC89A" />
-                                    <span>{details.profileFocus || 'General Fitness'}</span>
+                {/* Packages & Programs */}
+                {activeTab === 'programs' && (
+                  <>
+                    <SummaryCards
+                      items={[
+                        { label: 'Total packages', value: programsList.length, icon: Package },
+                        {
+                          label: 'Live on website',
+                          value: programsList.filter((p) => p.published !== false).length,
+                          icon: CheckCircle,
+                        },
+                        {
+                          label: 'Featured package',
+                          value: programsList.find((p) => p.featured)?.title ? 'Active' : 'None',
+                          icon: Star,
+                        },
+                      ]}
+                    />
+                    <section className="roster-card roster-clients" aria-labelledby="programs-title">
+                      <div className="roster-clients-head">
+                        <div className="portal-section-heading">
+                          <h2 id="programs-title">Packages and programs</h2>
+                          <p className="roster-muted">
+                            Packages, pricing and inclusions shown on your website.
+                          </p>
+                        </div>
+                        <div className="portal-section-actions">
+                          <button
+                            type="button"
+                            onClick={handleResetDefaultPrograms}
+                            className="roster-btn roster-btn-outline"
+                            title="Reset to the default 3 sports nutrition programs"
+                          >
+                            <RotateCcw size={16} aria-hidden="true" />
+                            <span>Reset defaults</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleOpenNewProgram}
+                            className="roster-btn roster-btn-primary"
+                          >
+                            <Plus size={16} aria-hidden="true" />
+                            <span>Add new package</span>
+                          </button>
+                        </div>
+                        <div className="portal-filter-row">
+                          <SearchField
+                            value={programSearchQuery}
+                            onChange={setProgramSearchQuery}
+                            placeholder="Search title, price or audience"
+                            label="Search packages by title, price or target athlete"
+                          />
+                        </div>
+                      </div>
+
+                      {filteredProgramsList.length === 0 ? (
+                        <ListState
+                          icon={Package}
+                          title={programsList.length === 0 ? 'No packages yet' : 'No packages match your search'}
+                          text={
+                            programsList.length === 0
+                              ? 'Add your first consultation package.'
+                              : 'Try a different search.'
+                          }
+                        />
+                      ) : (
+                        <div className="dash-programs-grid">
+                          {filteredProgramsList.map((program) => {
+                            const isPublished = program.published !== false;
+                            const features = program.features || [];
+                            return (
+                              <article
+                                key={program.id}
+                                className={`dash-program-card ${program.featured ? 'is-featured' : ''}`}
+                              >
+                                <div className="dash-program-card-header">
+                                  <span className={`portal-badge ${isPublished ? 'live' : 'draft'}`}>
+                                    {isPublished ? 'Live on website' : 'Hidden'}
                                   </span>
-                                  {details.preferredSlot && (
-                                    <span className="info-chip" style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.2)' }}>
-                                      <Calendar size={14} />
-                                      <span>Slot: {details.preferredSlot}</span>
-                                    </span>
+                                  {program.featured && (
+                                    <span className="portal-badge featured">Featured</span>
                                   )}
                                 </div>
-                                {details.focusAreas && details.focusAreas.length > 0 && (
-                                  <div className="dna-focus-tags-wrap" style={{ marginTop: '8px' }}>
-                                    {details.focusAreas.map((area, idx) => (
-                                      <span key={idx} className="dna-focus-tag">
-                                        {area}
-                                      </span>
+
+                                <h3 className="dash-program-title">{program.title}</h3>
+                                {program.badge && (
+                                  <p className="dash-program-tagline">{program.badge}</p>
+                                )}
+                                {program.price && String(program.price).trim().toLowerCase() !== 'null' ? (
+                                  <div className="dash-program-price-row">
+                                    <span className="dash-program-price">{program.price}</span>
+                                    {program.period && (
+                                      <span className="roster-muted">{program.period}</span>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <p className="roster-muted">No price (hidden on website)</p>
+                                )}
+                                {program.subtitle && (
+                                  <p className="dash-program-subtitle">{program.subtitle}</p>
+                                )}
+                                <p className="dash-program-desc">{program.description}</p>
+
+                                <div className="dash-program-inclusions-box">
+                                  <strong>Inclusions ({features.length})</strong>
+                                  <ul className="dash-program-features-list">
+                                    {features.slice(0, 3).map((feat, fIdx) => (
+                                      <li key={fIdx}>{feat}</li>
                                     ))}
-                                  </div>
+                                  </ul>
+                                  {features.length > 3 && (
+                                    <p className="roster-muted">+ {features.length - 3} more</p>
+                                  )}
+                                </div>
+
+                                {program.idealFor && (
+                                  <p className="dash-program-ideal">
+                                    <strong>Ideal for:</strong> {program.idealFor}
+                                  </p>
                                 )}
-                              </div>
 
-                              {/* Kit Collection & Payment Venue */}
-                              <div className="detail-item detail-notes-full">
-                                <div className="dna-shipping-header">
-                                  <span className="detail-label">Kit Collection & Payment Venue</span>
-                                  <span className="dna-collection-centre-chip" style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '999px', background: 'rgba(42, 126, 75, 0.15)', color: '#2A7E4B', fontWeight: 600 }}>
-                                    In-Person at Centre
-                                  </span>
+                                <div className="dash-story-actions-row">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleOpenEditProgram(program)}
+                                    className="dash-story-btn"
+                                    aria-label={`Edit ${program.title}`}
+                                  >
+                                    <Edit3 size={14} aria-hidden="true" />
+                                    <span>Edit</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleProgramPublish(program.id)}
+                                    className="dash-story-btn"
+                                    aria-label={`${isPublished ? 'Hide' : 'Show'} ${program.title} on website`}
+                                  >
+                                    {isPublished ? (
+                                      <EyeOff size={14} aria-hidden="true" />
+                                    ) : (
+                                      <Eye size={14} aria-hidden="true" />
+                                    )}
+                                    <span>{isPublished ? 'Hide' : 'Show'}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleProgramFeatured(program.id)}
+                                    className="dash-story-btn"
+                                    aria-pressed={Boolean(program.featured)}
+                                    aria-label={`Feature ${program.title}`}
+                                  >
+                                    <Star
+                                      size={14}
+                                      fill={program.featured ? 'currentColor' : 'none'}
+                                      aria-hidden="true"
+                                    />
+                                    <span>Feature</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteProgram(program.id, program.title)}
+                                    className="portal-delete-btn"
+                                    aria-label={`Delete ${program.title}`}
+                                    title="Delete package"
+                                  >
+                                    <Trash2 size={16} aria-hidden="true" />
+                                  </button>
                                 </div>
-                                <div className="dna-shipping-box">
-                                  <MapPin size={18} className="dna-pin-icon" />
-                                  <div className="dna-shipping-address-text">
-                                    <strong>Centre for Sports Science (CSS)</strong> — Gate No. 8, Sree Kanteerava Stadium, Kasturba Road, Sampangi Rama Nagar, Bengaluru, Karnataka 560001
-                                    <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '4px' }}>
-                                      ℹ️ Kit is collected and paid for in person at the centre desk.
-                                    </div>
-                                  </div>
-                                </div>
-                                {details.shippingAddress && (
-                                  <div style={{ marginTop: '8px', fontSize: '0.8rem', color: '#94a3b8' }}>
-                                    Legacy address recorded earlier: {details.shippingAddress}
-                                  </div>
-                                )}
-                              </div>
-
-                              {/* Client Notes if any */}
-                              {details.clientNotes && (
-                                <div className="detail-item detail-notes-full">
-                                  <span className="detail-label">Client Notes & Requirements</span>
-                                  <div className="notes-box">
-                                    "{details.clientNotes}"
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-              {activeTab === 'stories' && (
-                <div className="dash-stories-view">
-                  {/* Header Banner */}
-                  <div className="dashboard-banner">
-                    <div>
-                      <h1 className="dashboard-title">My Stories & Athlete Case Studies</h1>
-                      <p className="dashboard-subtitle">
-                        Create, update and publish athlete stories and clinical insights to the "My Stories" section on your website.
-                      </p>
-                    </div>
-
-                    <div className="stories-dash-actions">
-                      <button
-                        onClick={handleOpenNewStory}
-                        className="dash-btn-primary"
-                      >
-                        <Plus size={18} />
-                        <span>Write New Story</span>
-                      </button>
-
-                      <button
-                        onClick={onExit}
-                        className="dash-btn dash-btn-secondary"
-                        title="View My Stories on website"
-                      >
-                        <Globe size={16} />
-                        <span>View On Site</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Stories KPI Metrics */}
-                  <div className="metrics-grid">
-                    <div className="metric-card metric-card-total">
-                      <div className="metric-icon-box">
-                        <BookOpen size={22} color="#DEC89A" />
-                      </div>
-                      <div>
-                        <div className="metric-label">Total Stories</div>
-                        <div className="metric-number">{storiesList.length}</div>
-                      </div>
-                    </div>
-
-                    <div className="metric-card metric-card-confirmed">
-                      <div className="metric-icon-box" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
-                        <CheckCircle size={22} />
-                      </div>
-                      <div>
-                        <div className="metric-label">Published on Site</div>
-                        <div className="metric-number">{storiesList.filter((s) => s.published !== false).length}</div>
-                      </div>
-                    </div>
-
-                    <div className="metric-card metric-card-pending">
-                      <div className="metric-icon-box">
-                        <Clock size={22} />
-                      </div>
-                      <div>
-                        <div className="metric-label">Saved Drafts</div>
-                        <div className="metric-number">{storiesList.filter((s) => s.published === false).length}</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Filter and Search Bar for Stories */}
-                  <div className="filter-toolbar">
-                    <div className="search-box">
-                      <Search size={18} className="search-icon" />
-                      <input
-                        type="text"
-                        placeholder="Search stories by title, content, or category..."
-                        value={storySearchQuery}
-                        onChange={(e) => setStorySearchQuery(e.target.value)}
-                        className="search-input"
-                      />
-                      {storySearchQuery && (
-                        <button
-                          className="search-clear-btn"
-                          onClick={() => setStorySearchQuery('')}
-                          title="Clear search"
-                        >
-                          <X size={16} />
-                        </button>
+                              </article>
+                            );
+                          })}
+                        </div>
                       )}
-                    </div>
-
-                    <div className="status-filter-pills">
-                      {storyCategories.map((cat) => (
-                        <button
-                          key={cat}
-                          className={`filter-pill ${storyCategoryFilter === cat ? 'active' : ''}`}
-                          onClick={() => setStoryCategoryFilter(cat)}
-                        >
-                          {cat === 'all' ? 'All Categories' : cat}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Stories Grid */}
-                  {filteredStoriesList.length === 0 ? (
-                    <div className="empty-state-box" style={{ marginTop: '30px' }}>
-                      <BookOpen size={48} color="#DEC89A" />
-                      <h3 className="empty-state-title">No Stories Found</h3>
-                      <p className="empty-state-desc">
-                        {storySearchQuery ? 'No stories match your search query.' : 'Click "Write New Story" to publish your first athlete case study or article.'}
-                      </p>
-                      <button onClick={handleOpenNewStory} className="dash-btn-primary" style={{ marginTop: '16px' }}>
-                        <Plus size={16} />
-                        <span>Create First Story</span>
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="dash-stories-grid">
-                      {filteredStoriesList.map((story) => (
-                        <div key={story.id} className="dash-story-card">
-                          <div className="dash-story-card-thumb">
-                            {story.images?.[0] || story.imageUrl ? (
-                              <img src={story.images?.[0] || story.imageUrl} alt={story.title} />
-                            ) : (
-                              <div className="dash-story-card-thumb-placeholder">
-                                <BookOpen size={36} />
-                              </div>
-                            )}
-                            {(story.images?.length > 1) && (
-                              <span className="dash-story-photo-pill">
-                                <Images size={11} />
-                                <span>{story.images.length} photos</span>
-                              </span>
-                            )}
-                            <span className={`dash-story-status-badge ${story.published !== false ? 'published' : 'draft'}`}>
-                              {story.published !== false ? '● Published' : '○ Draft'}
-                            </span>
-                          </div>
-
-                          <div className="dash-story-card-body">
-                            <div className="dash-story-meta-row">
-                              <span className="dash-story-cat-badge">{story.category || 'General'}</span>
-                              <span>{story.date || 'Recent'}</span>
-                            </div>
-
-                            <h3 className="dash-story-title">{story.title}</h3>
-                            <p className="dash-story-excerpt">{story.excerpt || story.content?.slice(0, 120) + '...'}</p>
-
-                            <div className="dash-story-actions-row">
-                              <div style={{ display: 'flex', gap: '8px' }}>
-                                <button
-                                  onClick={() => handleOpenEditStory(story)}
-                                  className="dash-story-btn"
-                                  title="Edit story content & image"
-                                >
-                                  <Edit3 size={14} />
-                                  <span>Edit</span>
-                                </button>
-
-                                <button
-                                  onClick={() => handleToggleStoryPublish(story.id)}
-                                  className="dash-story-btn"
-                                  title={story.published !== false ? 'Unpublish (move to drafts)' : 'Publish to live website'}
-                                >
-                                  {story.published !== false ? <EyeOff size={14} /> : <Eye size={14} />}
-                                  <span>{story.published !== false ? 'Draft' : 'Publish'}</span>
-                                </button>
-                              </div>
-
-                              <button
-                                onClick={() => handleDeleteStory(story.id, story.title)}
-                                className="dash-story-btn dash-story-btn-delete"
-                                title="Delete this story"
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Packages & Programs View */}
-              {activeTab === 'programs' && (
-                <div className="dash-programs-view">
-                  {/* Header & Actions Banner */}
-                  <div className="dashboard-banner">
-                    <div>
-                      <h1 className="dashboard-title">Packages & Consultation Programs</h1>
-                      <p className="dashboard-subtitle">
-                        Add, edit, or remove nutrition packages, pricing tiers and session perks displayed in the Programs section on the live website.
-                      </p>
-                    </div>
-
-                    <div className="stories-dash-actions">
-                      <button onClick={handleOpenNewProgram} className="dash-btn-primary">
-                        <Plus size={16} />
-                        <span>Add New Package</span>
-                      </button>
-                      <button
-                        onClick={handleResetDefaultPrograms}
-                        className="dash-btn"
-                        style={{ background: '#FAF8F5', color: '#16462E', borderColor: 'rgba(22, 70, 46, 0.2)' }}
-                        title="Reset to default 3 sports nutrition programs"
-                      >
-                        <RotateCcw size={15} />
-                        <span>Reset Defaults</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Metrics */}
-                  <div className="metrics-grid">
-                    <div className="metric-card metric-card-total">
-                      <div className="metric-icon-box">
-                        <Package size={22} color="#DEC89A" />
-                      </div>
-                      <div>
-                        <div className="metric-label">Total Packages</div>
-                        <div className="metric-number">{programsList.length}</div>
-                      </div>
-                    </div>
-
-                    <div className="metric-card metric-card-confirmed">
-                      <div className="metric-icon-box" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
-                        <CheckCircle size={22} />
-                      </div>
-                      <div>
-                        <div className="metric-label">Live on Website</div>
-                        <div className="metric-number">{programsList.filter((p) => p.published !== false).length}</div>
-                      </div>
-                    </div>
-
-                    <div className="metric-card metric-card-pending">
-                      <div className="metric-icon-box" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b' }}>
-                        <Star size={22} />
-                      </div>
-                      <div>
-                        <div className="metric-label">Featured Lead Tier</div>
-                        <div className="metric-number" style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: '4px' }}>
-                          {programsList.find((p) => p.featured)?.title ? 'Active' : 'None'}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Filter toolbar */}
-                  <div className="filter-toolbar">
-                    <div className="search-box">
-                      <Search size={18} className="search-icon" />
-                      <input
-                        type="text"
-                        placeholder="Search packages by title, price, or target athlete..."
-                        value={programSearchQuery}
-                        onChange={(e) => setProgramSearchQuery(e.target.value)}
-                        className="search-input"
-                      />
-                      {programSearchQuery && (
-                        <button
-                          className="search-clear-btn"
-                          onClick={() => setProgramSearchQuery('')}
-                          title="Clear search"
-                        >
-                          <X size={16} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Programs List / Grid */}
-                  {filteredProgramsList.length === 0 ? (
-                    <div className="empty-state-box" style={{ marginTop: '30px' }}>
-                      <Package size={48} color="#DEC89A" />
-                      <h3 className="empty-state-title">No Packages Found</h3>
-                      <p className="empty-state-desc">
-                        {programSearchQuery ? 'No packages match your search query.' : 'Click "Add New Package" to create your first consultation tier.'}
-                      </p>
-                      <button onClick={handleOpenNewProgram} className="dash-btn-primary" style={{ marginTop: '16px' }}>
-                        <Plus size={16} />
-                        <span>Create First Package</span>
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="dash-programs-grid">
-                      {filteredProgramsList.map((program) => (
-                        <div
-                          key={program.id}
-                          className={`dash-program-card ${program.featured ? 'is-featured' : ''}`}
-                        >
-                          <div className="dash-program-card-header">
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                              {program.badge && (
-                                <span className="dash-program-badge">
-                                  {program.badge}
-                                </span>
-                              )}
-                              {program.featured && (
-                                <span className="dash-program-lead-badge">
-                                  <Star size={12} fill="#FAD02C" />
-                                  <span>Featured Lead</span>
-                                </span>
-                              )}
-                            </div>
-                            <span className={`dash-story-status-badge ${program.published !== false ? 'published' : 'draft'}`}>
-                              {program.published !== false ? '● Live on Site' : '○ Draft Hidden'}
-                            </span>
-                          </div>
-
-                          <div className="dash-program-card-body">
-                            <h3 className="dash-program-title">{program.title}</h3>
-                            {program.price && String(program.price).trim().toLowerCase() !== 'null' ? (
-                              <div className="dash-program-price-row">
-                                <span className="dash-program-price">{program.price}</span>
-                                {program.period && <span className="dash-program-period">{program.period}</span>}
-                              </div>
-                            ) : (
-                              <div className="dash-program-price-row" style={{ fontStyle: 'italic', color: '#72847A', fontSize: '0.85rem' }}>
-                                <span>No price (hidden on website)</span>
-                              </div>
-                            )}
-                            {program.subtitle && (
-                              <div className="dash-program-subtitle">{program.subtitle}</div>
-                            )}
-                            <p className="dash-program-desc">{program.description}</p>
-
-                            <div className="dash-program-inclusions-box">
-                              <strong>Inclusions ({program.features?.length || 0}):</strong>
-                              <ul className="dash-program-features-list">
-                                {(program.features || []).slice(0, 3).map((feat, fIdx) => (
-                                  <li key={fIdx}>{feat}</li>
-                                ))}
-                                {(program.features || []).length > 3 && (
-                                  <li style={{ color: 'var(--color-leaf)', fontStyle: 'italic', listStyle: 'none' }}>
-                                    + {(program.features || []).length - 3} more items included
-                                  </li>
-                                )}
-                              </ul>
-                            </div>
-
-                            {program.idealFor && (
-                              <div className="dash-program-ideal">
-                                <strong>Ideal for:</strong> {program.idealFor}
-                              </div>
-                            )}
-
-                            <div className="dash-program-actions-row">
-                              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                                <button
-                                  onClick={() => handleOpenEditProgram(program)}
-                                  className="dash-story-btn"
-                                  title="Edit package content and pricing"
-                                >
-                                  <Edit3 size={14} />
-                                  <span>Edit</span>
-                                </button>
-
-                                <button
-                                  onClick={() => handleToggleProgramPublish(program.id)}
-                                  className="dash-story-btn"
-                                  title={program.published !== false ? 'Hide package from website' : 'Publish package to live site'}
-                                >
-                                  {program.published !== false ? <EyeOff size={14} /> : <Eye size={14} />}
-                                  <span>{program.published !== false ? 'Hide' : 'Show'}</span>
-                                </button>
-
-                                <button
-                                  onClick={() => handleToggleProgramFeatured(program.id)}
-                                  className="dash-story-btn"
-                                  title="Toggle featured dark green luxury highlight"
-                                  style={program.featured ? { color: '#B45309', borderColor: 'rgba(245, 158, 11, 0.4)', background: '#FEF3C7' } : {}}
-                                >
-                                  <Star size={14} fill={program.featured ? '#F59E0B' : 'none'} />
-                                  <span>{program.featured ? 'Featured' : 'Feature'}</span>
-                                </button>
-                              </div>
-
-                              <button
-                                onClick={() => handleDeleteProgram(program.id, program.title)}
-                                className="dash-story-btn dash-story-btn-delete"
-                                title="Delete this package"
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
+                    </section>
+                  </>
+                )}
+              </div>
 
               {/* Story Editor & Manual Content Modal */}
               {isStoryModalOpen && (
