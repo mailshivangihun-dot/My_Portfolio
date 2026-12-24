@@ -31,7 +31,8 @@ import {
   Check
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { isSupabaseConfigured } from '../lib/supabase';
+import { createEnquiry } from '../lib/enquiriesService';
 import { useScrollProgress, useParallax } from '../hooks/useScrollAnimations';
 
 import './DnaKitPage.css';
@@ -140,7 +141,7 @@ Preferred Consultation Slot: ${formData.preferredSlot}
 Collection & Payment: In-Person at Centre for Sports Science (CSS), Gate No. 8, Sree Kanteerava Stadium, Bengaluru
 Client Notes: ${formData.notes || 'None provided'}`;
 
-    const newAppointment = {
+    const newEnquiry = {
       _id: 'muhdo_' + Date.now(),
       fullName: formData.fullName.trim(),
       email: formData.email.trim().toLowerCase(),
@@ -155,41 +156,20 @@ Client Notes: ${formData.notes || 'None provided'}`;
     };
 
     try {
-      if (isSupabaseConfigured() && supabase) {
-        const { data, error } = await supabase.from('appointments').insert([
-          {
-            full_name: newAppointment.fullName,
-            email: newAppointment.email,
-            phone: newAppointment.phone,
-            program: newAppointment.program,
-            diet_preference: newAppointment.dietPreference,
-            preferred_date: newAppointment.preferredDate,
-            time_slot: null,
-            notes: detailedNotes,
-            status: 'pending'
-          }
-        ]).select();
-
-        if (error) {
-          console.error('Supabase MUHDO DNA insertion error:', error);
-          throw new Error(error.message || 'Failed to submit booking');
-        }
-
-        if (data && data[0]) {
-          newAppointment._id = data[0].id;
-        }
+      if (isSupabaseConfigured()) {
+        newEnquiry._id = (await createEnquiry(newEnquiry)) || newEnquiry._id;
       }
 
       // Save to localStorage so AdminDashboard updates in real-time
       try {
         const existing = JSON.parse(localStorage.getItem('shivangi_appointments') || '[]');
-        existing.unshift(newAppointment);
+        existing.unshift(newEnquiry);
         localStorage.setItem('shivangi_appointments', JSON.stringify(existing));
-        window.dispatchEvent(new CustomEvent('new_request_submitted', { detail: newAppointment }));
+        window.dispatchEvent(new CustomEvent('new_request_submitted', { detail: newEnquiry }));
         window.dispatchEvent(new Event('storage'));
         try {
           const bc = new BroadcastChannel('shivangi_clinic_sync');
-          bc.postMessage({ type: 'NEW_REQUEST', detail: newAppointment });
+          bc.postMessage({ type: 'NEW_REQUEST', detail: newEnquiry });
           bc.close();
         } catch {
           // fallback

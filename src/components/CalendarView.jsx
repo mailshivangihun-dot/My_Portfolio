@@ -80,19 +80,18 @@ export default function CalendarView({ appointments = [], onUpdateAppointment })
 
   const todayKey = toDateKey(new Date());
 
-  // Scheduled appointments from database (must have preferredDate YYYY-MM-DD and timeSlot)
+  // Appointments matching the status filter, in date and time order
   const scheduledAppointments = useMemo(() => {
     return appointments
-      .filter((app) => Boolean(app.preferredDate && app.timeSlot))
       .filter((app) => {
         if (statusFilter === 'all') return true;
         return (app.status || 'pending').toLowerCase() === statusFilter;
       })
       .slice()
       .sort((a, b) => {
-        const dateCmp = String(a.preferredDate).localeCompare(String(b.preferredDate));
+        const dateCmp = String(a.date).localeCompare(String(b.date));
         if (dateCmp !== 0) return dateCmp;
-        return parseTimeToMinutes(a.timeSlot) - parseTimeToMinutes(b.timeSlot);
+        return parseTimeToMinutes(a.time) - parseTimeToMinutes(b.time);
       });
   }, [appointments, statusFilter]);
 
@@ -100,7 +99,7 @@ export default function CalendarView({ appointments = [], onUpdateAppointment })
   const apptsByDate = useMemo(() => {
     const map = {};
     for (const appt of scheduledAppointments) {
-      const key = appt.preferredDate;
+      const key = appt.date;
       if (!map[key]) map[key] = [];
       map[key].push(appt);
     }
@@ -126,7 +125,7 @@ export default function CalendarView({ appointments = [], onUpdateAppointment })
       });
 
       const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
-      const inPeriod = scheduledAppointments.filter((a) => String(a.preferredDate).startsWith(monthPrefix));
+      const inPeriod = scheduledAppointments.filter((a) => String(a.date).startsWith(monthPrefix));
       const title = firstOfMonth.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
       return { periodTitle: title, periodAppointments: inPeriod, monthCells: cells, weekDays: [] };
     }
@@ -138,7 +137,7 @@ export default function CalendarView({ appointments = [], onUpdateAppointment })
         return { date: d, key: toDateKey(d) };
       });
       const keysSet = new Set(days.map((d) => d.key));
-      const inPeriod = scheduledAppointments.filter((a) => keysSet.has(a.preferredDate));
+      const inPeriod = scheduledAppointments.filter((a) => keysSet.has(a.date));
       const endD = days[6].date;
       const startFmt = wStart.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
       const endFmt = endD.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -176,8 +175,8 @@ export default function CalendarView({ appointments = [], onUpdateAppointment })
 
   const openAppointmentModal = (appt) => {
     setSelectedAppt(appt);
-    setEditDate(appt.preferredDate || '');
-    setEditTime(appt.timeSlot || '');
+    setEditDate(appt.date || '');
+    setEditTime(appt.time || '');
     setEditStatus((appt.status || 'confirmed').toLowerCase());
     setEditNotes(appt.notes || '');
     setModalFeedback(null);
@@ -189,8 +188,8 @@ export default function CalendarView({ appointments = [], onUpdateAppointment })
     setIsSaving(true);
     setModalFeedback(null);
     const res = await onUpdateAppointment(selectedAppt._id, {
-      preferredDate: editDate,
-      timeSlot: editTime,
+      date: editDate,
+      time: editTime,
       status: editStatus,
       notes: editNotes,
     });
@@ -200,8 +199,8 @@ export default function CalendarView({ appointments = [], onUpdateAppointment })
         prev
           ? {
               ...prev,
-              preferredDate: editDate,
-              timeSlot: editTime,
+              date: editDate,
+              time: editTime,
               status: editStatus,
               notes: editNotes,
             }
@@ -218,8 +217,8 @@ export default function CalendarView({ appointments = [], onUpdateAppointment })
     setIsSaving(true);
     setModalFeedback(null);
     const res = await onUpdateAppointment(selectedAppt._id, {
-      preferredDate: editDate,
-      timeSlot: editTime,
+      date: editDate,
+      time: editTime,
       status: 'cancelled',
       notes: editNotes,
     });
@@ -251,10 +250,10 @@ export default function CalendarView({ appointments = [], onUpdateAppointment })
           borderColor: meta.border,
           textDecoration: st === 'cancelled' ? 'line-through' : 'none',
         }}
-        title={`${formatAppointmentTimeLabel(appt.timeSlot)} • ${appt.fullName} (${meta.label})`}
+        title={`${formatAppointmentTimeLabel(appt.time)} • ${appt.fullName} (${meta.label})`}
       >
         <span className="cal-appt-dot" style={{ backgroundColor: meta.dot }} />
-        <span className="cal-appt-time">{formatAppointmentTimeLabel(appt.timeSlot)}</span>
+        <span className="cal-appt-time">{formatAppointmentTimeLabel(appt.time)}</span>
         <span className="cal-appt-name">{appt.fullName}</span>
       </button>
     );
@@ -427,7 +426,7 @@ export default function CalendarView({ appointments = [], onUpdateAppointment })
                 <div className="cal-time-gutter">{formatHourLabel(hour)}</div>
                 {weekDays.map((d) => {
                   const slotAppts = (apptsByDate[d.key] || []).filter(
-                    (a) => parseHourFromTime(a.timeSlot) === hour
+                    (a) => parseHourFromTime(a.time) === hour
                   );
                   return (
                     <div key={`${d.key}-${hour}`} className="cal-week-slot">
@@ -462,7 +461,7 @@ export default function CalendarView({ appointments = [], onUpdateAppointment })
             <div className="cal-day-timeline">
               {HOURS.map((hour) => {
                 const hourAppts = periodAppointments.filter(
-                  (a) => parseHourFromTime(a.timeSlot) === hour
+                  (a) => parseHourFromTime(a.time) === hour
                 );
                 return (
                   <div key={hour} className="cal-day-hour-row">
@@ -494,7 +493,7 @@ export default function CalendarView({ appointments = [], onUpdateAppointment })
                               </div>
                               <span className="cal-day-event-time">
                                 <Clock size={14} />
-                                {formatAppointmentTimeLabel(appt.timeSlot)}
+                                {formatAppointmentTimeLabel(appt.time)}
                               </span>
                             </div>
                             <div className="cal-day-event-meta">
@@ -535,8 +534,8 @@ export default function CalendarView({ appointments = [], onUpdateAppointment })
                 <div>
                   <h3 style={{ margin: 0 }}>Appointment Details</h3>
                   <p style={{ margin: '2px 0 0', fontSize: '0.8rem', color: '#72847A' }}>
-                    {formatAppointmentDateLabel(selectedAppt.preferredDate)} •{' '}
-                    {formatAppointmentTimeLabel(selectedAppt.timeSlot)}
+                    {formatAppointmentDateLabel(selectedAppt.date)} •{' '}
+                    {formatAppointmentTimeLabel(selectedAppt.time)}
                   </p>
                 </div>
               </div>

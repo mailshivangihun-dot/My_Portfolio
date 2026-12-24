@@ -130,13 +130,6 @@ export function PhoneText({ phone }) {
   );
 }
 
-/** An appointment is booked once it has both a date and a time slot. */
-export function getBooking(client, bookedAppointmentsMap = {}) {
-  return client.preferredDate && client.timeSlot
-    ? { date: client.preferredDate, time: client.timeSlot }
-    : bookedAppointmentsMap[client._id];
-}
-
 export function PreferredDate({ preferredDate, booking, formatDate, flagPassed = true }) {
   if (booking) {
     return (

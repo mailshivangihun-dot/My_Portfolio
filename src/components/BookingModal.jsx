@@ -2,7 +2,8 @@ import React, { useState, useEffect, useId } from 'react';
 import { X, Calendar, Clock, CheckCircle, Sparkles, User, Mail, Phone, MessageSquare, Shield, Loader2, AlertCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { nutritionistProfile } from '../data/nutritionData';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { isSupabaseConfigured } from '../lib/supabase';
+import { createEnquiry } from '../lib/enquiriesService';
 import { getStoredPrograms, fetchProgramsFromSupabase } from '../lib/programsService';
 
 export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
@@ -77,7 +78,7 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
     setErrorMessage('');
 
     try {
-      const newAppointment = {
+      const newEnquiry = {
         fullName: String(formData.fullName).trim(),
         email: String(formData.email).trim().toLowerCase(),
         phone: formData.phone ? String(formData.phone).trim() : '',
@@ -89,43 +90,22 @@ export default function BookingModal({ isOpen, onClose, preselectedProgram }) {
         createdAt: new Date().toISOString(),
       };
 
-      if (isSupabaseConfigured() && supabase) {
-        const { data, error } = await supabase.from('appointments').insert([
-          {
-            full_name: newAppointment.fullName,
-            email: newAppointment.email,
-            phone: newAppointment.phone,
-            program: newAppointment.program,
-            diet_preference: newAppointment.dietPreference,
-            preferred_date: newAppointment.preferredDate,
-            time_slot: null,
-            notes: newAppointment.notes,
-            status: 'pending',
-          }
-        ]).select();
-
-        if (error) {
-          console.error('Supabase error inserting appointment:', error);
-          throw new Error(error.message || 'Failed to save appointment in Supabase');
-        }
-
-        if (data && data[0]) {
-          newAppointment._id = data[0].id;
-        }
+      if (isSupabaseConfigured()) {
+        newEnquiry._id = (await createEnquiry(newEnquiry)) || 'app_' + Date.now();
       } else {
-        newAppointment._id = 'app_' + Date.now();
+        newEnquiry._id = 'app_' + Date.now();
       }
 
       // Store in localStorage as backup
       try {
         const existing = JSON.parse(localStorage.getItem('shivangi_appointments') || '[]');
-        existing.unshift(newAppointment);
+        existing.unshift(newEnquiry);
         localStorage.setItem('shivangi_appointments', JSON.stringify(existing));
-        window.dispatchEvent(new CustomEvent('new_request_submitted', { detail: newAppointment }));
+        window.dispatchEvent(new CustomEvent('new_request_submitted', { detail: newEnquiry }));
         window.dispatchEvent(new Event('storage'));
         try {
           const bc = new BroadcastChannel('shivangi_clinic_sync');
-          bc.postMessage({ type: 'NEW_REQUEST', detail: newAppointment });
+          bc.postMessage({ type: 'NEW_REQUEST', detail: newEnquiry });
           bc.close();
         } catch {
           // fallback

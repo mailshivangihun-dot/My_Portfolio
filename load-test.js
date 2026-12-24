@@ -15,7 +15,7 @@ export const options = {
 };
 
 export default function () {
-    const url = 'https://pkcpxnlttlckqxecknqn.supabase.co/rest/v1/appointments';
+    const url = 'https://pkcpxnlttlckqxecknqn.supabase.co/rest/v1/enquiries';
 
     // Replace 'YOUR_SUPABASE_ANON_KEY' with your actual VITE_SUPABASE_ANON_KEY from .env
     const anonKey = 'YOUR_SUPABASE_ANON_KEY';
@@ -40,7 +40,7 @@ export default function () {
             'apikey': anonKey,
             'Authorization': `Bearer ${anonKey}`,
             'Content-Type': 'application/json',
-            'Prefer': 'return=representation',
+            'Prefer': 'return=minimal',
         },
     };
 

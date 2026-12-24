@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   Calendar,
@@ -35,8 +35,12 @@ export default function BookAppointmentModal({
   const [isSending, setIsSending] = useState(false);
   const [feedback, setFeedback] = useState(null); // { type: 'success' | 'error', title, message, requiredEnvVars? }
 
+  // Set once this booking is saved, so trying again updates it instead of booking twice
+  const savedAppointmentIdRef = useRef(null);
+
   useEffect(() => {
     if (isOpen && client) {
+      savedAppointmentIdRef.current = null;
       setAppointmentDate(client.preferredDate || '');
       setAppointmentTime('');
       setAdditionalNotes('');
@@ -97,17 +101,19 @@ export default function BookAppointmentModal({
 
     setIsSending(true);
     try {
-      // 1. Persist appointment date & time on the existing client record in the database
+      // 1. Save the appointment
       let dbSaveResult = { success: true };
       if (onAppointmentBooked) {
-        dbSaveResult = await onAppointmentBooked(client._id, {
+        dbSaveResult = await onAppointmentBooked(client, {
+          appointmentId: savedAppointmentIdRef.current,
           date: appointmentDate,
           time: appointmentTime,
-          from: senderPhoneNormalized,
-          to: clientPhoneNormalized,
-          bookedAt: new Date().toISOString(),
+          notes: additionalNotes.trim(),
           whatsappSent: false,
         });
+        if (dbSaveResult?.appointmentId) {
+          savedAppointmentIdRef.current = dbSaveResult.appointmentId;
+        }
       }
 
       if (dbSaveResult && !dbSaveResult.success) {
@@ -143,13 +149,8 @@ export default function BookAppointmentModal({
       }
 
       if (onAppointmentBooked) {
-        await onAppointmentBooked(client._id, {
-          date: appointmentDate,
-          time: appointmentTime,
-          from: result.from,
-          to: result.to,
-          messageId: result.messageId,
-          bookedAt: new Date().toISOString(),
+        await onAppointmentBooked(client, {
+          appointmentId: savedAppointmentIdRef.current,
           whatsappSent: true,
         });
       }
