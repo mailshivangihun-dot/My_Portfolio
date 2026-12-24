@@ -107,10 +107,19 @@ export function formatProgramRow(row) {
   };
 }
 
+// Live programs supplied by the prerender build, which has no localStorage
+let prerenderPrograms = null;
+
+export function setPrerenderPrograms(list) {
+  prerenderPrograms = list;
+}
+
 /**
  * Retrieve programs from localStorage with fallback to DEFAULT_PROGRAMS
  */
 export function getStoredPrograms() {
+  if (typeof window === 'undefined') return prerenderPrograms || DEFAULT_PROGRAMS;
+
   try {
     const raw = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
     if (!raw) {

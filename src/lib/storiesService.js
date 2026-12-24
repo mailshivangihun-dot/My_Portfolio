@@ -103,10 +103,19 @@ export function formatStoryRow(row) {
   };
 }
 
+// Live stories supplied by the prerender build, which has no localStorage
+let prerenderStories = null;
+
+export function setPrerenderStories(list) {
+  prerenderStories = list;
+}
+
 /**
  * Get all stories from localStorage, ensuring backward compatibility with images array
  */
 export function getStoredStories() {
+  if (typeof window === 'undefined') return prerenderStories || DEFAULT_STORIES;
+
   try {
     const raw = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
     if (!raw) {

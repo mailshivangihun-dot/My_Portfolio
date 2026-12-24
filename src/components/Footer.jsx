@@ -219,7 +219,7 @@ export default function Footer({ onOpenBooking: _onOpenBooking }) {
                 </a>
               ))}
               <a
-                href="#dna-kit"
+                href="/dna-kit"
                 style={{ color: '#FAD02C', fontSize: '0.9rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px', transition: 'color 0.2s ease' }}
                 onMouseEnter={e => e.currentTarget.style.color = '#FFFFFF'}
                 onMouseLeave={e => e.currentTarget.style.color = '#FAD02C'}

@@ -10,44 +10,42 @@ import FAQSection from './components/FAQSection';
 import Footer from './components/Footer';
 import BookingModal from './components/BookingModal';
 import DnaKitPage from './components/DnaKitPage';
+import { DNA_KIT_PATH, PUBLIC_PAGES, getViewFromLocation } from './lib/pageRoutes';
 
 // Lazy-load AdminDashboard so regular visitors don't load admin portal chunks upfront
 const AdminDashboard = React.lazy(() => import('./components/AdminDashboard'));
 
-function isDnaRoute(hash) {
-  return hash === '#dna-kit' || hash === '#book-dna' || hash.startsWith('#dna-');
-}
-
-export default function App() {
+// initialView is set when prerendering, where there is no address to read
+export default function App({ initialView }) {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [selectedProgram, setSelectedProgram] = useState('');
-  const [currentView, setCurrentView] = useState(() => {
-    const hash = window.location.hash;
-    if (hash === '#dashboard' || hash === '#admin') return 'dashboard';
-    if (isDnaRoute(hash)) return 'dna-kit';
-    return 'site';
-  });
+  const [currentView, setCurrentView] = useState(() => initialView ?? getViewFromLocation());
 
-  // Listen to hash changes for deep linking (#dashboard, #dna-kit, etc.)
+  // Follow the address when it changes (back/forward, #dashboard, old #dna-kit links)
   useEffect(() => {
-    const handleHash = () => {
-      const hash = window.location.hash;
-      if (hash === '#dashboard' || hash === '#admin') {
-        setCurrentView('dashboard');
-      } else if (isDnaRoute(hash)) {
-        if (currentView !== 'dna-kit') {
-          setCurrentView('dna-kit');
-          if (hash === '#dna-kit' || hash === '#book-dna') {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        }
-      } else if (currentView !== 'site') {
-        setCurrentView('site');
+    const handleLocationChange = () => {
+      const { hash } = window.location;
+      setCurrentView(getViewFromLocation());
+      if (currentView !== 'dna-kit' && (hash === '#dna-kit' || hash === '#book-dna')) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     };
-    window.addEventListener('hashchange', handleHash);
-    return () => window.removeEventListener('hashchange', handleHash);
+    window.addEventListener('hashchange', handleLocationChange);
+    window.addEventListener('popstate', handleLocationChange);
+    return () => {
+      window.removeEventListener('hashchange', handleLocationChange);
+      window.removeEventListener('popstate', handleLocationChange);
+    };
   }, [currentView]);
+
+  useEffect(() => {
+    document.title = (PUBLIC_PAGES[currentView] || PUBLIC_PAGES.site).title;
+  }, [currentView]);
+
+  const navigate = (url, view) => {
+    window.history.pushState(null, '', url);
+    setCurrentView(view);
+  };
 
   const handleOpenBooking = (programTitle = '') => {
     setSelectedProgram(programTitle);
@@ -59,14 +57,12 @@ export default function App() {
   };
 
   const handleOpenDnaPage = () => {
-    window.location.hash = '#dna-kit';
-    setCurrentView('dna-kit');
+    navigate(DNA_KIT_PATH, 'dna-kit');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleExitDnaPage = () => {
-    window.location.hash = '#services';
-    setCurrentView('site');
+    navigate('/#services', 'site');
     setTimeout(() => {
       const el = document.getElementById('services');
       if (el) {
@@ -80,14 +76,12 @@ export default function App() {
   };
 
   const handleExitDashboard = () => {
-    window.location.hash = '';
-    setCurrentView('site');
+    navigate('/', 'site');
   };
 
   const handleNavigateHomeFromNav = (href) => {
     if (currentView !== 'site') {
-      window.location.hash = href || '';
-      setCurrentView('site');
+      navigate(`/${href || ''}`, 'site');
       setTimeout(() => {
         if (!href || href === '#') {
           window.scrollTo({ top: 0, behavior: 'smooth' });
