@@ -38,6 +38,7 @@ import './AdminDashboard.css';
 import ClientRosterView from './ClientRosterView';
 import CalendarView from './CalendarView';
 import PortalSidebar from './PortalSidebar';
+import PortalTabs from './PortalTabs';
 import NotificationStrip from './NotificationStrip';
 import EnquiryTable from './EnquiryTable';
 import {
@@ -2133,7 +2134,7 @@ export default function AdminDashboard({ onExit }) {
           activePage={sidebarPage}
           onNavigate={setSidebarPage}
           userEmail={currentUser?.email}
-          onExit={onExit}
+          onLogout={handleSignOut}
           isOpen={isMobileNavOpen}
           onOpenChange={setIsMobileNavOpen}
         />
@@ -2303,21 +2304,7 @@ export default function AdminDashboard({ onExit }) {
                   {notificationStrip}
                 </PageHeader>
 
-                <nav className="portal-tabs" aria-label="Dashboard sections">
-                  {dashboardTabs.map(({ id, label, icon: Icon, count }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      className={`portal-tab ${activeTab === id ? 'active' : ''}`}
-                      aria-current={activeTab === id ? 'true' : undefined}
-                      onClick={() => setActiveTab(id)}
-                    >
-                      <Icon size={16} aria-hidden="true" />
-                      <span>{label}</span>
-                      <span className="portal-tab-count">{count}</span>
-                    </button>
-                  ))}
-                </nav>
+                <PortalTabs tabs={dashboardTabs} activeTab={activeTab} onChange={setActiveTab} />
 
                 {/* Client Enquiries */}
                 {activeTab === 'enquiries' && (

@@ -1507,7 +1507,7 @@
   white-space: nowrap;
 }
 
-.portal-exit-btn {
+.portal-logout-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1521,7 +1521,7 @@
   font-weight: 600;
 }
 
-.portal-exit-btn:hover {
+.portal-logout-btn:hover {
   background: var(--portal-nav-active);
 }
 
@@ -2064,6 +2064,7 @@
    DASHBOARD PAGE: TABS, FILTERS, ENQUIRY TABLE & CARD GRIDS
    ------------------------------------------------------------- */
 .portal-tabs {
+  position: relative;
   display: flex;
   gap: 4px;
   overflow-x: auto;
@@ -2082,6 +2083,7 @@
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
+  transition: color 0.3s ease;
 }
 
 .portal-tab:hover {
@@ -2089,8 +2091,25 @@
 }
 
 .portal-tab.active {
-  border-bottom-color: var(--portal-primary);
   color: var(--portal-primary);
+}
+
+/* One underline shared by all tabs; PortalTabs.jsx sets its position and width */
+.portal-tab-underline {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--portal-primary);
+  pointer-events: none;
+  transition: transform 0.3s ease, width 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-tab,
+  .portal-tab-underline {
+    transition: none;
+  }
 }
 
 /* The tab row scrolls, so draw the ring inside it */
