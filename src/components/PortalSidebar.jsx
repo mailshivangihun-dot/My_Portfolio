@@ -1,5 +1,15 @@
-import React, { useEffect, useRef } from 'react';
-import { LogOut, Menu, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+
+const COLLAPSED_KEY = 'shivangi_sidebar_collapsed';
+
+function getSavedCollapsed() {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
 
 function PortalBrand() {
   return (
@@ -16,7 +26,7 @@ function PortalBrand() {
 }
 
 /**
- * Full-height portal navigation. Below 900px it becomes an off-canvas menu
+ * Full-height portal navigation that can collapse to an icon strip. Below 900px it becomes an off-canvas menu
  * opened from a compact bar.
  *
  * navItems: [{ id, label, icon, count, countLabel }]
@@ -32,6 +42,18 @@ export default function PortalSidebar({
 }) {
   const menuButtonRef = useRef(null);
   const closeButtonRef = useRef(null);
+  // Desktop only; the CSS ignores it while the sidebar is an off-canvas menu
+  const [isCollapsed, setIsCollapsed] = useState(getSavedCollapsed);
+
+  const toggleCollapsed = () => {
+    const next = !isCollapsed;
+    setIsCollapsed(next);
+    try {
+      localStorage.setItem(COLLAPSED_KEY, String(next));
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   // While the mobile menu is open: move focus in, close on Escape or when the
   // viewport grows to desktop size, and return focus to the menu button after.
@@ -78,7 +100,7 @@ export default function PortalSidebar({
 
       <aside
         id="portal-sidebar"
-        className={`portal-sidebar ${isOpen ? 'open' : ''}`}
+        className={`portal-sidebar ${isOpen ? 'open' : ''} ${isCollapsed ? 'collapsed' : ''}`}
         aria-label="Practitioner portal"
       >
         <div className="portal-sidebar-head">
@@ -92,6 +114,21 @@ export default function PortalSidebar({
           >
             <X size={20} aria-hidden="true" />
           </button>
+          <button
+            type="button"
+            className="portal-icon-btn portal-sidebar-toggle"
+            onClick={toggleCollapsed}
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!isCollapsed}
+            aria-controls="portal-sidebar"
+            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {isCollapsed ? (
+              <PanelLeftOpen size={20} aria-hidden="true" />
+            ) : (
+              <PanelLeftClose size={20} aria-hidden="true" />
+            )}
+          </button>
         </div>
 
         <nav className="portal-nav" aria-label="Portal navigation">
@@ -102,14 +139,15 @@ export default function PortalSidebar({
               className={`portal-nav-btn ${activePage === id ? 'active' : ''}`}
               aria-current={activePage === id ? 'page' : undefined}
               aria-label={`${label}, ${count} ${countLabel}`}
+              title={isCollapsed ? label : undefined}
               onClick={() => {
                 onNavigate(id);
                 onOpenChange(false);
               }}
             >
               <Icon size={18} aria-hidden="true" />
-              <span>{label}</span>
-              <span className="portal-nav-count" title={`${count} ${countLabel}`}>
+              <span className="portal-nav-label">{label}</span>
+              <span className={`portal-nav-count ${count === 0 ? 'zero' : ''}`} title={`${count} ${countLabel}`}>
                 {count}
               </span>
             </button>
@@ -125,7 +163,16 @@ export default function PortalSidebar({
               {userEmail || 'Shivangi Hun'}
             </span>
           </div>
-          <button type="button" className="portal-logout-btn" onClick={() => { onOpenChange(false); onLogout(); }}>
+          <button
+            type="button"
+            className="portal-logout-btn"
+            aria-label="Log out"
+            title={isCollapsed ? 'Log out' : undefined}
+            onClick={() => {
+              onOpenChange(false);
+              onLogout();
+            }}
+          >
             <LogOut size={16} aria-hidden="true" />
             <span>Log out</span>
           </button>

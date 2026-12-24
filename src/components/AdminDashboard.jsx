@@ -2277,6 +2277,10 @@ export default function AdminDashboard({ onExit }) {
           {sidebarPage === 'calendar' && (
             <CalendarView
               appointments={appointments}
+              isLoading={isLoading || !hasLoadedOnce}
+              loadError={fetchError}
+              onRetry={fetchAppointments}
+              onNewAppointment={() => setSidebarPage('client-roster')}
               onUpdateAppointment={handleUpdateAppointmentDetails}
             />
           )}
