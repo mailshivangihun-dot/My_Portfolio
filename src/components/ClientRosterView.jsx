@@ -5,6 +5,7 @@ import {
   Phone,
   CalendarCheck,
   CalendarPlus,
+  UserMinus,
   Hourglass,
   AlertCircle,
   Loader2,
@@ -18,7 +19,6 @@ import {
   PreferredDate,
   SearchField,
   SummaryCards,
-  getBooking,
 } from './PortalUI';
 
 function WhatsAppSenderCard({ savedNumber, onSave }) {
@@ -112,7 +112,8 @@ export default function ClientRosterView({
   practitionerWhatsApp,
   onChangePractitionerWhatsApp,
   onOpenBookAppointment,
-  bookedAppointmentsMap = {},
+  onRemoveClient,
+  errorBanner = null,
   notificationStrip = null,
 }) {
   const [rosterSearch, setRosterSearch] = useState('');
@@ -124,7 +125,7 @@ export default function ClientRosterView({
     )
   );
 
-  const bookedCount = confirmedClients.filter((client) => Boolean(getBooking(client, bookedAppointmentsMap))).length;
+  const bookedCount = confirmedClients.filter((client) => client.booking).length;
   const hasClients = confirmedClients.length > 0;
   const countsUnknown = !hasClients && (isLoading || Boolean(loadError));
 
@@ -217,24 +218,35 @@ export default function ClientRosterView({
                 <td>
                   <PreferredDate
                     preferredDate={client.preferredDate}
-                    booking={getBooking(client, bookedAppointmentsMap)}
+                    booking={client.booking}
                     formatDate={formatDate}
                   />
                 </td>
                 <td>
-                  <button
-                    type="button"
-                    className={`roster-btn ${
-                      getBooking(client, bookedAppointmentsMap)
-                        ? 'roster-btn-outline'
-                        : 'roster-btn-primary'
-                    }`}
-                    onClick={() => onOpenBookAppointment(client)}
-                    aria-label={`Book appointment for ${client.fullName || 'unnamed client'}`}
-                  >
-                    <CalendarPlus size={16} aria-hidden="true" />
-                    <span>Book appointment</span>
-                  </button>
+                  <div className="enquiry-actions">
+                    <button
+                      type="button"
+                      className={`roster-btn ${
+                        client.booking ? 'roster-btn-outline' : 'roster-btn-primary'
+                      }`}
+                      onClick={() => onOpenBookAppointment(client)}
+                      aria-label={`Book appointment for ${client.fullName || 'unnamed client'}`}
+                    >
+                      <CalendarPlus size={16} aria-hidden="true" />
+                      <span>Book appointment</span>
+                    </button>
+                    {onRemoveClient && (
+                      <button
+                        type="button"
+                        className="portal-delete-btn"
+                        onClick={() => onRemoveClient(client)}
+                        aria-label={`Remove ${client.fullName || 'unnamed client'} from roster`}
+                        title="Remove from roster"
+                      >
+                        <UserMinus size={16} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
@@ -252,6 +264,8 @@ export default function ClientRosterView({
       >
         {notificationStrip}
       </PageHeader>
+
+      {errorBanner}
 
       <SummaryCards items={summary} unknown={countsUnknown} />
 

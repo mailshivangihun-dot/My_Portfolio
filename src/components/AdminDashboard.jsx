@@ -48,7 +48,6 @@ import {
   PreferredDate,
   SearchField,
   SummaryCards,
-  getBooking,
 } from './PortalUI';
 import BookAppointmentModal from './BookAppointmentModal';
 import {
@@ -56,6 +55,13 @@ import {
   savePractitionerWhatsApp,
 } from '../lib/whatsappService';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { fetchActiveClients, removeClientFromRoster } from '../lib/clientsService';
+import {
+  createAppointment,
+  fetchAppointments,
+  findUpcomingAppointment,
+  updateAppointment,
+} from '../lib/appointmentsService';
 import {
   getStoredStories,
   saveStoredStories,
@@ -91,8 +97,8 @@ export default function AdminDashboard({ onExit }) {
   const [authError, setAuthError] = useState('');
   const [authSuccess, setAuthSuccess] = useState('');
 
-  // Appointments state
-  const [appointments, setAppointments] = useState([]);
+  // Enquiries state
+  const [enquiries, setEnquiries] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [fetchError, setFetchError] = useState('');
@@ -109,72 +115,64 @@ export default function AdminDashboard({ onExit }) {
   const [sidebarPage, setSidebarPage] = useState('dashboard');
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
-  // Client Roster & WhatsApp Appointment Booking state
+  // Client roster and booked appointments, loaded from their own tables
+  const [clients, setClients] = useState([]);
+  const [hasLoadedClients, setHasLoadedClients] = useState(false);
+  const [clientsError, setClientsError] = useState('');
+  const [appointments, setAppointments] = useState([]);
+  const [appointmentsError, setAppointmentsError] = useState('');
+  const bookingsRequestRef = useRef(0);
+
+  // WhatsApp Appointment Booking state
   const [practitionerWhatsApp, setPractitionerWhatsApp] = useState(() =>
     getSavedPractitionerWhatsApp()
   );
   const [bookingModalClient, setBookingModalClient] = useState(null);
-  const [bookedAppointmentsMap, setBookedAppointmentsMap] = useState(() => {
-    try {
-      const saved = localStorage.getItem('shivangi_booked_appointments_map');
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
 
   const handlePractitionerWhatsAppChange = (value) => {
     setPractitionerWhatsApp(value);
     savePractitionerWhatsApp(value);
   };
 
-  const handleAppointmentBooked = async (clientId, details) => {
-    const nowIso = new Date().toISOString();
+  // Load the roster and booked appointments. Only the latest request is applied,
+  // so a slow earlier response cannot overwrite newer data.
+  const refreshBookings = async () => {
+    const requestId = ++bookingsRequestRef.current;
+    const [clientsResult, appointmentsResult] = await Promise.allSettled([
+      fetchActiveClients(),
+      fetchAppointments(),
+    ]);
+    if (requestId !== bookingsRequestRef.current) return;
+
+    if (clientsResult.status === 'fulfilled') {
+      setClients(clientsResult.value);
+      setClientsError('');
+    } else {
+      console.error('Error loading client roster:', clientsResult.reason);
+      setClientsError(clientsResult.reason?.message || 'Could not load clients');
+    }
+
+    if (appointmentsResult.status === 'fulfilled') {
+      setAppointments(appointmentsResult.value);
+      setAppointmentsError('');
+    } else {
+      console.error('Error loading appointments:', appointmentsResult.reason);
+      setAppointmentsError(appointmentsResult.reason?.message || 'Unknown error');
+    }
+
+    setHasLoadedClients(true);
+  };
+
+  // Creates the appointment, or updates it when details.appointmentId is set
+  const handleAppointmentBooked = async (client, details) => {
     try {
-      if (isSupabaseConfigured() && supabase) {
-        const updatePayload = {
-          preferred_date: details.date,
-          time_slot: details.time,
-          status: 'confirmed',
-          updated_at: nowIso,
-        };
-        const { error } = await supabase
-          .from('enquiries')
-          .update(updatePayload)
-          .eq('id', clientId);
-
-        if (error) throw error;
+      let { appointmentId } = details;
+      if (appointmentId) {
+        await updateAppointment(appointmentId, details);
+      } else {
+        appointmentId = await createAppointment(client, details);
       }
-
-      setAppointments((prev) => {
-        const updated = prev.map((app) =>
-          app._id === clientId
-            ? {
-              ...app,
-              preferredDate: details.date,
-              timeSlot: details.time,
-              status: 'confirmed',
-              updatedAt: nowIso,
-            }
-            : app
-        );
-        try {
-          localStorage.setItem('shivangi_appointments', JSON.stringify(updated));
-        } catch {
-          // Ignore storage errors
-        }
-        return updated;
-      });
-
-      setBookedAppointmentsMap((prev) => {
-        const next = { ...prev, [clientId]: details };
-        try {
-          localStorage.setItem('shivangi_booked_appointments_map', JSON.stringify(next));
-        } catch {
-          // Ignore storage errors
-        }
-        return next;
-      });
+      refreshBookings();
 
       setActionMessage(
         details.whatsappSent
@@ -182,10 +180,31 @@ export default function AdminDashboard({ onExit }) {
           : 'Appointment scheduled and saved to Calendar!'
       );
       setTimeout(() => setActionMessage(''), 4000);
-      return { success: true };
+      return { success: true, appointmentId };
     } catch (err) {
       console.error('Error saving booked appointment:', err);
       return { success: false, error: err?.message || 'Could not save appointment to database.' };
+    }
+  };
+
+  const handleRemoveClient = async (client) => {
+    const name = client.fullName || 'this client';
+    if (
+      !window.confirm(
+        `Remove ${name} from the client roster? Their appointments will stay in the calendar.`
+      )
+    ) {
+      return;
+    }
+
+    try {
+      await removeClientFromRoster(client.clientId);
+      refreshBookings();
+      setActionMessage(`${name} removed from the roster`);
+      setTimeout(() => setActionMessage(''), 3000);
+    } catch (err) {
+      console.error('Error removing client:', err);
+      alert('Error removing client: ' + (err?.message || ''));
     }
   };
 
@@ -341,7 +360,7 @@ export default function AdminDashboard({ onExit }) {
   // Fetch enquiries & sync central data from Supabase whenever authenticated
   useEffect(() => {
     if (isAuthenticated) {
-      fetchAppointments();
+      fetchEnquiries();
       checkUnsyncedItems();
 
       // Central Stories sync
@@ -359,6 +378,12 @@ export default function AdminDashboard({ onExit }) {
       });
     }
   }, [isAuthenticated]);
+
+  // Reload the roster and appointments whenever enquiries load or change, since
+  // the database updates `clients` from enquiry status
+  useEffect(() => {
+    if (isAuthenticated) refreshBookings();
+  }, [isAuthenticated, enquiries]);
 
   // ==========================================
   // REAL-TIME NOTIFICATIONS & DNA HELPERS
@@ -697,13 +722,16 @@ export default function AdminDashboard({ onExit }) {
               triggerBrowserNotification(mappedItem);
             }
           }
-          fetchAppointments();
+          fetchEnquiries();
         })
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'enquiries' }, () => {
-          fetchAppointments();
+          fetchEnquiries();
         })
         .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'enquiries' }, () => {
-          fetchAppointments();
+          fetchEnquiries();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments' }, () => {
+          refreshBookings();
         })
         .subscribe();
     }
@@ -720,7 +748,7 @@ export default function AdminDashboard({ onExit }) {
             knownIdsRef.current.add(idStr);
             triggerBrowserNotification(item);
           }
-          fetchAppointments();
+          fetchEnquiries();
         }
       };
     } catch (bcErr) {
@@ -744,13 +772,13 @@ export default function AdminDashboard({ onExit }) {
           // ignore
         }
       }
-      fetchAppointments();
+      fetchEnquiries();
     };
     window.addEventListener('storage', handleStorageEvent);
 
     // 4. Background polling every 12 seconds
     const pollInterval = setInterval(() => {
-      fetchAppointments();
+      fetchEnquiries();
     }, 12000);
 
     // 5. Listen to local custom event dispatched in current window
@@ -761,7 +789,7 @@ export default function AdminDashboard({ onExit }) {
           knownIdsRef.current.add(idStr);
           triggerBrowserNotification(e.detail);
         }
-        fetchAppointments();
+        fetchEnquiries();
       }
     };
     window.addEventListener('new_request_submitted', handleNewRequest);
@@ -818,7 +846,7 @@ export default function AdminDashboard({ onExit }) {
       setUnsyncedCount(0);
       setActionMessage(`Successfully synced ${rowsToInsert.length} enquiry record(s) to Supabase Cloud!`);
       setTimeout(() => setActionMessage(''), 4000);
-      fetchAppointments();
+      fetchEnquiries();
     } catch (err) {
       console.error('Error syncing local items:', err);
       alert('Error syncing local items to Supabase: ' + err.message);
@@ -828,7 +856,7 @@ export default function AdminDashboard({ onExit }) {
   };
 
   // Load enquiries from Supabase or fallback client storage
-  const fetchAppointments = async () => {
+  const fetchEnquiries = async () => {
     setIsLoading(true);
     setFetchError('');
     try {
@@ -869,7 +897,7 @@ export default function AdminDashboard({ onExit }) {
           });
         }
 
-        setAppointments(mapped);
+        setEnquiries(mapped);
       } else {
         const stored = localStorage.getItem('shivangi_appointments');
         const list = stored ? JSON.parse(stored) : [];
@@ -890,7 +918,7 @@ export default function AdminDashboard({ onExit }) {
           });
         }
 
-        setAppointments(list);
+        setEnquiries(list);
       }
     } catch (err) {
       console.error('Error loading enquiries:', err);
@@ -1010,7 +1038,7 @@ export default function AdminDashboard({ onExit }) {
     }
   };
 
-  // Update appointment status
+  // Update enquiry status
   const handleStatusChange = async (id, newStatus) => {
     try {
       if (isSupabaseConfigured() && supabase) {
@@ -1022,10 +1050,10 @@ export default function AdminDashboard({ onExit }) {
         if (error) throw error;
       }
 
-      const updated = appointments.map((app) =>
+      const updated = enquiries.map((app) =>
         app._id === id ? { ...app, status: newStatus, updatedAt: new Date().toISOString() } : app
       );
-      setAppointments(updated);
+      setEnquiries(updated);
       localStorage.setItem('shivangi_appointments', JSON.stringify(updated));
       setActionMessage('Status updated successfully');
       setTimeout(() => setActionMessage(''), 3000);
@@ -1037,44 +1065,9 @@ export default function AdminDashboard({ onExit }) {
 
   // Update scheduled appointment details from Calendar
   const handleUpdateAppointmentDetails = async (id, updates) => {
-    const nowIso = new Date().toISOString();
     try {
-      if (isSupabaseConfigured() && supabase) {
-        const { error } = await supabase
-          .from('enquiries')
-          .update({
-            preferred_date: updates.preferredDate,
-            time_slot: updates.timeSlot,
-            status: updates.status,
-            notes: updates.notes,
-            updated_at: nowIso,
-          })
-          .eq('id', id);
-
-        if (error) throw error;
-      }
-
-      setAppointments((prev) => {
-        const updated = prev.map((app) =>
-          app._id === id
-            ? {
-              ...app,
-              preferredDate: updates.preferredDate,
-              timeSlot: updates.timeSlot,
-              status: updates.status,
-              notes: updates.notes,
-              updatedAt: nowIso,
-            }
-            : app
-        );
-        try {
-          localStorage.setItem('shivangi_appointments', JSON.stringify(updated));
-        } catch {
-          // Ignore storage errors
-        }
-        return updated;
-      });
-
+      await updateAppointment(id, updates);
+      refreshBookings();
       setActionMessage('Appointment updated successfully');
       setTimeout(() => setActionMessage(''), 3000);
       return { success: true };
@@ -1084,8 +1077,8 @@ export default function AdminDashboard({ onExit }) {
     }
   };
 
-  // Delete appointment
-  const handleDeleteAppointment = async (id, clientName) => {
+  // Delete enquiry
+  const handleDeleteEnquiry = async (id, clientName) => {
     if (!window.confirm(`Are you sure you want to delete the enquiry from "${clientName}"?`)) {
       return;
     }
@@ -1100,8 +1093,8 @@ export default function AdminDashboard({ onExit }) {
         if (error) throw error;
       }
 
-      const updated = appointments.filter((app) => app._id !== id);
-      setAppointments(updated);
+      const updated = enquiries.filter((app) => app._id !== id);
+      setEnquiries(updated);
       localStorage.setItem('shivangi_appointments', JSON.stringify(updated));
       setActionMessage(`Enquiry from ${clientName} deleted`);
       setTimeout(() => setActionMessage(''), 3000);
@@ -1654,12 +1647,12 @@ export default function AdminDashboard({ onExit }) {
       return;
     }
 
-    if (generalEnquiries.length === 0 && appointments.length === 0) {
+    if (generalEnquiries.length === 0 && enquiries.length === 0) {
       alert('No enquiries to export.');
       return;
     }
 
-    const itemsToExport = generalEnquiries.length > 0 ? generalEnquiries : appointments;
+    const itemsToExport = generalEnquiries.length > 0 ? generalEnquiries : enquiries;
     const headers = [
       'ID',
       'Full Name',
@@ -1696,22 +1689,26 @@ export default function AdminDashboard({ onExit }) {
     document.body.removeChild(link);
   };
 
-  // Confirmed clients for the Client Roster page
-  const confirmedRosterClients = appointments.filter(
-    (app) => (app.status || '').toLowerCase() === 'confirmed'
-  );
-
-  // Scheduled appointments count for Calendar badge
-  const scheduledCalendarCount = appointments.filter(
-    (app) => Boolean(app.preferredDate && app.timeSlot)
-  ).length;
+  // Confirmed clients for the Client Roster page. Without Supabase there is no
+  // clients table, so local mode derives the list from stored enquiries.
+  const usesClientsTable = isSupabaseConfigured();
+  const confirmedRosterClients = (
+    usesClientsTable
+      ? clients
+      : enquiries
+          .filter((app) => (app.status || '').toLowerCase() === 'confirmed')
+          .map((app) => ({ ...app, clientId: app._id, enquiryId: app._id }))
+  ).map((client) => ({
+    ...client,
+    booking: findUpcomingAppointment(appointments, (appt) => appt.clientId === client.clientId),
+  }));
 
   // Separate MUHDO DNA kit requests from general client consultation enquiries
-  const dnaBookings = appointments.filter(isDnaBooking);
-  const generalEnquiries = appointments.filter((app) => !isDnaBooking(app));
+  const dnaBookings = enquiries.filter(isDnaBooking);
+  const generalEnquiries = enquiries.filter((app) => !isDnaBooking(app));
 
   // Filter & Search for General Enquiries
-  const filteredAppointments = generalEnquiries.filter((app) => {
+  const filteredEnquiries = generalEnquiries.filter((app) => {
     const matchesSearch =
       (app.fullName || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (app.email || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -1954,9 +1951,9 @@ export default function AdminDashboard({ onExit }) {
 
   const hasEnquiryFilters = Boolean(searchQuery) || statusFilter !== 'all' || programFilter !== 'all';
   const hasDnaFilters = Boolean(dnaSearchQuery) || dnaStatusFilter !== 'all';
-  const countsUnknown = appointments.length === 0 && (!hasLoadedOnce || Boolean(fetchError));
+  const countsUnknown = enquiries.length === 0 && (!hasLoadedOnce || Boolean(fetchError));
 
-  const enquiryRows = filteredAppointments.map((app) => {
+  const enquiryRows = filteredEnquiries.map((app) => {
     // Sanitize phone for WhatsApp
     const cleanPhone = (app.phone || '').replace(/[^\d]/g, '');
     const status = app.status || 'pending';
@@ -1975,7 +1972,7 @@ export default function AdminDashboard({ onExit }) {
       date: (
         <PreferredDate
           preferredDate={app.preferredDate}
-          booking={getBooking(app, bookedAppointmentsMap)}
+          booking={findUpcomingAppointment(appointments, (appt) => appt.enquiryId === app._id)}
           formatDate={formatDate}
           flagPassed={status !== 'completed' && status !== 'cancelled'}
         />
@@ -2008,7 +2005,7 @@ export default function AdminDashboard({ onExit }) {
       date: (
         <PreferredDate
           preferredDate={details.preferredSlot}
-          booking={getBooking(app, bookedAppointmentsMap)}
+          booking={findUpcomingAppointment(appointments, (appt) => appt.enquiryId === app._id)}
           formatDate={formatDate}
           flagPassed={false}
         />
@@ -2040,7 +2037,7 @@ export default function AdminDashboard({ onExit }) {
     if (total === 0 && fetchError) {
       return (
         <ListState icon={AlertCircle} title="Could not load enquiries" text={fetchError}>
-          <button type="button" className="roster-btn roster-btn-outline" onClick={fetchAppointments}>
+          <button type="button" className="roster-btn roster-btn-outline" onClick={fetchEnquiries}>
             Try again
           </button>
         </ListState>
@@ -2063,11 +2060,22 @@ export default function AdminDashboard({ onExit }) {
   };
 
   // Shown above existing rows when a background refresh fails
-  const refreshErrorBanner = fetchError && appointments.length > 0 ? (
+  const refreshErrorBanner = fetchError && enquiries.length > 0 ? (
     <div className="portal-alert" role="alert">
       <AlertCircle size={18} aria-hidden="true" />
       <span>Could not refresh enquiries: {fetchError}</span>
-      <button type="button" className="roster-btn roster-btn-outline" onClick={fetchAppointments}>
+      <button type="button" className="roster-btn roster-btn-outline" onClick={fetchEnquiries}>
+        Retry
+      </button>
+    </div>
+  ) : null;
+
+  // Without appointments, booked clients would look unbooked and the calendar empty
+  const appointmentsErrorBanner = appointmentsError ? (
+    <div className="portal-alert" role="alert">
+      <AlertCircle size={18} aria-hidden="true" />
+      <span>Could not load appointments: {appointmentsError}</span>
+      <button type="button" className="roster-btn roster-btn-outline" onClick={refreshBookings}>
         Retry
       </button>
     </div>
@@ -2092,7 +2100,7 @@ export default function AdminDashboard({ onExit }) {
       id: 'calendar',
       label: 'Calendar',
       icon: Calendar,
-      count: scheduledCalendarCount,
+      count: appointments.length,
       countLabel: 'scheduled appointments',
     },
   ];
@@ -2261,14 +2269,15 @@ export default function AdminDashboard({ onExit }) {
           {sidebarPage === 'client-roster' && (
             <ClientRosterView
               confirmedClients={confirmedRosterClients}
-              isLoading={isLoading || !hasLoadedOnce}
-              loadError={fetchError}
-              onRetry={fetchAppointments}
+              isLoading={usesClientsTable ? !hasLoadedClients : isLoading || !hasLoadedOnce}
+              loadError={usesClientsTable ? clientsError || fetchError : fetchError}
+              onRetry={fetchEnquiries}
               formatDate={formatDate}
               practitionerWhatsApp={practitionerWhatsApp}
               onChangePractitionerWhatsApp={handlePractitionerWhatsAppChange}
               onOpenBookAppointment={(client) => setBookingModalClient(client)}
-              bookedAppointmentsMap={bookedAppointmentsMap}
+              onRemoveClient={usesClientsTable ? handleRemoveClient : undefined}
+              errorBanner={appointmentsErrorBanner}
               notificationStrip={notificationStrip}
             />
           )}
@@ -2376,7 +2385,7 @@ export default function AdminDashboard({ onExit }) {
                             { value: 'cancelled', label: 'Cancelled' },
                           ]}
                           onStatusChange={handleStatusChange}
-                          onDelete={handleDeleteAppointment}
+                          onDelete={handleDeleteEnquiry}
                         />
                       )}
                     </section>
@@ -2453,7 +2462,7 @@ export default function AdminDashboard({ onExit }) {
                             { value: 'cancelled', label: 'Cancelled' },
                           ]}
                           onStatusChange={handleStatusChange}
-                          onDelete={handleDeleteAppointment}
+                          onDelete={handleDeleteEnquiry}
                           onCopyReference={(reference, id) => handleCopy(reference, id, 'ref')}
                           copiedId={copiedRefId}
                         />
