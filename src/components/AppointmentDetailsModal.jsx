@@ -21,16 +21,16 @@ import {
 import { parseDateKey, parseMinutes } from '../lib/calendarDates';
 
 /** HH:MM for the time input; empty when the stored slot is not a clock time. */
-function toTimeInput(timeSlot) {
-  const minutes = parseMinutes(timeSlot);
+function toTimeInput(time) {
+  const minutes = parseMinutes(time);
   if (minutes === null) return '';
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
 /** View, reschedule or cancel a booked appointment. */
 export default function AppointmentDetailsModal({ appointment, onClose, onUpdateAppointment }) {
-  const [editDate, setEditDate] = useState(parseDateKey(appointment.preferredDate) || '');
-  const [editTime, setEditTime] = useState(() => toTimeInput(appointment.timeSlot));
+  const [editDate, setEditDate] = useState(parseDateKey(appointment.date) || '');
+  const [editTime, setEditTime] = useState(() => toTimeInput(appointment.time));
   const [editStatus, setEditStatus] = useState((appointment.status || 'pending').toLowerCase());
   const [editNotes, setEditNotes] = useState(appointment.notes || '');
   const [isSaving, setIsSaving] = useState(false);
@@ -69,9 +69,9 @@ export default function AppointmentDetailsModal({ appointment, onClose, onUpdate
     setIsSaving(true);
     setModalFeedback(null);
     const res = await onUpdateAppointment(appointment._id, {
-      // Keep the stored values if a field is blank, e.g. an older text time slot
-      preferredDate: editDate || appointment.preferredDate,
-      timeSlot: editTime || appointment.timeSlot,
+      // Keep the stored values if a field is blank
+      date: editDate || appointment.date,
+      time: editTime || appointment.time,
       status,
       notes: editNotes,
     });
@@ -112,8 +112,8 @@ export default function AppointmentDetailsModal({ appointment, onClose, onUpdate
             <div>
               <h3 id="cal-details-title" style={{ margin: 0 }}>Appointment Details</h3>
               <p style={{ margin: '2px 0 0', fontSize: '0.8rem', color: '#72847A' }}>
-                {formatAppointmentDateLabel(appointment.preferredDate)} •{' '}
-                {formatAppointmentTimeLabel(appointment.timeSlot)}
+                {formatAppointmentDateLabel(appointment.date)} •{' '}
+                {formatAppointmentTimeLabel(appointment.time)}
               </p>
             </div>
           </div>

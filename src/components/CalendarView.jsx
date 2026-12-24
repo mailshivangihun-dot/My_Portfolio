@@ -35,11 +35,11 @@ const MAX_CHIPS = 2;
 const FULL_DATE = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
 const ARROW_DAYS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 
-/** A calendar booking, or null when the enquiry has no date and time slot. */
+/** A calendar booking, or null when the record has no valid date and time. */
 function toBooking(appointment) {
-  const date = parseDateKey(appointment.preferredDate);
-  if (!date || !appointment.timeSlot) return null;
-  const minutes = parseMinutes(appointment.timeSlot);
+  const date = parseDateKey(appointment.date);
+  if (!date || !appointment.time) return null;
+  const minutes = parseMinutes(appointment.time);
   const status = (appointment.status || 'pending').toLowerCase();
   const name = (appointment.fullName || '').trim() || 'Unnamed client';
   return {
@@ -47,7 +47,7 @@ function toBooking(appointment) {
     date,
     minutes,
     // Older records can hold a text slot such as "Morning"; show it as written
-    time: minutes === null ? appointment.timeSlot : formatMinutes(minutes),
+    time: minutes === null ? appointment.time : formatMinutes(minutes),
     status: STATUS_LABELS[status] ? status : 'pending',
     name,
     firstName: name.split(/\s+/)[0],
